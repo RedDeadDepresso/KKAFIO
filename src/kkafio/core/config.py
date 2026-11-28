@@ -160,6 +160,7 @@ _TASK_KEY = {
     "DeleteCards": "DeleteCards",
     "ReviewSimilarChara": "ReviewSimilarChara",
     "ExportMods": "ExportMods",
+    "ExtractCharaFromScenes": "ExtractCharaFromScenes",
     "DeleteUnusedMods": "DeleteUnusedMods",
 }
 
@@ -182,6 +183,7 @@ _TASK_DEFAULTS = {
     "DeleteCards": {"Enable": False, "ContentPaths": [], "CheckSharedMods": True, "IncludeCoordinates": True, "AutoResolve": True, "UseCache": True, "SceneDir": "", "CharaDir": "", "CoordDir": "", "ModsDir": ""},
     "ReviewSimilarChara": {"Enable": False, "Mode": "Similar cover", "CheckSharedMods": True, "IncludeCoordinates": True, "AutoResolve": True, "UseCache": True, "SceneDir": "", "CharaDir": "", "CoordDir": "", "ModsDir": ""},
     "ExportMods": {"Enable": False, "OutputPath": "C:/KKAFIO/Exported Mods", "Guids": "", "RenameToGuid": True, "UseCache": True, "ModsDir": ""},
+    "ExtractCharaFromScenes": {"Enable": False, "ScenePaths": [], "Female": True, "Male": False, "CharaDir": ""},
     "DeleteUnusedMods": {"Enable": False, "ExceptionList": "BetterPenetration\\\nClo\\\ncom.joan6694.dynamic_bone_collider", "UseCache": True, "SceneDir": "", "CharaDir": "", "CoordDir": "", "ModsDir": ""},
 }
 
@@ -397,6 +399,14 @@ def _build_task_config(task_name: str, enabled: bool, opt_values: dict) -> dict:
         _set("RenameToGuid", "RenameToGuid")
         _set("UseCache", "UseCache")
         _set("ModsDir", "ModsDir")
+
+    elif task_name == "ExtractCharaFromScenes":
+        _set("ScenePaths", "ScenePaths")
+        selected = _extract_opt(opt_values, "ExtractSex")
+        if selected is not None:
+            cfg["Female"] = "Female" in selected
+            cfg["Male"] = "Male" in selected
+        _set("CharaDir", "CharaDir")
 
     elif task_name == "DeleteUnusedMods":
         _set("ExceptionList", "ExceptionList")
@@ -667,6 +677,7 @@ class Config:
         self.delete_cards              = self.config_data["DeleteCards"]
         self.review_similar_chara      = self.config_data["ReviewSimilarChara"]
         self.export_mods               = self.config_data["ExportMods"]
+        self.extract_chara_from_scenes = self.config_data["ExtractCharaFromScenes"]
         self.delete_unused_mods        = self.config_data["DeleteUnusedMods"]
 
 

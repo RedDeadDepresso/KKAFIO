@@ -40,7 +40,7 @@ def _content_type_toggles(*flags: str) -> tuple[Toggle, ...]:
 
 
 def _coalesce_context_menu(command: str, args: argparse.Namespace, overrides: dict[str, Any],
-                           *, default_output_dir: bool = False) -> bool:
+                           *, default_output_dir: bool = False, key: str = "ContentPaths") -> bool:
     """Explorer runs the context-menu entry once per selected file; merge those
     simultaneous invocations into a single combined run.
 
@@ -50,14 +50,14 @@ def _coalesce_context_menu(command: str, args: argparse.Namespace, overrides: di
     the common parent of the selection (the cards are being combined into one
     archive, so each card's own folder is the wrong default).
     """
-    paths = overrides.get("ContentPaths")
+    paths = overrides.get(key)
     if not (getattr(args, "context_menu", False) and paths and len(paths) == 1):
         return True
     from kkafio.system.context_menu_batch import coordinate_batch
     batch = coordinate_batch(command, Path(paths[0]))
     if batch is None:
         return False                      # a sibling invocation is handling this whole batch
-    overrides["ContentPaths"] = [str(p) for p in batch]
+    overrides[key] = [str(p) for p in batch]
     if default_output_dir and "OutputPath" not in overrides:
         overrides["OutputPath"] = os.path.commonpath([str(Path(p).parent) for p in batch])
     return True
@@ -803,6 +803,28 @@ TASK_SPECS: tuple[TaskSpec, ...] = (
         ),
     ),
 
+    TaskSpec(
+        name="ExtractCharaFromScenes", command="extract-chara-from-scenes",
+        help="Save the characters in Studio scenes as character cards",
+        target="kkafio.tasks.extract_chara_from_scenes:ExtractCharaFromScenes",
+        prepare=lambda args, ov: _coalesce_context_menu(
+            "extract-chara-from-scenes", args, ov, key="ScenePaths"),
+        after_run=_pause_if_context_menu,
+        options=(
+            Value("scenes", key="ScenePaths", ignore_blank=True, nargs="*", metavar="SCENE",
+                  help="Studio scene PNG paths (default: ExtractCharaFromScenes.ScenePaths from config)"),
+            Toggle("female", key="Female",
+                   help="Extract female characters (default: on)",
+                   off_help="Do not extract female characters"),
+            Toggle("male", key="Male",
+                   help="Extract male characters",
+                   off_help="Do not extract male characters (default)"),
+            Value("--chara-dir", key="CharaDir", ignore_blank=True, default=None, metavar="DIR",
+                  help="Folder to save the cards into (default: the game's female/male chara folders)"),
+            GameFolders(("CharaDir",)),
+            Value("--context-menu", action="store_true", default=False, help=_CONTEXT_MENU_HELP + "."),
+        ),
+    ),
     TaskSpec(
         name="CreateBackup", command="create-backup",
         help="Create a 7-Zip backup of game folders",

@@ -37,6 +37,7 @@ See [Installation](https://reddeaddepresso.github.io/KKAFIO/getting-started/inst
 | [Delete Cards](https://reddeaddepresso.github.io/KKAFIO/tasks/delete-cards/) | [Export Mods](https://reddeaddepresso.github.io/KKAFIO/tasks/export-mods/) |
 | [Delete Unused Mods](https://reddeaddepresso.github.io/KKAFIO/tasks/delete-unused-mods/) | [Group Scenes](https://reddeaddepresso.github.io/KKAFIO/tasks/group-scenes/) |
 | [Review Similar Characters](https://reddeaddepresso.github.io/KKAFIO/tasks/review-similar-characters/) | [Organize Library](https://reddeaddepresso.github.io/KKAFIO/tasks/organize-library/) |
+| [Extract Characters from Scenes](https://reddeaddepresso.github.io/KKAFIO/tasks/extract-chara-from-scenes/) | |
 
 New to KKAFIO? The [presets](https://reddeaddepresso.github.io/KKAFIO/presets/) bundle tasks into one-click workflows, such as the full download-to-install pipeline.
 

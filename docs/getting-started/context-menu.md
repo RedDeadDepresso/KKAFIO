@@ -29,6 +29,7 @@ It first removes any existing KKAFIO menu entries, then asks you to pick a langu
 | ------------- | ----------------------------------------------- |
 | Archive Cards | `archive-cards <selected files> --context-menu` |
 | Delete Cards  | `delete-cards <selected files> --context-menu`  |
+| Extract Characters from Scenes | `extract-chara-from-scenes <selected files> --context-menu` |
 
 **Choosing which config the context menu uses:** in the GUI, right-click a tab and choose **Use in Explorer Context Menu**. That tab shows a small pointer icon, and every context-menu entry now runs with its settings. Right-click it again and choose **Remove from Explorer Context Menu** to clear it. Only one tab can be marked at a time (marking another moves the mark), and if no tab is marked the first tab is used, as before. The choice is read every time you click an entry, so changing it in the GUI takes effect immediately with no re-registering. (Entries registered by an older version don't know about this yet — run **Register context menu** once more to update them.) Each entry runs `kkafio_cli --instance context-menu <command> ...`.
 

@@ -998,6 +998,30 @@
       "file_filter": "PNG files (*.png)",
       "default": []
     },
+    "ScenePaths": {
+      "type": "file_list",
+      "name": "scene_paths",
+      "label": "$option.ScenePaths.label",
+      "description": "$option.ScenePaths.description",
+      "file_filter": "PNG files (*.png)",
+      "default": []
+    },
+    "ExtractSex": {
+      "type": "checkbox",
+      "label": "$option.ExtractSex.label",
+      "description": "$option.ExtractSex.description",
+      "default_case": ["Female"],
+      "cases": [
+        {
+          "name": "Female",
+          "label": "$option.ExtractSex.case.Female.label"
+        },
+        {
+          "name": "Male",
+          "label": "$option.ExtractSex.case.Male.label"
+        }
+      ]
+    },
     "ArchiveOutputPath": {
       "type": "folder",
       "name": "archive_output_path",
@@ -1521,6 +1545,15 @@
         "UseCache",
         "ModsDir"
       ]
+    },
+    {
+      "name": "ExtractCharaFromScenes",
+      "label": "$task.ExtractCharaFromScenes.label",
+      "entry": "ExtractCharaFromScenes",
+      "default_check": false,
+      "description": "$task.ExtractCharaFromScenes.description",
+      "group": ["scene-management"],
+      "option": ["ScenePaths", "ExtractSex", "CharaDir"]
     },
     {
       "name": "DeleteUnusedMods",

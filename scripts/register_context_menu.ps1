@@ -64,6 +64,7 @@ $GameLibraryTask = [ordered]@{ Id = 'OrganizeLibraryGame'; Cli = 'organize-libra
 $PngTasks = @(
     [ordered]@{ Id = 'ArchiveCards'; Cli = 'archive-cards'; ArgsTemplate = '"{P}" --context-menu' }
     [ordered]@{ Id = 'DeleteCards';  Cli = 'delete-cards';  ArgsTemplate = '"{P}" --context-menu' }
+    [ordered]@{ Id = 'ExtractCharaFromScenes'; Cli = 'extract-chara-from-scenes'; ArgsTemplate = '"{P}" --context-menu' }
 )
 
 # ---------------------------------------------------------------------------
@@ -89,6 +90,7 @@ $Labels = @{
         RunGUI                  = "▶️ Run GUI"
         ArchiveCards            = "🎁 Archive Cards"
         DeleteCards             = "🗑️ Delete Cards"
+        ExtractCharaFromScenes  = "🎭 Extract Characters from Scenes"
     }
     zh_cn = @{
         FilterConvertKKS        = "🔧 过滤并转换 KKS 卡片"
@@ -107,6 +109,7 @@ $Labels = @{
         RunGUI                  = "▶️ 启动图形界面"
         ArchiveCards            = "🎁 归档卡片"
         DeleteCards             = "🗑️ 删除卡片"
+        ExtractCharaFromScenes  = "🎭 从场景提取角色"
     }
     zh_tw = @{
         FilterConvertKKS        = "🔧 過濾並轉換 KKS 卡片"
@@ -125,6 +128,7 @@ $Labels = @{
         RunGUI                  = "▶️ 啟動圖形介面"
         ArchiveCards            = "🎁 歸檔卡片"
         DeleteCards             = "🗑️ 刪除卡片"
+        ExtractCharaFromScenes  = "🎭 從場景提取角色"
     }
     ja = @{
         FilterConvertKKS        = "🔧 KKSカードのフィルタと変換"
@@ -143,6 +147,7 @@ $Labels = @{
         RunGUI                  = "▶️ GUIを起動"
         ArchiveCards            = "🎁 カードをアーカイブ"
         DeleteCards             = "🗑️ カードを削除"
+        ExtractCharaFromScenes  = "🎭 シーンからキャラクターを抽出"
     }
     ko = @{
         FilterConvertKKS        = "🔧 KKS 카드 필터 및 변환"
@@ -161,6 +166,7 @@ $Labels = @{
         RunGUI                  = "▶️ GUI 실행"
         ArchiveCards            = "🎁 카드 보관"
         DeleteCards             = "🗑️ 카드 삭제"
+        ExtractCharaFromScenes  = "🎭 씬에서 캐릭터 추출"
     }
     ru = @{
         FilterConvertKKS        = "🔧 Фильтр и конвертация карточек KKS"
@@ -179,6 +185,7 @@ $Labels = @{
         RunGUI                  = "▶️ Запустить графический интерфейс"
         ArchiveCards            = "🎁 Архивировать карточки"
         DeleteCards             = "🗑️ Удалить карточки"
+        ExtractCharaFromScenes  = "🎭 Извлечь персонажей из сцен"
     }
 }
 

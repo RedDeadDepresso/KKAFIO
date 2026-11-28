@@ -20,5 +20,6 @@ KKAFIO is a list of tasks. Tick the ones you want in the GUI, configure their op
 | [Export Mods](export-mods.md) | Copies mods out of your game by GUID. |
 | [Delete Unused Mods](delete-unused-mods.md) | Sends zipmods that no card, scene or coordinate uses to the Recycle Bin. |
 | [Group Scenes](group-scenes.md) | Sorts Studio scenes into per-author folders. |
+| [Extract Characters from Scenes](extract-chara-from-scenes.md) | Saves the characters in Studio scenes as character cards. |
 | [Review Similar Characters](review-similar-characters.md) | Finds characters saved more than once and lets you choose which to remove. |
 | [Organize Library](organize-library.md) | A library window for sorting scenes, characters and coordinates into folders by hand. |

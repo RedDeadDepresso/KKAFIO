@@ -40,6 +40,7 @@ nav = [
     "tasks/export-mods.md",
     "tasks/delete-unused-mods.md",
     "tasks/group-scenes.md",
+    "tasks/extract-chara-from-scenes.md",
     "tasks/review-similar-characters.md",
     "tasks/organize-library.md",
   ] },

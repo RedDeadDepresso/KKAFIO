@@ -54,6 +54,7 @@ TASK_CLASSES: dict[str, tuple[str, str]] = {
     "ReviewSimilarChara": ("kkafio.tasks.review_similar_chara", "ReviewSimilarChara"),
     "ExportMods":              ("kkafio.tasks.export_mods", "ExportMods"),
     "DeleteUnusedMods":        ("kkafio.tasks.delete_unused_mods", "DeleteUnusedMods"),
+    "ExtractCharaFromScenes":  ("kkafio.tasks.extract_chara_from_scenes", "ExtractCharaFromScenes"),
 }
 
 # Attributes that are constant noise for our purposes (derived from the sandbox).
