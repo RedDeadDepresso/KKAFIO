@@ -261,6 +261,8 @@
   "option.ExtractSex.description": "シーンから抽出するキャラクターを選択",
   "option.ExtractSex.case.Female.label": "女性",
   "option.ExtractSex.case.Male.label": "男性",
+  "option.OrganizeLibraryExtractOptions.label": "シーンからキャラクターを抽出",
+  "option.OrganizeLibraryExtractOptions.description": "ライブラリを閉じるときに、「抽出待ち」(シーンタブ)のシーンから抽出するキャラクター",
   "option.IncludeCoordinates.label": "コーディネートを含める",
   "option.IncludeCoordinates.description": "選択したファイルがキャラカードの場合、それが使用するコーディネートカード（およびそのMOD）にもこの操作を適用します。選択したファイルが既にコーディネートまたはStudioシーンの場合、この設定は効果がありません",
   "option.IncludeCoordinates.case.Yes.label": "コーディネートを含める",

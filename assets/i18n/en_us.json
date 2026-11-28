@@ -261,6 +261,8 @@
   "option.ExtractSex.description": "Choose which characters to extract from the scenes",
   "option.ExtractSex.case.Female.label": "Female",
   "option.ExtractSex.case.Male.label": "Male",
+  "option.OrganizeLibraryExtractOptions.label": "Extract Characters from Scenes",
+  "option.OrganizeLibraryExtractOptions.description": "Which characters to extract from the scenes in To Extract (Scene tab) when the library closes",
   "option.IncludeCoordinates.label": "Include Coordinates",
   "option.IncludeCoordinates.description": "When the selected file is a character card, also apply this action to the coordinate cards it uses (and their mods). Has no effect when the selected file is already a coordinate or a Studio scene",
   "option.IncludeCoordinates.case.Yes.label": "Include Coordinates",

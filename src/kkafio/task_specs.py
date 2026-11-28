@@ -581,7 +581,10 @@ TASK_SPECS: tuple[TaskSpec, ...] = (
             "--scene-dir is given). The same caches as the Group tasks are used and kept up to date. "
             "Right-click a card (or press F11) to mark it to archive (To Archive in the sidebar, above "
             "To Delete); when the window closes the To Archive cards are archived with Archive Cards "
-            "(--archive-* options)."
+            "(--archive-* options). In the Scene tab, right-click a scene (or press F9) to mark it to "
+            "extract (To Extract in the sidebar, under To Delete); when the window closes the characters "
+            "of those scenes are saved as character cards with Extract Characters from Scenes "
+            "(--extract-female / --extract-male)."
         ),
         target="kkafio.tasks.organize_library:OrganizeLibrary",
         # InstalledModsDir / DownloadedModsDir are combined from several flags in the hook.
@@ -614,6 +617,13 @@ TASK_SPECS: tuple[TaskSpec, ...] = (
                    help="When archiving a character card, also bundle its matching coordinate cards "
                         "and their mods (default: on)",
                    off_help="Only archive the character card itself, leave its coordinates out"),
+            Toggle("extract-female", key="ExtractFemale",
+                   help="When the library closes, extract the female characters of the To Extract scenes "
+                        "(default: on)",
+                   off_help="Do not extract female characters from the To Extract scenes"),
+            Toggle("extract-male", key="ExtractMale",
+                   help="When the library closes, extract the male characters of the To Extract scenes",
+                   off_help="Do not extract male characters from the To Extract scenes (default)"),
             Toggle("archive-open-folder", key="ArchiveOpenFolder",
                    help="After archiving, open the archive output directory in the file manager (default: on)",
                    off_help="Don't open the archive output directory afterwards"),

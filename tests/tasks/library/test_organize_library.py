@@ -55,17 +55,23 @@ def test_interface_json_declares_the_task():
     assert [c["name"] for c in opt["cases"]] == ["CheckSharedMods", "IncludeCoordinates"]
     for c in opt["cases"]:                       # labels and descriptions are the Delete Cards ones
         assert c["label"] == f"$option.{c['name']}.label" and c["description"] == f"$option.{c['name']}.description"
-    assert task["option"] == ["OrganizeLibraryDeleteOptions", "OrganizeLibraryArchiveOutputPath",
-                              "OrganizeLibraryArchiveFormat", "OrganizeLibraryArchiveOptions", "CharaDir", "SceneDir",
-                              "CoordDir", "InstalledModsDir", "DownloadedModsDir", "UseCache"]
+    assert task["option"] == ["OrganizeLibraryArchiveOutputPath", "OrganizeLibraryArchiveFormat",
+                              "OrganizeLibraryArchiveOptions", "OrganizeLibraryDeleteOptions",
+                              "OrganizeLibraryExtractOptions", "UseCache", "SceneDir", "CharaDir", "CoordDir",
+                              "InstalledModsDir", "DownloadedModsDir"]
+    ext = interface["option"]["OrganizeLibraryExtractOptions"]
+    assert ext["type"] == "checkbox" and ext["default_case"] == ["ExtractFemale"]
+    assert [c["name"] for c in ext["cases"]] == ["ExtractFemale", "ExtractMale"]
     out = interface["option"]["OrganizeLibraryArchiveOutputPath"]
     assert out["type"] == "folder" and out["default"] == "C:/KKAFIO/Archived Cards"
     fmt = interface["option"]["OrganizeLibraryArchiveFormat"]
     assert fmt["type"] == "select" and fmt["default_case"] == "7z"
     assert [c["name"] for c in fmt["cases"]] == ["7z", "zip", "copy"]
     arch = interface["option"]["OrganizeLibraryArchiveOptions"]
-    assert arch["type"] == "checkbox" and arch["default_case"] == ["ArchiveCombined", "ArchiveIncludeCoordinates"]
-    assert [c["name"] for c in arch["cases"]] == ["ArchiveCombined", "ArchiveIncludeModpack", "ArchiveIncludeCoordinates"]
+    assert arch["type"] == "checkbox" and arch["default_case"] == ["ArchiveCombined", "ArchiveIncludeCoordinates",
+                                                                    "ArchiveOpenFolder"]
+    assert [c["name"] for c in arch["cases"]] == ["ArchiveCombined", "ArchiveIncludeModpack",
+                                                  "ArchiveIncludeCoordinates", "ArchiveOpenFolder"]
 
 
 def test_scene_dir_custom_default_and_missing(tmp_path):
@@ -124,9 +130,9 @@ def _run(task, tmp_path, counts=(1, 1, 1), dialog=None, chara_error=None):
     log = []
     shown = {}
 
-    def fake_dialog(title, tabs, initial=0, mods=None, on_delete=None, on_archive=None):
+    def fake_dialog(title, tabs, initial=0, mods=None, on_delete=None, on_archive=None, on_extract=None):
         shown.update(title=title, labels=[t.label for t in tabs], initial=initial, mods=mods, on_delete=on_delete,
-                     on_archive=on_archive)
+                     on_archive=on_archive, on_extract=on_extract)
         return [0] * len(tabs)
 
     def chara(*a, **k):
@@ -258,3 +264,41 @@ def test_archive_cards_takes_its_settings_from_the_caller(tmp_path):
     assert task.include_coordinates is False and task.content_paths == ["a.png"] and task.auto_resolve is False
     assert ArchiveCards(config, None).format == "zip"                    # no settings: the config section
 
+
+
+def test_extract_options_default_to_female_and_follow_the_checkbox():
+    default = _build_task_config("OrganizeLibrary", True, {})
+    assert (default["ExtractFemale"], default["ExtractMale"]) == (True, False)
+    cfg = _build_task_config("OrganizeLibrary", True, {
+        "OrganizeLibraryExtractOptions": {"type": "checkbox", "caseNames": ["ExtractMale"]}})
+    assert (cfg["ExtractFemale"], cfg["ExtractMale"]) == (False, True)
+
+
+def test_queued_scenes_are_handed_to_extract_characters_from_scenes(tmp_path):
+    scenes = tmp_path / "s"
+    scenes.mkdir()
+    task = _task(tmp_path, game={"scene": scenes}, UseCache=False, ExtractFemale=True, ExtractMale=True,
+                 CharaDir="MyCharas")
+    shown, _ = _run(task, tmp_path)
+    seen = {}
+
+    class FakeExtract:
+        def __init__(self, config, fm, settings=None):
+            seen["settings"] = settings
+
+        def run(self):
+            seen["ran"] = True
+
+    with mock.patch("kkafio.tasks.extract_chara_from_scenes.ExtractCharaFromScenes", FakeExtract):
+        shown["on_extract"]([tmp_path / "a.png"])
+    st = seen["settings"]
+    assert seen["ran"] and st["ScenePaths"] == [str(tmp_path / "a.png")]
+    assert st["Female"] is True and st["Male"] is True and st["CharaDir"] == "MyCharas"
+
+    # neither sex selected: nothing is extracted
+    seen.clear()
+    shown, _ = _run(_task(tmp_path, game={"scene": scenes}, UseCache=False, ExtractFemale=False, ExtractMale=False),
+                    tmp_path)
+    with mock.patch("kkafio.tasks.extract_chara_from_scenes.ExtractCharaFromScenes", FakeExtract):
+        shown["on_extract"]([tmp_path / "a.png"])
+    assert "ran" not in seen

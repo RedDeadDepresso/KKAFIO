@@ -261,6 +261,8 @@
   "option.ExtractSex.description": "Выберите, каких персонажей извлекать из сцен",
   "option.ExtractSex.case.Female.label": "Женские",
   "option.ExtractSex.case.Male.label": "Мужские",
+  "option.OrganizeLibraryExtractOptions.label": "Извлечь персонажей из сцен",
+  "option.OrganizeLibraryExtractOptions.description": "Каких персонажей извлекать из сцен в списке «Извлечь» (вкладка «Сцены») при закрытии библиотеки",
   "option.IncludeCoordinates.label": "Включать наряды",
   "option.IncludeCoordinates.description": "Если выбранный файл — карточка персонажа, также применить это действие к используемым ею карточкам нарядов (и их модам). Не действует, если выбранный файл уже является нарядом или сценой Studio",
   "option.IncludeCoordinates.case.Yes.label": "Включать наряды",

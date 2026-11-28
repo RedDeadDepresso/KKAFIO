@@ -261,6 +261,8 @@
   "option.ExtractSex.description": "選擇要從場景中提取的角色",
   "option.ExtractSex.case.Female.label": "女性",
   "option.ExtractSex.case.Male.label": "男性",
+  "option.OrganizeLibraryExtractOptions.label": "從場景提取角色",
+  "option.OrganizeLibraryExtractOptions.description": "關閉資料庫視窗時，從「待提取」(場景分頁)的場景中提取哪些角色",
   "option.IncludeCoordinates.label": "包含衣裝",
   "option.IncludeCoordinates.description": "當所選檔案為角色卡時，同時對其所使用的衣裝卡（及其模組）執行此動作。若所選檔案本身已是衣裝或 Studio 場景，則此選項無效",
   "option.IncludeCoordinates.case.Yes.label": "包含衣裝",

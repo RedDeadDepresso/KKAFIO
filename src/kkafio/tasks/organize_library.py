@@ -24,6 +24,11 @@ for characters, their matching coordinates) into the Archive Output Directory, i
 Format and with the Archive Options (combined archive, Sideloader Modpack, coordinates). The
 originals stay where they are; Restore in the list takes a card out of it again.
 
+The Scene tab has a third list, To Extract (right-click > Mark to extract characters, F9; a sidebar entry
+under To Delete): when the window closes its scenes are handed to Extract Characters from Scenes, which saves
+their Female and/or Male characters (the Extract Characters from Scenes options) as character cards into
+the Chara Directory, or into the game's female / male chara folders when that is blank.
+
 Cards marked in a library's To Delete list are not sent to the Recycle Bin directly: when the window closes
 they are handed to Delete Cards, which also deletes the character's matching coordinates (Include
 Coordinates) and the mods nothing else uses (Check Shared Mods), looking for mods in the downloaded
@@ -66,6 +71,8 @@ class OrganizeLibrary(BaseTask):
         self.archive_include_modpack: bool = cfg.get("ArchiveIncludeModpack", False)
         self.archive_include_coords : bool = cfg.get("ArchiveIncludeCoordinates", True)
         self.archive_open_folder    : bool = cfg.get("ArchiveOpenFolder", True)
+        self.extract_female         : bool = cfg.get("ExtractFemale", True)
+        self.extract_male           : bool = cfg.get("ExtractMale", False)
         self._installed_mods_dir   : Path | None = None     # set by _card_mods(): where Archive Cards looks for mods
         self._downloaded_mods_dir  : Path | None = None     # set by _card_mods(): where Delete Cards looks for mods
 
@@ -234,6 +241,31 @@ class OrganizeLibrary(BaseTask):
             open_in_default_app(TAG, folder)
 
     # ------------------------------------------------------------------
+    # Extracting the characters of the To Extract scenes
+    # ------------------------------------------------------------------
+
+    def _extract_settings(self, paths: list[Path]) -> dict:
+        """The Extract Characters from Scenes options for the scenes left in the Scene tab's To Extract
+        list. CharaDir is the library's own Chara Directory: blank = the game's female / male folders."""
+        return {
+            "Enable": True,
+            "ScenePaths": [str(p) for p in paths],
+            "Female": self.extract_female,
+            "Male": self.extract_male,
+            "CharaDir": self.chara_dir_str,
+        }
+
+    def _extract_marked(self, paths: list[Path]) -> None:
+        from kkafio.tasks.extract_chara_from_scenes import ExtractCharaFromScenes
+        logger.line()
+        if not (self.extract_female or self.extract_male):
+            logger.warning(TAG, f"{len(paths)} scene(s) in To Extract, but neither Female nor Male is selected "
+                                "in the Extract Characters from Scenes options - nothing extracted")
+            return
+        logger.info(TAG, f"{len(paths)} scene(s) in To Extract - handing them to Extract Characters from Scenes")
+        ExtractCharaFromScenes(self.config, self.file_manager, settings=self._extract_settings(paths)).run()
+
+    # ------------------------------------------------------------------
     # Run
     # ------------------------------------------------------------------
 
@@ -290,6 +322,7 @@ class OrganizeLibrary(BaseTask):
         moved = library_dialog(
             t("dialog.library.title"), tabs, initial, card_mods,
             on_delete=lambda paths: self._delete_marked(paths, chara_dirs, scene_dir, coord_dir, downloaded_mods_dir),
-            on_archive=lambda paths: self._archive_marked(paths, coord_dir, installed_mods_dir, downloaded_mods_dir))
+            on_archive=lambda paths: self._archive_marked(paths, coord_dir, installed_mods_dir, downloaded_mods_dir),
+            on_extract=self._extract_marked)
         logger.line()
         logger.success(TAG, "Done — moved: " + ", ".join(f"{tab.label} {n}" for tab, n in zip(tabs, moved)))

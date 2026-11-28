@@ -261,6 +261,8 @@
   "option.ExtractSex.description": "씬에서 추출할 캐릭터를 선택하세요",
   "option.ExtractSex.case.Female.label": "여성",
   "option.ExtractSex.case.Male.label": "남성",
+  "option.OrganizeLibraryExtractOptions.label": "씬에서 캐릭터 추출",
+  "option.OrganizeLibraryExtractOptions.description": "라이브러리를 닫을 때 '추출 대기'(씬 탭)의 씬에서 추출할 캐릭터",
   "option.IncludeCoordinates.label": "코디 포함",
   "option.IncludeCoordinates.description": "선택한 파일이 캐릭터 카드인 경우, 해당 카드가 사용하는 코디 카드(및 그 모드)에도 이 작업을 적용합니다. 선택한 파일이 이미 코디이거나 스튜디오 씬인 경우에는 영향이 없습니다",
   "option.IncludeCoordinates.case.Yes.label": "코디 포함",

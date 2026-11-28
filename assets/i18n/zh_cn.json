@@ -261,6 +261,8 @@
   "option.ExtractSex.description": "选择要从场景中提取的角色",
   "option.ExtractSex.case.Female.label": "女性",
   "option.ExtractSex.case.Male.label": "男性",
+  "option.OrganizeLibraryExtractOptions.label": "从场景提取角色",
+  "option.OrganizeLibraryExtractOptions.description": "关闭库窗口时，从“待提取”(场景标签页)的场景中提取哪些角色",
   "option.IncludeCoordinates.label": "包含衣装",
   "option.IncludeCoordinates.description": "当所选文件为角色卡时，同时对其使用的衣装卡（及其模组）执行此操作。若所选文件本身已是衣装或 Studio 场景，则此选项无效",
   "option.IncludeCoordinates.case.Yes.label": "包含衣装",

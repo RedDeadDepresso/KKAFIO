@@ -9,3 +9,5 @@
 Command line: `kkafio_cli extract-chara-from-scenes SCENE... [--female/--no-female] [--male/--no-male] [--chara-dir DIR]`.
 
 In the Explorer context menu it appears when you right-click scene PNGs (select several at once to extract them in one run).
+
+The same extraction is also built into [Organize Library](organize-library.md): scenes marked to extract in its Scene tab are handed to this task when the library closes.

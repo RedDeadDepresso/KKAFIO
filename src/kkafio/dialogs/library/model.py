@@ -34,6 +34,7 @@ MODS_COMPLETE = "complete"    # ... only cards whose mods are all installed
 MODS_MISSING = "missing"      # ... only cards with at least one mod missing
 VIEW_TO_DELETE = "to_delete"          # the cards marked for the Recycle Bin (sent there when the window closes)
 VIEW_TO_ARCHIVE = "to_archive"      # the "To Archive" cards (archived by Archive Cards when the window closes)
+VIEW_TO_EXTRACT = "to_extract"      # the "To Extract" scenes (their characters are extracted when the window closes)
 
 
 @dataclass
@@ -53,11 +54,13 @@ class CharaItem:
                                # sent to the Recycle Bin when the window closes
     to_archive: bool = False     # in the library's To Archive list: hidden everywhere else, handed to
                                # Archive Cards when the window closes (never in both lists at the same time)
+    to_extract: bool = False     # in the Scene tab's To Extract list: hidden everywhere else, handed to
+                               # Extract Characters from Scenes when the window closes (in one list only)
 
     @property
     def held(self) -> bool:
-        """In To Delete or To Archive: out of every normal view."""
-        return self.to_delete or self.to_archive
+        """In To Delete, To Archive or To Extract: out of every normal view."""
+        return self.to_delete or self.to_archive or self.to_extract
 
 
 class LibraryModel:
@@ -83,11 +86,14 @@ class LibraryModel:
         want = self.series_filter.casefold()
         out = []
         for item in self.items:
-            if self.mode == VIEW_TO_DELETE:                        # To Delete and To Archive only
+            if self.mode == VIEW_TO_DELETE:                        # To Delete, To Archive and To Extract only
                 if not item.to_delete:                           # show in their own views
                     continue
             elif self.mode == VIEW_TO_ARCHIVE:
                 if not item.to_archive:
+                    continue
+            elif self.mode == VIEW_TO_EXTRACT:
+                if not item.to_extract:
                     continue
             elif item.held:
                 continue
@@ -111,7 +117,7 @@ class LibraryModel:
     # -- the sidebar --------------------------------------------------------
 
     def counts(self) -> tuple[int, int]:
-        """(all cards, untagged cards); the cards in To Delete or To Archive are in neither."""
+        """(all cards, untagged cards); the cards in To Delete, To Archive or To Extract are in neither."""
         live = [i for i in self.items if not i.held]
         return len(live), sum(1 for i in live if i.series is None)
 
@@ -120,6 +126,9 @@ class LibraryModel:
 
     def to_archive_count(self) -> int:
         return sum(1 for i in self.items if i.to_archive)
+
+    def to_extract_count(self) -> int:
+        return sum(1 for i in self.items if i.to_extract)
 
     def series_list(self, text: str = "") -> list[tuple[str, int]]:
         """(series, number of cards) for every series that has a card, by name; `text` filters
@@ -150,20 +159,29 @@ class LibraryModel:
         for item in items:
             item.to_delete = True
             item.to_archive = False
+            item.to_extract = False
 
     def mark_to_archive(self, items: Iterable[CharaItem]) -> None:
         """Move the cards into To Archive. Nothing happens to the files here."""
         for item in items:
             item.to_archive = True
             item.to_delete = False
+            item.to_extract = False
 
-    def restore(self, items: Iterable[CharaItem]) -> None:
-        """Take the cards out of To Delete or To Archive; each goes back to the folder it
-        is still in."""
+    def mark_to_extract(self, items: Iterable[CharaItem]) -> None:
+        """Move the scenes into To Extract. Nothing happens to the files here."""
         for item in items:
+            item.to_extract = True
             item.to_delete = False
             item.to_archive = False
 
+    def restore(self, items: Iterable[CharaItem]) -> None:
+        """Take the cards out of To Delete, To Archive or To Extract; each goes back to the folder
+        it is still in."""
+        for item in items:
+            item.to_delete = False
+            item.to_archive = False
+            item.to_extract = False
     def series_renamed(self, old: str, new: str, new_paths: Mapping[Path, Path]) -> None:
         """The folder `old` was renamed to `new`: its cards (also the ones in To Delete or
         To Archive) follow. `new_paths` maps each card's old path to its new one."""
@@ -195,21 +213,26 @@ _RESERVED_NAMES = frozenset({"CON", "PRN", "AUX", "NUL", *(f"COM{i}" for i in ra
 # ---------------------------------------------------------------------------
 
 # The fixed entries at the top of the sidebar, in the order they are drawn; the folders follow.
+# The Scene tab has one more, To Extract, just below To Delete (SIDEBAR_FIXED_EXTRACT).
 SIDEBAR_FIXED = (VIEW_ALL, VIEW_UNTAGGED, VIEW_TO_ARCHIVE, VIEW_TO_DELETE)
+SIDEBAR_FIXED_EXTRACT = SIDEBAR_FIXED + (VIEW_TO_EXTRACT,)
 
 
-def sidebar_entries(series_names: Iterable[str]) -> list[tuple[str, str]]:
+def sidebar_entries(series_names: Iterable[str], with_extract: bool = False) -> list[tuple[str, str]]:
     """Every sidebar entry top to bottom as (view, series): All, Unknown series, To Archive, To
-    Delete, then the folders as they are listed (so a folder filter narrows the walk too)."""
-    return [(view, "") for view in SIDEBAR_FIXED] + [(VIEW_SERIES, name) for name in series_names]
+    Delete (and To Extract, in the Scene tab), then the folders as they are listed (so a folder
+    filter narrows the walk too)."""
+    fixed = SIDEBAR_FIXED_EXTRACT if with_extract else SIDEBAR_FIXED
+    return [(view, "") for view in fixed] + [(VIEW_SERIES, name) for name in series_names]
 
 
 def sidebar_step(entries: list[tuple[str, str]], current: tuple[str, str], delta: int) -> tuple[str, str]:
     """The entry `delta` rows from `current` (stops at the first and last entry, no wrap-around).
-    A folder that is not listed (filtered out) counts as standing just below To Delete, so Down
-    goes to the first listed folder and Up to To Delete."""
+    A folder that is not listed (filtered out) counts as standing just below the last fixed entry
+    (To Delete, or To Extract in the Scene tab), so Down goes to the first listed folder and Up
+    to that fixed entry."""
     view, series = current
-    pos = len(SIDEBAR_FIXED) - 1
+    pos = sum(1 for v, _s in entries if v != VIEW_SERIES) - 1
     for i, (v, s) in enumerate(entries):
         if v == view and (v != VIEW_SERIES or s.casefold() == series.casefold()):
             pos = i
@@ -353,6 +376,8 @@ class LibraryTab:
     guid_index   the GUIDs of every card of the tab at once ({str(path): GUIDs}), read through the
                  incremental on-disk per-file GUID cache (what the mods filter needs for all
                  cards); None: the filter falls back to `guids`, one card at a time
+    can_extract  the cards are Studio scenes whose characters can be extracted: the tab gets a To
+                 Extract list (sidebar entry, right-click entry and shortcut)
     """
 
     label: str
@@ -366,3 +391,4 @@ class LibraryTab:
     guids: Callable[[Path], Sequence[str]] | None = None
     guid_index: Callable[[], Mapping[str, Sequence[str]]] | None = None
     folder_renamed: Callable[[str, str, Mapping[Path, Path]], None] | None = None
+    can_extract: bool = False

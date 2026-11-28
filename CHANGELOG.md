@@ -1,7 +1,5 @@
 # Changelog
 
-All notable changes to KKAFIO are documented in this file.
-
 ## Unreleased
 
 ### Added
@@ -19,6 +17,8 @@ All notable changes to KKAFIO are documented in this file.
 - **Organize Library** — cards in the library's To Delete list are now deleted by **Delete Cards** when the window closes instead of being sent straight to the Recycle Bin. New **Delete Options** checkboxes — **Include Coordinates** (also delete a character's matching coordinate cards) and **Check for Shared Mods** (keep mods other cards still use), both checked by default (CLI: `--include-coordinates`, `--check-shared-mods`). The mods are looked for, and deleted, in the **Downloaded Mods Directory**.
 - **Organize Library** — new **To Archive** entry in the sidebar, just above **To Delete**: right-click a card (or press **F11**, a new shortcut in Settings) and choose **Mark to archive**, **Restore** (right-click in the list, or Insert) takes it out again. When the window closes the To Archive cards are archived by **Archive Cards**. New options **Archive Output Directory**, **Archive Format** and **Archive Options** (Combined Archive, Include Sideloader Modpack, Include Coordinates); CLI: `--archive-output-dir`, `--archive-format`, `--archive-combined`, `--archive-include-modpack`, `--archive-include-coordinates` (and their `--no-` forms).
 - **Extract Characters from Scenes** task: saves the characters inside Studio scenes as character cards (face thumbnail as the card picture). Choose Female and/or Male (Female by default); cards go to the Custom Chara Directory, or to the game's `female` / `male` chara folders when it is empty. Also available from the CLI (`extract-chara-from-scenes`) and the Explorer right-click menu on scene PNGs.
+- **Organize Library: To Extract.** The Scene tab has a new **To Extract** list under To Delete. Right-click a scene (or press **F9**, a new shortcut that can be changed in the library's Settings) to mark it; when the library closes, the characters of those scenes are saved as character cards with Extract Characters from Scenes. New **Extract Characters from Scenes** options (Female, on by default, and Male; CLI `--extract-female` / `--extract-male`) choose which characters are extracted, and the cards go to the Chara Directory, or to the game's female / male chara folders when it is blank.
+
 
 ### Changed
 

@@ -54,9 +54,9 @@
   "dialog.info.find.title": "検索と並べ替え",
   "dialog.info.find.body": "上部の検索ボックスで現在のタブのカードを絞り込みます。作成日、更新日、名前、ファイル名、ファイルサイズで昇順・降順に並べ替えられ、サイズスライダーでカバーの大きさを変えられます。検索・並べ替え・選択はタブごとに記憶されます。",
   "dialog.info.marks.title": "削除予定とアーカイブ予定",
-  "dialog.info.marks.body": "カード（選択中のカードも一緒）を右クリックして、削除予定（{delete}）またはアーカイブ予定（{archive}）にします。マークされたカードはサイドバーの「削除予定」「アーカイブ予定」に入り、この時点ではファイルに何も起こりません。そこで右クリックするか {restore} を押すと元に戻せます。ウィンドウを閉じると、削除予定のカードはごみ箱へ送られ、アーカイブ予定のカードはアーカイブされます。",
+  "dialog.info.marks.body": "カード（選択中のカードも一緒）を右クリックして、削除予定（{delete}）またはアーカイブ予定（{archive}）にします。マークされたカードはサイドバーの「削除予定」「アーカイブ予定」に入り、この時点ではファイルに何も起こりません。そこで右クリックするか {restore} を押すと元に戻せます。ウィンドウを閉じると、削除予定のカードはごみ箱へ送られ、アーカイブ予定のカードはアーカイブされます。 シーンタブには「抽出待ち」もあります。シーンを右クリックしてキャラクター抽出に追加（{extract}）すると、ウィンドウを閉じるときにキャラクターがキャラカードとして保存されます。",
   "dialog.info.shortcuts.title": "ショートカット",
-  "dialog.info.shortcuts.body": "名前の変更: {rename} · フォルダの変更: {folder} · 削除予定: {delete} · アーカイブ予定: {archive} · 元に戻す: {restore} · エクスプローラーで表示: {explorer}。設定の「ショートカット」で変更できます。Esc でウィンドウを閉じます。",
+  "dialog.info.shortcuts.body": "名前の変更: {rename} · フォルダの変更: {folder} · 削除予定: {delete} · アーカイブ予定: {archive} · 元に戻す: {restore} · 抽出待ち：{extract} · エクスプローラーで表示: {explorer}。設定の「ショートカット」で変更できます。Esc でウィンドウを閉じます。",
   "dialog.settings.title": "設定",
   "dialog.settings.tab_suggestions": "フォルダの候補",
   "dialog.settings.suggestions_intro": "フォルダ欄に入力中に表示する候補を、カードの種類ごとに選びます。変更はすべてのタブに反映され、自動的に保存されます。",
@@ -222,5 +222,9 @@
   "dialog.progress.counts": "ダウンロード {ok} · スキップ {skipped} · 失敗 {failed}",
   "dialog.progress.cancelling": "キャンセルしています…",
   "dialog.progress.finished": "完了",
-  "dialog.progress.finished_issues": "完了 — {failed} 件失敗。ログとレポートに詳細があります。"
+  "dialog.progress.finished_issues": "完了 — {failed} 件失敗。ログとレポートに詳細があります。",
+  "dialog.library.to_extract": "抽出待ち",
+  "dialog.library.menu_to_extract": "キャラクターを抽出に追加",
+  "dialog.library.marked_to_extract": "{count} 件のシーンを「抽出待ち」に追加しました — ウィンドウを閉じるとキャラクターが抽出されます",
+  "dialog.shortcuts.action_extract": "キャラクター抽出（抽出待ちに追加）"
 }

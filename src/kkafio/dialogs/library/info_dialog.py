@@ -2,7 +2,7 @@
 info_dialog.py — The library window's Info dialog (the Info button next to Settings, top right).
 
 A short guide to using the library: selecting cards, giving them a folder, renaming, finding and
-sorting, and the To Delete / To Archive lists. The keys that can be changed in Settings are shown as
+sorting, and the To Delete / To Archive / To Extract lists. The keys that can be changed in Settings are shown as
 they are set now.
 """
 
@@ -10,7 +10,8 @@ from __future__ import annotations
 
 from kkafio.core.i18n import t
 from kkafio.dialogs.library.shortcuts import (
-    ACTION_ARCHIVE, ACTION_DELETE, ACTION_EXPLORER, ACTION_FOLDER, ACTION_RENAME, ACTION_RESTORE, ShortcutSettings)
+    ACTION_ARCHIVE, ACTION_DELETE, ACTION_EXPLORER, ACTION_EXTRACT, ACTION_FOLDER, ACTION_RENAME, ACTION_RESTORE,
+    ShortcutSettings)
 
 # The sections, in order: each has the i18n keys "dialog.info.<name>.title" and ".body".
 SECTIONS = ("select", "folder", "rename", "find", "marks", "shortcuts")
@@ -21,7 +22,7 @@ def info_sections(shortcuts: ShortcutSettings) -> list[tuple[str, str]]:
     none = t("dialog.shortcuts.none")
     keys = {name: shortcuts.combo(action) or none for name, action in (
         ("rename", ACTION_RENAME), ("folder", ACTION_FOLDER), ("delete", ACTION_DELETE),
-        ("archive", ACTION_ARCHIVE), ("restore", ACTION_RESTORE), ("explorer", ACTION_EXPLORER))}
+        ("archive", ACTION_ARCHIVE), ("extract", ACTION_EXTRACT), ("restore", ACTION_RESTORE), ("explorer", ACTION_EXPLORER))}
     return [(t(f"dialog.info.{name}.title"), t(f"dialog.info.{name}.body", **keys)) for name in SECTIONS]
 
 

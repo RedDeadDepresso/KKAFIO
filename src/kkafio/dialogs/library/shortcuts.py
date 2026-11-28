@@ -1,9 +1,10 @@
 """
 shortcuts.py — The keyboard shortcuts of the library window, and where they are saved.
 
-Six actions can be given a key by the user (Shortcuts tab of the window's Settings): rename the card,
+Seven actions can be given a key by the user (Shortcuts tab of the window's Settings): rename the card,
 change its folder, delete it (add it to To Delete), archive it (add it to To Archive),
-restore it (out of To Delete or To Archive) and show it in the file explorer. One `ShortcutSettings` is shared by every
+extract its characters (a scene: add it to To Extract),
+restore it (out of To Delete, To Archive or To Extract) and show it in the file explorer. One `ShortcutSettings` is shared by every
 tab of the window, so a change applies to all of them at once. It is saved in
 ``<CONFIG_DIR>/config/library-shortcuts.json`` (on Windows: %APPDATA%/KKAFIO/config), next to the
 GUI's own config, and read again the next time the library opens.
@@ -28,12 +29,14 @@ ACTION_RENAME = "rename"
 ACTION_FOLDER = "folder"
 ACTION_DELETE = "delete"
 ACTION_ARCHIVE = "archive"
+ACTION_EXTRACT = "extract"
 ACTION_RESTORE = "restore"
 ACTION_EXPLORER = "explorer"
-ACTIONS = (ACTION_RENAME, ACTION_FOLDER, ACTION_DELETE, ACTION_ARCHIVE, ACTION_RESTORE, ACTION_EXPLORER)
+ACTIONS = (ACTION_RENAME, ACTION_FOLDER, ACTION_DELETE, ACTION_ARCHIVE, ACTION_EXTRACT, ACTION_RESTORE,
+           ACTION_EXPLORER)
 
 DEFAULTS = {ACTION_RENAME: "F12", ACTION_FOLDER: "Enter", ACTION_DELETE: "Delete", ACTION_ARCHIVE: "F11",
-            ACTION_RESTORE: "Insert", ACTION_EXPLORER: "F10"}
+            ACTION_EXTRACT: "F9", ACTION_RESTORE: "Insert", ACTION_EXPLORER: "F10"}
 
 # Keys the library already uses to move around and select (with any modifier held); they can't
 # be given to an action.

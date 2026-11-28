@@ -35,9 +35,11 @@ def _clean(text: str) -> str:
 
 
 class ExtractCharaFromScenes(BaseTask):
-    def __init__(self, config, file_manager):
+    def __init__(self, config, file_manager, settings: dict | None = None):
+        """`settings` replaces the ExtractCharaFromScenes config section — used by Organize Library, which
+        hands this task the scenes left in its To Extract list together with its own options."""
         super().__init__(config, file_manager)
-        cfg = self.config.extract_chara_from_scenes
+        cfg = settings if settings is not None else self.config.extract_chara_from_scenes
         self.scene_paths: list[str] = cfg.get("ScenePaths", [])
         self.female     : bool      = cfg.get("Female", True)
         self.male       : bool      = cfg.get("Male", False)
