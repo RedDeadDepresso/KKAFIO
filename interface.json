@@ -1077,6 +1077,45 @@
         }
       ]
     },
+    "FavoritesOutputPath": {
+      "type": "folder",
+      "name": "favorites_output_path",
+      "label": "$option.FavoritesOutputPath.label",
+      "description": "$option.FavoritesOutputPath.description",
+      "default": "C:/KKAFIO/Favorite Authors"
+    },
+    "FavoriteSources": {
+      "type": "checkbox",
+      "label": "$option.FavoriteSources.label",
+      "description": "$option.FavoriteSources.description",
+      "default_case": ["Pixiv", "Pawchive"],
+      "cases": [
+        {
+          "name": "Pixiv",
+          "label": "$option.FavoriteSources.case.Pixiv.label"
+        },
+        {
+          "name": "Pawchive",
+          "label": "$option.FavoriteSources.case.Pawchive.label"
+        }
+      ]
+    },
+    "IncludePrivateFollows": {
+      "type": "switch",
+      "label": "$option.IncludePrivateFollows.label",
+      "description": "$option.IncludePrivateFollows.description",
+      "default_case": "Yes",
+      "cases": [
+        {
+          "name": "Yes",
+          "label": "$option.IncludePrivateFollows.case.Yes.label"
+        },
+        {
+          "name": "No",
+          "label": "$option.IncludePrivateFollows.case.No.label"
+        }
+      ]
+    },
     "OnFailedModDownloads": {
       "type": "checkbox",
       "label": "$option.OnFailedModDownloads.label",
@@ -1287,6 +1326,15 @@
       "description": "$task.DownloadContents.description",
       "group": ["content-management"],
       "option": ["DownloadOutputDir", "DownloadLinks", "SkipDownloaded", "OnFailedDownloads"]
+    },
+    {
+      "name": "ExportFavoriteAuthors",
+      "label": "$task.ExportFavoriteAuthors.label",
+      "entry": "ExportFavoriteAuthors",
+      "default_check": false,
+      "description": "$task.ExportFavoriteAuthors.description",
+      "group": ["content-management"],
+      "option": ["FavoritesOutputPath", "FavoriteSources", "IncludePrivateFollows"]
     },
     {
       "name": "FilterConvertKKS",

@@ -37,6 +37,7 @@ from unittest import mock
 TASK_CLASSES: dict[str, tuple[str, str]] = {
     "CreateBackup":            ("kkafio.tasks.create_backup", "CreateBackup"),
     "DownloadContents":        ("kkafio.tasks.download_contents", "DownloadContents"),
+    "ExportFavoriteAuthors":   ("kkafio.tasks.export_favorite_authors", "ExportFavoriteAuthors"),
     "FilterConvertKKS":        ("kkafio.tasks.filter_convert_kks", "FilterConvertKKS"),
     "FilterDuplicateContents": ("kkafio.tasks.filter_duplicate_contents", "FilterDuplicateContents"),
     "DownloadMissingMods":     ("kkafio.tasks.download_missing_mods", "DownloadMissingMods"),

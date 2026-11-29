@@ -22,6 +22,9 @@ kkafio_cli export-mods [--output DIR] [--guids TEXT | --guids-file FILE]
                         [--use-cache | --no-use-cache]
                         [--mods-dir DIR] [--game-folders]
 
+kkafio_cli export-favorite-authors [--output DIR] [--sources [Pixiv|Pawchive ...]]
+                                    [--private-follows | --no-private-follows]
+
 kkafio_cli delete-unused-mods [--exceptions TEXT | --exceptions-file FILE]
                               [--use-cache | --no-use-cache]
                               [--mods-dir DIR] [--chara-dir DIR] [--scene-dir DIR] [--coord-dir DIR] [--game-folders]

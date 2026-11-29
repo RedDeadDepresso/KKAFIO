@@ -233,6 +233,24 @@ TASK_SPECS: tuple[TaskSpec, ...] = (
     ),
 
     TaskSpec(
+        name="ExportFavoriteAuthors", command="export-favorite-authors",
+        help="Export the authors you follow on pixiv and favorite on pawchive as a JSON file for kk-authors",
+        target="kkafio.tasks.export_favorite_authors:ExportFavoriteAuthors",
+        options=(
+            Value("--output", "-o", key="OutputPath", metavar="DIR", default=None,
+                  help="Folder to save kkafio_favorite_authors.json in "
+                       "(default: ExportFavoriteAuthors.OutputPath from config)"),
+            Value("--sources", key="Sources", default=None, nargs="+", choices=["Pixiv", "Pawchive"],
+                  metavar="SOURCE",
+                  help="Which sites to read: Pixiv (followed users), Pawchive (favorite creators). "
+                       "Default: the setting in the config (both)"),
+            Toggle("private-follows", key="IncludePrivateFollows",
+                   help="Also export the users you follow privately on pixiv (default: on)",
+                   off_help="Only export your public pixiv follows"),
+        ),
+    ),
+
+    TaskSpec(
         name="FilterConvertKKS", command="filter-convert-kks",
         help="Convert KKS cards and scenes to KK and/or sort each type into its own folder",
         target="kkafio.tasks.filter_convert_kks:FilterConvertKKS",

@@ -144,6 +144,7 @@ def _extract_special_task_params(opt_values: dict) -> dict:
 _TASK_KEY = {
     "CreateBackup": "CreateBackup",
     "DownloadContents": "DownloadContents",
+    "ExportFavoriteAuthors": "ExportFavoriteAuthors",
     "FilterConvertKKS": "FilterConvertKKS",
     "FilterDuplicateContents": "FilterDuplicateContents",
     "DownloadMissingMods": "DownloadMissingMods",
@@ -167,6 +168,7 @@ _TASK_KEY = {
 _TASK_DEFAULTS = {
     "CreateBackup": {"Enable": False, "OutputPath": "C:/KKAFIO/Backups", "Filename": "koikatsu_backup", "mods": False, "UserData": False, "BepInEx": False},
     "DownloadContents": {"Enable": False, "OutputDir": "C:/KKAFIO/Downloads", "Links": "", "SkipDownloaded": True, "OnFailedDownloads": ["OpenReport", "CopyToClipboard"]},
+    "ExportFavoriteAuthors": {"Enable": False, "OutputPath": "C:/KKAFIO/Favorite Authors", "Sources": ["Pixiv", "Pawchive"], "IncludePrivateFollows": True},
     "FilterConvertKKS": {"Enable": False, "InputPath": "C:/KKAFIO/Downloads", "Convert": False, "KKAction": "Keep", "KKSAction": "Keep", "ExtractArchive": True, "Password": "Request"},
     "FilterDuplicateContents": {"Enable": False, "Scenes": True, "Chara": True, "Coords": True, "Mods": True, "Overlays": True, "Keep": "Oldest", "DuplicateAction": "Delete", "UseCache": True, "SceneDir": "", "CharaDir": "", "CoordDir": "", "ModsDir": "", "OverlaysDir": ""},
     "DownloadMissingMods": {"Enable": False, "ContentTypes": ["Chara", "Scene", "Coord"], "SideloaderModpack": "OnlyUsed", "ModSources": ["Drive", "Mega", "Telegram", "Gofile", "Catbox", "MediaFire", "Pixeldrain", "Dropbox"], "UseTelegramChatLinks": True, "TelegramChatLinks": "# private - need to join it\n# invite link: https://t.me/+td__jctzxic0NGVi\nhttps://t.me/c/2549022984\n\n# public - no need to join them\nhttps://t.me/KK_archive_modlibrary\nhttps://t.me/KKDOC\nhttps://t.me/koikatu_card_download\nhttps://t.me/kknowcc", "OnFailedDownloads": ["OpenReport", "CopyToClipboard"], "WebsiteUrls": "https://web.telegram.org/k/#-2549022984\nhttps://kknow.cc/threads/illusion-koikatu-mod-search-thread.1854/post-31659", "UseCache": True, "SceneDir": "", "CharaDir": "", "CoordDir": "", "InstalledModsDir": "", "DownloadedModsDir": ""},
@@ -216,6 +218,11 @@ def _build_task_config(task_name: str, enabled: bool, opt_values: dict) -> dict:
         _set("Links", "DownloadLinks")
         _set("SkipDownloaded", "SkipDownloaded")
         _set("OnFailedDownloads", "OnFailedDownloads")
+
+    elif task_name == "ExportFavoriteAuthors":
+        _set("OutputPath", "FavoritesOutputPath")
+        _set("Sources", "FavoriteSources")
+        _set("IncludePrivateFollows", "IncludePrivateFollows")
 
     elif task_name == "FilterConvertKKS":
         _set("InputPath", "DownloadsInputPath")
@@ -612,6 +619,7 @@ class Config:
     # worth surfacing than something we should silently paper over.
     _DEFAULT_TASK_PATHS = {
         ("CreateBackup", "OutputPath"): "C:/KKAFIO/Backups",
+        ("ExportFavoriteAuthors", "OutputPath"): "C:/KKAFIO/Favorite Authors",
         ("FilterConvertKKS", "InputPath"): "C:/KKAFIO/Downloads",
         ("CompressCardTextures", "InputPath"): "C:/KKAFIO/Downloads",
         ("InstallContents", "InputPath"): "C:/KKAFIO/Downloads",
@@ -665,6 +673,7 @@ class Config:
 
         self.create_backup             = self.config_data["CreateBackup"]
         self.download_contents         = self.config_data["DownloadContents"]
+        self.export_favorite_authors   = self.config_data["ExportFavoriteAuthors"]
         self.filter_convert_kks        = self.config_data["FilterConvertKKS"]
         self.filter_duplicate_contents = self.config_data["FilterDuplicateContents"]
         self.download_missing_mods     = self.config_data["DownloadMissingMods"]

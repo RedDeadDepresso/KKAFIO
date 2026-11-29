@@ -70,7 +70,7 @@ def _camel_to_snake(name: str) -> str:
 # separate Scan* booleans. OnFailedDownloads works the same way:
 # ["OpenReport", "CopyToClipboard"]. (`ordered_checkbox` options need no entry
 # here: they are always kept as a list.)
-CHECKBOX_AS_LIST = {"ContentTypes", "OnFailedDownloads", "OnFailedModDownloads"}
+CHECKBOX_AS_LIST = {"ContentTypes", "OnFailedDownloads", "OnFailedModDownloads", "FavoriteSources"}
 
 # option ID -> config key, ONLY for options whose config key differs from the
 # option's own ID (the default). Several options can share one key when they
@@ -99,6 +99,8 @@ CONFIG_KEYS: dict[str, str] = {
     "GroupCoordinatesClothesTolerance": "ClothesTolerance",
     "ArchiveFormat": "Format",
     "ExportOutputPath": "OutputPath",
+    "FavoritesOutputPath": "OutputPath",
+    "FavoriteSources": "Sources",
     "ArchiveOutputPath": "OutputPath",
     "OnFailedModDownloads": "OnFailedDownloads",
     "OrganizeLibraryArchiveOutputPath": "ArchiveOutputPath",

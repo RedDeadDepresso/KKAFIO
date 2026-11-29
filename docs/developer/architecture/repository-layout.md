@@ -49,6 +49,7 @@ KKAFIO-dev/
 │   │   ├── download_contents.py     # Download Contents: parses the links, picks the client + downloader per site (the sites live in services/content_sources/)
 │   │   ├── download_missing_mods.py
 │   │   ├── export_mods.py
+│   │   ├── export_favorite_authors.py
 │   │   ├── filter_convert_kks.py
 │   │   ├── filter_duplicate_contents.py
 │   │   ├── group_chara.py
@@ -109,9 +110,9 @@ KKAFIO-dev/
 │   │   │   │   └── session_flow.py  # "Stored / env / ask for the cookie, validate, save" flow for the session.py files below
 │   │   │   ├── bepis.py  gofile.py  catbox.py  mediafire.py  pixeldrain.py  dropbox.py  mega.py  gdrive.py   # One module per site
 │   │   │   ├── koikatsucards/       # koikatsucards.com: downloader (__init__) + session.py (kkd_session cookie)
-│   │   │   ├── pixiv/               # pixiv.net: downloader (__init__) + session.py (PHPSESSID cookie)
+│   │   │   ├── pixiv/               # pixiv.net: downloader (__init__) + session.py (PHPSESSID cookie) + following.py (followed users, Export Favorite Authors)
 │   │   │   ├── terabox/             # terabox.com: downloader (__init__) + session.py (`ndus` cookie, via shared/session_flow.py)
-│   │   │   └── pawchive/            # parsing (links, posts) · access (throttle, session use) · files · posts · downloader · session.py (session cookie, t1 files only)
+│   │   │   └── pawchive/            # parsing (links, posts) · access (throttle, session use) · files · posts · downloader · favorites.py (favorite creators, Export Favorite Authors) · session.py (session cookie)
 │   │   └── mod_sources/             # Where Download Missing Mods fetches mods from
 │   │       ├── betterrepack.py      # BetterRepack downloads + the shared HTTP client for Download Missing Mods
 │   │       ├── filehosts.py         # Downloads one mod from a Google Drive / Mega / Gofile / Catbox / MediaFire / Pixeldrain / Dropbox link of the mod index, verifying its manifest GUID

@@ -26,6 +26,7 @@ nav = [
     "tasks/index.md",
     "tasks/create-backup.md",
     "tasks/download-contents.md",
+    "tasks/export-favorite-authors.md",
     "tasks/filter-convert-kks-cards.md",
     "tasks/filter-duplicate-contents.md",
     "tasks/download-missing-mods.md",
