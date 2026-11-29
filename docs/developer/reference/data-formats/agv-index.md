@@ -1,6 +1,6 @@
 # AGV character index
 
-Published by [agv-character-scraper](https://github.com/RedDeadDepresso/agv-character-scraper) and cached as `indices/agv.json` (refreshed like every [downloaded index](index.md#downloaded-indices)). The gacha-game counterpart is the [gacha index](gacha-index.md).
+Published by [agv-scraper](https://github.com/RedDeadDepresso/agv-scraper) and cached as `indices/agv.json` (refreshed like every [downloaded index](index.md#downloaded-indices)). The gacha-game counterpart is the [gacha index](gacha-index.md).
 
 It is the character / series index (format version 1; anime and visual novel / JRPG games from the
 Bangumi Archive) used for the `hints` that **Group Characters** and **Rename Characters** send to the LLM. It is

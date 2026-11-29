@@ -1,6 +1,6 @@
 """
 agv.py — Look characters and series up in the AGV index (anime and visual novel / JRPG
-games, built from the Bangumi Archive by https://github.com/RedDeadDepresso/agv-character-scraper
+games, built from the Bangumi Archive by https://github.com/RedDeadDepresso/agv-scraper
 and published on GitHub Pages).
 
 The index is downloaded on demand and cached as indices/agv.json in CONFIG_DIR (the
@@ -27,7 +27,7 @@ from kkafio.indices.text import name_parts, norm
 from kkafio.core.logger import logger
 
 INDEX_FILE = "agv.json"
-INDEX_URL = f"https://reddeaddepresso.github.io/agv-character-scraper/indices/{INDEX_FILE}"
+INDEX_URL = f"https://reddeaddepresso.github.io/agv-scraper/indices/{INDEX_FILE}"
 INDEX_VERSION = 1
 
 MAX_HINTS = 5          # candidates handed to the LLM per card

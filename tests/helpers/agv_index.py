@@ -20,3 +20,11 @@ def make_index(chars=None):
         "names": {norm("Tohsaka, Rin"): [0], norm("TohsakaRin"): [0], norm("RinTohsaka"): [0],
                   norm("遠坂凛"): [0], norm("Rin"): [1, 2]},
     }
+
+
+def make_series_index():
+    """make_index() without the characters: the shape kkafio.indices.agv_series loads."""
+    idx = make_index()
+    out = {k: idx[k] for k in ("version", "langs", "series", "aliases")}
+    out["scores"] = [50010, 5, 0]              # summed character scores per series
+    return out

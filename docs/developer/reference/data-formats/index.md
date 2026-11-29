@@ -11,8 +11,9 @@ copy on disk and when KKAFIO last confirmed it is current (e.g. `password.json` 
 
 | File | Module | Source | Used by | Format |
 |---|---|---|---|---|
-| `agv.json` | `agv.py` | [agv-character-scraper](https://github.com/RedDeadDepresso/agv-character-scraper) | Group / Rename Characters hints | [agv index](agv-index.md) |
-| `gacha.json` | `gacha.py` | [gacha-character-scraper](https://github.com/RedDeadDepresso/gacha-character-scraper) | Group / Rename Characters hints | [gacha index](gacha-index.md) |
+| `agv.json` | `agv.py` | [agv-scraper](https://github.com/RedDeadDepresso/agv-scraper) | Group / Rename Characters hints | [agv index](agv-index.md) |
+| `agv_series.json` | `agv_series.py` | [agv-scraper](https://github.com/RedDeadDepresso/agv-scraper) | Organize Library's Character tab (series suggestions) | [agv series index](agv-series-index.md) |
+| `gacha.json` | `gacha.py` | [gacha-scraper](https://github.com/RedDeadDepresso/gacha-scraper) | Group / Rename Characters hints | [gacha index](gacha-index.md) |
 | `mod.json` | `mod.py` | [kk-mod-scraper](https://github.com/RedDeadDepresso/kk-mod-scraper) | Download Missing Mods | [mod index](mod-index.md) |
 | `password.json` | `password.py` | [kk-password-scraper](https://github.com/RedDeadDepresso/kk-password-scraper) | archive extraction | — |
 | `scene.json` | `scene.py` | [pepper-scene-hasher](https://github.com/RedDeadDepresso/pepper-scene-hasher) | Group Scenes | — |

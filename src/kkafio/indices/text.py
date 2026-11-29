@@ -1,6 +1,6 @@
 """
 text.py — Pure text helpers shared by kkafio.indices.agv and kkafio.indices.gacha.
-The agv-character-scraper repo (which writes the index) holds an identical copy — keep the
+The agv-scraper repo (which writes the index) holds an identical copy — keep the
 two in sync so both sides normalise names byte-for-byte the same way.
 """
 

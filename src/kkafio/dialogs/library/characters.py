@@ -3,7 +3,7 @@ characters.py — The Character tab of Organize Library: character cards sorted 
 
 The user types a series for a character and the card is moved into <chara folder>/<series>/ at
 once. The scan reads the cards with the same chara info cache the LLM workflow uses (group_chara.py), and
-the series suggestions come from the existing folders and the anime / games / vtubers index.
+the series suggestions come from the existing folders and the series index (indices/agv_series.json).
 """
 
 from pathlib import Path
@@ -87,9 +87,9 @@ def manual_callbacks(known: dict[str, str], info_cache: CharaInfoCache, lang: st
     def suggest(text: str) -> list[str]:
         out = existing(text)
         if state["lang"] and text.strip():
-            from kkafio.indices import agv
+            from kkafio.indices import agv_series
             seen = {n.casefold() for n in out}
-            for title in agv.suggest_series(text, state["lang"], limit=max_suggestions):
+            for title in agv_series.suggest_series(text, state["lang"], limit=max_suggestions):
                 folder = safe_folder_name(title)          # shown as the folder it would become
                 if folder and folder.casefold() not in seen:
                     seen.add(folder.casefold())
@@ -129,13 +129,13 @@ def chara_library_tab(folders: Sequence[Path], hint_lang: str | None, use_cache:
 
     Returns a LibraryTab (its `.items` is empty when there is nothing to show) whose `finish()`
     must be called once the library is closed, also when it failed: it saves the chara info cache.
-    `hint_lang` is the language of the character index's series titles (None: no index, only the
+    `hint_lang` is the language of the series index's titles (None: no index, only the
     existing series folders are suggested)."""
     if hint_lang:
-        from kkafio.indices import agv
-        agv.refresh(TAG)
-        if not agv.available():
-            logger.info(TAG, "No anime, games, vtubers index — only existing series folders are suggested.")
+        from kkafio.indices import agv_series
+        agv_series.refresh(TAG)
+        if not agv_series.available():
+            logger.info(TAG, "No series index — only existing series folders are suggested.")
     else:
         logger.info(TAG, "Hints Language is 'no' — only existing series folders are suggested.")
 

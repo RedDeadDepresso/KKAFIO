@@ -10,7 +10,7 @@ from unittest import mock
 
 import pytest
 
-from kkafio.indices import agv
+from kkafio.indices import agv_series
 from kkafio.indices.text import norm
 from kkafio.cards.chara.chara_info_cache import CACHE_FILE, CharaInfoCache
 from kkafio.core.config import _build_task_config
@@ -21,7 +21,7 @@ from kkafio.dialogs.library import (
 from kkafio.cards.chara.chara_key import CharaInfo
 from kkafio.tasks import group_chara
 
-from agv_index import make_index
+from agv_index import make_series_index
 from chara_fakes import fake_cards, write_cards, write_file
 
 
@@ -43,11 +43,11 @@ def manual_fakes():
 
 @pytest.fixture
 def agv_file(tmp_path):
-    p = tmp_path / "agv.json"
-    p.write_text(json.dumps(make_index(), ensure_ascii=False), encoding="utf-8")
-    agv.set_index_path(p)
+    p = tmp_path / "agv_series.json"
+    p.write_text(json.dumps(make_series_index(), ensure_ascii=False), encoding="utf-8")
+    agv_series.set_index_path(p)
     yield
-    agv.set_index_path(None)
+    agv_series.set_index_path(None)
 
 
 def _item(name, series=None, size=1, mtime=0.0, folder=Path("/chara")):

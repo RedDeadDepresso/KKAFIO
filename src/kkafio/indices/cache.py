@@ -1,6 +1,6 @@
 """cache.py — Shared on-disk cache helpers for the downloaded indices.
 
-Every index lives in CONFIG_DIR/indices/<module name>.json (agv.json, gacha.json,
+Every index lives in CONFIG_DIR/indices/<module name>.json (agv.json, agv_series.json, gacha.json,
 mod.json, password.json, scene.json, author.json) next to a <module name>.meta.json file,
 {"etag": "...", "last_checked": "<ISO 8601 datetime>"}: the ETag of the copy on disk and when
 KKAFIO last confirmed it is current. The server is only asked again once CHECK_INTERVAL has
