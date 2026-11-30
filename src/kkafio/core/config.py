@@ -171,7 +171,7 @@ _TASK_DEFAULTS = {
     "ExportFavoriteAuthors": {"Enable": False, "OutputPath": "C:/KKAFIO/Favorite Authors", "Sources": ["Pixiv", "Pawchive"], "IncludePrivateFollows": True},
     "FilterConvertKKS": {"Enable": False, "InputPaths": ["C:/KKAFIO/Downloads"], "Convert": False, "KKAction": "Keep", "KKSAction": "Keep", "ExtractArchive": True, "Password": "Request"},
     "FilterDuplicateContents": {"Enable": False, "ContentDirs": ["$game:charaFemale", "$game:charaMale", "$game:scene", "$game:coordinate", "$game:mods", "$game:Overlays"], "Keep": "Oldest", "DuplicateAction": "Delete", "UseCache": True},
-    "DownloadMissingMods": {"Enable": False, "ContentTypes": ["Chara", "Scene", "Coord"], "SideloaderModpack": "OnlyUsed", "ModSources": ["Drive", "Mega", "Telegram", "Gofile", "Catbox", "MediaFire", "Pixeldrain", "Dropbox"], "UseTelegramChatLinks": True, "TelegramChatLinks": "# private - need to join it\n# invite link: https://t.me/+td__jctzxic0NGVi\nhttps://t.me/c/2549022984\n\n# public - no need to join them\nhttps://t.me/KK_archive_modlibrary\nhttps://t.me/KKDOC\nhttps://t.me/koikatu_card_download\nhttps://t.me/kknowcc", "OnFailedDownloads": ["OpenReport", "CopyToClipboard"], "WebsiteUrls": "https://web.telegram.org/k/#-2549022984\nhttps://kknow.cc/threads/illusion-koikatu-mod-search-thread.1854/post-31659", "UseCache": True, "SceneDir": "", "CharaDir": "", "CoordDir": "", "InstalledModsDir": "", "DownloadedModsDir": ""},
+    "DownloadMissingMods": {"Enable": False, "InputPaths": [], "SideloaderModpack": "OnlyUsed", "ModSources": ["Drive", "Mega", "Telegram", "Gofile", "Catbox", "MediaFire", "Pixeldrain", "Dropbox"], "UseTelegramChatLinks": True, "TelegramChatLinks": "# private - need to join it\n# invite link: https://t.me/+td__jctzxic0NGVi\nhttps://t.me/c/2549022984\n\n# public - no need to join them\nhttps://t.me/KK_archive_modlibrary\nhttps://t.me/KKDOC\nhttps://t.me/koikatu_card_download\nhttps://t.me/kknowcc", "OnFailedDownloads": ["OpenReport", "CopyToClipboard"], "WebsiteUrls": "https://web.telegram.org/k/#-2549022984\nhttps://kknow.cc/threads/illusion-koikatu-mod-search-thread.1854/post-31659", "UseCache": True, "InstalledModsDir": "", "DownloadedModsDir": ""},
     "CompressCardTextures": {"Enable": False, "InputPaths": ["C:/KKAFIO/Downloads"], "KoiCardTexToolPath": "C:/KoiCardTexTool", "Mode": "auto", "MaxSize": 1024, "DeleteOriginalCards": True},
     "InstallContents": {"Enable": False, "InputPaths": ["C:/KKAFIO/Downloads"], "Scenes": True, "Chara": True, "Coords": True, "Mods": True, "Overlays": True, "FileConflicts": "Rename", "ExtractArchive": True, "Password": "Request"},
     "UninstallContents": {"Enable": False, "InputPaths": ["C:/KKAFIO/Downloads"], "Scenes": True, "Chara": True, "Coords": True, "Mods": True, "Overlays": True, "CheckSharedMods": True, "UseCache": True},
@@ -239,7 +239,7 @@ def _build_task_config(task_name: str, enabled: bool, opt_values: dict) -> dict:
         _set("UseCache", "UseCache")
 
     elif task_name == "DownloadMissingMods":
-        _set("ContentTypes", "ContentTypes")
+        _set("InputPaths", "MissingModsInputPaths")
         _set("SideloaderModpack", "SideloaderModpack")
         _set("ModSources", "ModSources")
         _set("UseTelegramChatLinks", "UseTelegramChatLinks")
@@ -247,9 +247,6 @@ def _build_task_config(task_name: str, enabled: bool, opt_values: dict) -> dict:
         _set("OnFailedDownloads", "OnFailedModDownloads")
         _set("WebsiteUrls", "WebsiteUrls")
         _set("UseCache", "UseCache")
-        _set("SceneDir", "SceneDir")
-        _set("CharaDir", "CharaDir")
-        _set("CoordDir", "CoordDir")
         _set("InstalledModsDir", "InstalledModsDir")
         _set("DownloadedModsDir", "DownloadedModsDir")
 

@@ -65,12 +65,10 @@ def _camel_to_snake(name: str) -> str:
 
 # Checkbox options whose selection should be kept as the raw list of
 # selected case names (stored under the option's config key) instead of being
-# expanded into one boolean config key per case. DownloadMissingMods keeps the
-# raw ["Chara", "Scene", ...] list under "ContentTypes" rather than three
-# separate Scan* booleans. OnFailedDownloads works the same way:
-# ["OpenReport", "CopyToClipboard"]. (`ordered_checkbox` options need no entry
+# expanded into one boolean config key per case. OnFailedDownloads keeps the
+# raw list: ["OpenReport", "CopyToClipboard"]. (`ordered_checkbox` options need no entry
 # here: they are always kept as a list.)
-CHECKBOX_AS_LIST = {"ContentTypes", "OnFailedDownloads", "OnFailedModDownloads", "FavoriteSources"}
+CHECKBOX_AS_LIST = {"OnFailedDownloads", "OnFailedModDownloads", "FavoriteSources"}
 
 # option ID -> config key, ONLY for options whose config key differs from the
 # option's own ID (the default). Several options can share one key when they
@@ -83,6 +81,7 @@ CONFIG_KEYS: dict[str, str] = {
     "CompressInputPaths": "InputPaths",
     "InstallInputPaths": "InputPaths",
     "UninstallInputPaths": "InputPaths",
+    "MissingModsInputPaths": "InputPaths",
     "CompressMaxSize": "MaxSize",
     "CompressMode": "Mode",
     "ArchivePassword": "Password",
@@ -234,7 +233,7 @@ def resolve_option(option_id: str, option: dict) -> ResolvedOption:
         return ResolvedOption("scalar", [config_key], lines,
                               [(config_key, _default_for(option))])
 
-    # Every other type (including ContentTypes-style "keep the raw list"
+    # Every other type (including the "keep the raw list"
     # checkboxes) is a single scalar/list value under one config key.
     config_key = _config_key(option_id)
     default = _default_for(option)

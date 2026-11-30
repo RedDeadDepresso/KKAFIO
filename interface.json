@@ -126,6 +126,14 @@
       "file_extensions": ["png", "zipmod", "zip"],
       "default": ["C:/KKAFIO/Downloads"]
     },
+    "MissingModsInputPaths": {
+      "type": "path_list",
+      "name": "missing_mods_input_paths",
+      "label": "$option.MissingModsInputPaths.label",
+      "description": "$option.MissingModsInputPaths.description",
+      "file_extensions": ["png"],
+      "default": []
+    },
     "KoiCardTexToolPath": {
       "type": "folder",
       "name": "koi_card_tex_tool_path",
@@ -787,26 +795,6 @@
         { "name": "$game:Overlays", "label": "$option.ContentDirs.gameFolder.Overlays" }
       ]
     },
-    "ContentTypes": {
-      "type": "checkbox",
-      "label": "$option.ContentTypes.label",
-      "description": "$option.ContentTypes.description",
-      "default_case": ["Chara", "Scene", "Coord"],
-      "cases": [
-        {
-          "name": "Scene",
-          "label": "$option.ContentTypes.case.Scene.label"
-        },
-        {
-          "name": "Chara",
-          "label": "$option.ContentTypes.case.Chara.label"
-        },
-        {
-          "name": "Coord",
-          "label": "$option.ContentTypes.case.Coord.label"
-        }
-      ]
-    },
     "SideloaderModpack": {
       "type": "select",
       "label": "$option.SideloaderModpack.label",
@@ -1407,7 +1395,7 @@
       "description": "$task.DownloadMissingMods.description",
       "group": ["mod-management"],
       "option": [
-        "ContentTypes",
+        "MissingModsInputPaths",
         "SideloaderModpack",
         "ModSources",
         "UseTelegramChatLinks",
@@ -1415,9 +1403,6 @@
         "OnFailedModDownloads",
         "WebsiteUrls",
         "UseCache",
-        "SceneDir",
-        "CharaDir",
-        "CoordDir",
         "InstalledModsDir",
         "DownloadedModsDir"
       ]
@@ -1688,9 +1673,7 @@
           "name": "DownloadMissingMods",
           "enabled": false,
           "option": {
-            "SceneDir": "C:/KKAFIO/Downloads",
-            "CharaDir": "C:/KKAFIO/Downloads",
-            "CoordDir": "C:/KKAFIO/Downloads",
+            "MissingModsInputPaths": ["C:/KKAFIO/Downloads"],
             "DownloadedModsDir": "C:/KKAFIO/Downloads"
           }
         },
@@ -1792,9 +1775,7 @@
           "name": "DownloadMissingMods",
           "enabled": false,
           "option": {
-            "SceneDir": "C:/KKAFIO/Downloads",
-            "CharaDir": "C:/KKAFIO/Downloads",
-            "CoordDir": "C:/KKAFIO/Downloads",
+            "MissingModsInputPaths": ["C:/KKAFIO/Downloads"],
             "DownloadedModsDir": "C:/KKAFIO/Downloads"
           }
         },

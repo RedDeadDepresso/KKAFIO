@@ -44,7 +44,7 @@ if (-not (Test-Path $Gui)) {
 $FolderTasks = @(
     [ordered]@{ Id = 'FilterConvertKKS';       Cli = 'filter-convert-kks';       ArgsTemplate = '--input "{P}"' }
     [ordered]@{ Id = 'FilterDuplicateContents'; Cli = 'filter-duplicate-contents'; ArgsTemplate = '--chara-dir "{P}" --scene-dir "{P}" --coord-dir "{P}" --mods-dir "{P}" --overlays-dir "{P}"' }
-    [ordered]@{ Id = 'DownloadMissingMods';     Cli = 'download-missing-mods';     ArgsTemplate = '--chara-dir "{P}" --scene-dir "{P}" --coord-dir "{P}" --downloaded-mods-dir "{P}"' }
+    [ordered]@{ Id = 'DownloadMissingMods';     Cli = 'download-missing-mods';     ArgsTemplate = '--input "{P}" --downloaded-mods-dir "{P}"' }
     [ordered]@{ Id = 'OrganizeLibrary';        Cli = 'organize-library';         ArgsTemplate = '--chara-dir "{P}" --scene-dir "{P}" --coord-dir "{P}" --downloaded-mods-dir "{P}"' }
     [ordered]@{ Id = 'CompressCardTextures';   Cli = 'compress-card-textures';   ArgsTemplate = '--input "{P}"' }
     [ordered]@{ Id = 'InstallContents';         Cli = 'install-contents';          ArgsTemplate = '--input "{P}"' }

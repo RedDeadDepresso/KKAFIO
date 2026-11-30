@@ -108,13 +108,6 @@ def _download_missing_mods_prepare(args: argparse.Namespace, overrides: dict[str
         overrides["InstalledModsDir"] = installed_dir
     if downloaded_dir is not None:
         overrides["DownloadedModsDir"] = downloaded_dir
-    if args.no_chara or args.no_scene or args.no_coord:
-        overrides["ContentTypes"] = [
-            name for name, skipped in (("Chara", args.no_chara),
-                                       ("Scene", args.no_scene),
-                                       ("Coord", args.no_coord))
-            if not skipped
-        ]
 
 
 def _organize_library_prepare(args: argparse.Namespace, overrides: dict[str, Any]) -> None:
@@ -300,7 +293,7 @@ TASK_SPECS: tuple[TaskSpec, ...] = (
         name="DownloadMissingMods", command="download-missing-mods",
         help="Find mods referenced by chara cards but missing locally, then download them",
         target="kkafio.tasks.download_missing_mods:DownloadMissingMods",
-        # InstalledModsDir / DownloadedModsDir / ContentTypes are combined from several flags in the hook.
+        # InstalledModsDir / DownloadedModsDir are combined from several flags in the hook.
         prepare=_download_missing_mods_prepare,
         options=(
             Value("--installed-mods-dir", default=None, metavar="DIR",
@@ -310,19 +303,12 @@ TASK_SPECS: tuple[TaskSpec, ...] = (
                        "also count as present (default: game mods dir from config)"),
             Value("--mods-dir", default=None, metavar="DIR",
                   help="Legacy shorthand: use DIR as both --installed-mods-dir and --downloaded-mods-dir"),
-            Value("--chara-dir", key="CharaDir", ignore_blank=True, default=None, metavar="DIR",
-                  help="Override the chara directory to scan (default: game chara dirs from config)"),
-            Value("--scene-dir", key="SceneDir", ignore_blank=True, default=None, metavar="DIR",
-                  help="Override the Studio scene directory to scan (default: game scene dir from config, if Studio is installed)"),
-            Value("--coord-dir", key="CoordDir", ignore_blank=True, default=None, metavar="DIR",
-                  help="Override the coordinate directory to scan (default: game coordinate dir from config)"),
-            GameFolders(("CharaDir", "SceneDir", "CoordDir", "InstalledModsDir", "DownloadedModsDir")),
-            Value("--no-chara", action="store_true", default=False,
-                  help="Skip scanning character cards for referenced mod GUIDs"),
-            Value("--no-scene", action="store_true", default=False,
-                  help="Skip scanning Studio scenes for referenced mod GUIDs"),
-            Value("--no-coord", action="store_true", default=False,
-                  help="Skip scanning coordinate cards for referenced mod GUIDs"),
+            Value("--input", "-i", key="InputPaths", action="append", ignore_blank=True,
+                  metavar="PATH", default=None,
+                  help="Folder to scan for the mods its cards reference, or a single PNG card (character, "
+                       "coordinate or Studio scene); repeat for several "
+                       "(default: the game's chara, scene and coordinate folders)"),
+            GameFolders(("InstalledModsDir", "DownloadedModsDir"), lists={"InputPaths": []}),
             Toggle("use-cache", key="UseCache",
                    help="Use mods and chara cache to skip scanning (default: on)"),
             Value("--on-failed-downloads", key="OnFailedDownloads", default=None, nargs="*",

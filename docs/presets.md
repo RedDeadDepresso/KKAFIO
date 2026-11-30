@@ -36,15 +36,12 @@ The preset enables **Filter Duplicate Contents** with the staging folder as inpu
 The preset enables **Download Missing Mods**, configured with:
 
 - **Sideloader Modpack** → `Skip` _(mods in the staging folder are local, not modpack mods)_
-- **Custom Chara Directory** → your staging folder
-- **Custom Scene Directory** → your staging folder too, if you're staging Studio scenes
-- **Custom Coordinate Directory** → your staging folder too, if you're staging coordinate cards
+- **Cards to Scan** → your staging folder
 - **Installed Mods Directory** → blank (the game's mods folder, so mods you already have installed aren't downloaded again)
 - **Downloaded Mods Directory** → your staging folder
-- **Content Types to Scan** → deselect any type you aren't staging (e.g. uncheck Scenes/Coordinates if the staging folder only has chara cards) — this also means KKAFIO won't require that type's directory to be resolvable
 - **Mod Sources** → check all of them (Google Drive, Mega, Telegram, Gofile, Catbox, MediaFire, Pixeldrain, Dropbox) and leave **Use Telegram Chat Links** on, for maximum coverage
 
-These paths default to the staging folder already; adjust them only if you're scanning content types the staging folder doesn't have, or want to point elsewhere. KKAFIO then scans the selected content types in the staging folder, finds which mods they reference, and downloads any that are missing from both your game's mods folder and the staging folder into the staging folder alongside them.
+These paths default to the staging folder already; adjust them only if you want to point elsewhere. KKAFIO then scans the characters, scenes and coordinates in the staging folder, finds which mods they reference, and downloads any that are missing from both your game's mods folder and the staging folder into the staging folder alongside them.
 
 ### Step 5 — Compress textures _(optional)_
 
@@ -96,7 +93,7 @@ The preset enables **Rename Characters** with the game's female and male chara f
 **Download Missing Mods** is also left unchecked by this preset, but its settings are still preconfigured — enable it and it's already set up for checking your installed cards:
 
 - **Sideloader Modpack** is set to `Only Used`.
-- **Custom Chara Directory**, **Custom Scene Directory**, **Custom Coordinate Directory**, **Installed Mods Directory**, and **Downloaded Mods Directory** are left blank (uses game defaults).
+- **Cards to Scan** is left empty and **Installed Mods Directory** and **Downloaded Mods Directory** are left blank (uses game defaults).
 
 All **Mod Sources** (Google Drive, Mega, Telegram, Gofile, Catbox, MediaFire, Pixeldrain, Dropbox) and **Use Telegram Chat Links** are already on for maximum coverage. Just enable **Download Missing Mods** and click **Start** to verify that all mods required by your currently installed cards are present. No staging folder needed.
 

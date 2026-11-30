@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parents[2]
 # Tasks whose folder settings fall back to the game's folder when blank, with the settings
 # `--game-folders` blanks. The other tasks work on an input / output folder the user gives.
 EXPECTED = {
-    "DownloadMissingMods": {"CharaDir", "SceneDir", "CoordDir", "InstalledModsDir", "DownloadedModsDir"},
+    "DownloadMissingMods": {"InstalledModsDir", "DownloadedModsDir", "InputPaths"},
     "ExportMods": {"ModsDir"},
     "DeleteUnusedMods": {"ModsDir", "CharaDir", "SceneDir", "CoordDir"},
     "DeleteCards": {"CharaDir", "SceneDir", "CoordDir"},
@@ -29,7 +29,7 @@ EXPECTED = {
 }
 
 # List settings: `--game-folders` resets them to the rows naming the game's folders, not to "".
-LIST_DEFAULTS = {"ContentDirs": ALL_GAME_DIR_TOKENS}
+LIST_DEFAULTS = {"ContentDirs": ALL_GAME_DIR_TOKENS, "InputPaths": []}
 
 
 def _overrides(argv):

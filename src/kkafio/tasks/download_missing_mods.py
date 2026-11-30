@@ -36,13 +36,16 @@ Strategy
 
 import copy
 import asyncio
+import os
 from datetime import datetime
 from pathlib import Path
 
 from kkafio.cards.mods.shared_mods import game_card_dirs
 from kkafio.cards.mods.zipmods import build_mods_cache
+from kkafio.cards.mods.parsing import scan_chara_guids, scan_coord_guids, scan_scene_guids
 from kkafio.cards.mods.png_guids import collect_chara_guids, collect_coord_guids, collect_scene_guids
 from kkafio.core import progress
+from kkafio.core.errors import InputError
 from kkafio.core.i18n import t
 from kkafio.core.logger import logger
 from kkafio.dialogs.progress_dialog import download_progress
@@ -81,10 +84,13 @@ class DownloadMissingMods(BaseTask):
         cfg = self.config.download_missing_mods
         self.installed_mods_dir_str  : str  = cfg.get("InstalledModsDir",        "")
         self.downloaded_mods_dir_str : str  = cfg.get("DownloadedModsDir",       "")
-        self.chara_dir_str       : str  = cfg.get("CharaDir",             "")
-        self.scene_dir_str       : str  = cfg.get("SceneDir",             "")
-        self.coord_dir_str       : str  = cfg.get("CoordDir",             "")
-        self.content_types       : list[str] = cfg.get("ContentTypes",    ["Chara", "Scene", "Coord"])
+        # One row per thing to scan for referenced mods: a folder (every chara card, Studio scene and
+        # coordinate card in it, subfolders included) or a single PNG card. Empty = the game's own
+        # chara, scene and coordinate folders.
+        paths = cfg.get("InputPaths", [])
+        if isinstance(paths, (str, Path)):
+            paths = [paths]
+        self.input_paths         : list[str] = [str(p).strip() for p in paths if p and str(p).strip()]
         self.use_cache           : bool = cfg.get("UseCache",             True)
         self.on_failed_downloads : list[str] = cfg.get("OnFailedDownloads", ["OpenReport", "CopyToClipboard"])
         self.modpack_mode        : str  = cfg.get("SideloaderModpack",    "OnlyUsed")
@@ -205,6 +211,88 @@ class DownloadMissingMods(BaseTask):
             logger.warning("DLMOD", f"Could not write report: {e}")
             return None
 
+    def _first_input_folder(self) -> str:
+        """The first folder among the input paths ("" if there is none), for Organize Library."""
+        folders = [p for p in self.input_paths if Path(p).is_dir()]
+        if len(folders) > 1 or any(Path(p).is_file() for p in self.input_paths):
+            logger.info("DLMOD", "Organize Library works on one folder: using the first listed folder"
+                                 if folders else "Organize Library works on folders: using the game's own folders")
+        return folders[0] if folders else ""
+
+    def _resolve_inputs(self) -> tuple[list[Path], list[Path], list[Path], list[Path]]:
+        """Split the input paths into (chara folders, scene folders, coord folders, single PNG files).
+
+        With no input paths the game's own chara, scene and coordinate folders are used, each only
+        for its own card type (the scene folder only if Studio is installed). A listed folder is
+        scanned for all three card types. Everything is checked before anything is scanned. A file
+        inside a listed folder is left to that folder's scan, and a path listed twice is used once.
+        """
+        if not self.input_paths:
+            chara, scene, coord = game_card_dirs(self.config.game_path)
+            chara, scene, coord = ([d for d in dirs if d.exists()] for dirs in (chara, scene, coord))
+            if not chara:
+                raise InputError("No input paths set and the game's chara folders could not be found.",
+                                 tag="DLMOD")
+            return chara, scene, coord, []
+
+        folders: list[Path] = []
+        files: list[Path] = []
+        seen: set[str] = set()
+        for entry in self.input_paths:
+            path = Path(entry)
+            key = os.path.normcase(os.path.abspath(path))
+            if key in seen:
+                continue
+            seen.add(key)
+            if path.is_file():
+                if path.suffix.lower() == ".png":
+                    files.append(path)
+                else:
+                    logger.warning("DLMOD", f"Skipping {path}: only .png cards and folders are accepted")
+            elif path.is_dir():
+                folders.append(path)
+            else:
+                raise InputError(f"Input path does not exist: {path}", tag="DLMOD")
+
+        def inside(file: Path) -> bool:
+            for folder in folders:
+                try:
+                    file.relative_to(folder)
+                except ValueError:
+                    continue
+                return True
+            return False
+
+        covered = [f for f in files if inside(f)]
+        for f in covered:
+            logger.info("DLMOD", f"{f.name}: inside a listed folder, handled by its scan")
+        files = [f for f in files if f not in covered]
+        if not folders and not files:
+            raise InputError("None of the input paths can be scanned.", tag="DLMOD")
+        return folders, list(folders), list(folders), files
+
+    @staticmethod
+    def _scan_single_files(files: list[Path]) -> tuple[set[str], set[str], set[str]]:
+        """(chara, scene, coord) GUIDs referenced by single PNG files. Each file is a chara card,
+        a coordinate card or a Studio scene, whichever it turns out to be; a PNG that is none of
+        them is skipped with a note."""
+        chara: set[str] = set()
+        scene: set[str] = set()
+        coord: set[str] = set()
+        for png in files:
+            for scan, bucket in ((scan_chara_guids, chara), (scan_coord_guids, coord), (scan_scene_guids, scene)):
+                try:
+                    found = scan(png)
+                except Exception as e:
+                    logger.debug("DLMOD", f"Could not parse {png}: {type(e).__name__}: {e}")
+                    found = None
+                if found is not None:
+                    bucket.update(g for g in found if g)
+                    break
+            else:
+                logger.info("DLMOD", f"{png.name}: not a character, coordinate or scene card - skipped")
+        return chara, scene, coord
+
     def _open_organize_library(self, installed_mods_dir: Path, downloaded_mods_dir: Path) -> None:
         """The "Open Organize Library" case of "If Mods Fail To Download": run Organize Library with this
         run's folders (cards and both mods folders) and cache setting, so the cards that still miss
@@ -212,10 +300,13 @@ class DownloadMissingMods(BaseTask):
         try:
             from kkafio.tasks.organize_library import OrganizeLibrary
             library_cfg = dict(self.config.organize_library)
+            # The library works on one folder per card type, so it gets the first folder of the
+            # input paths for all three (blank = the game's own folders when none is listed).
+            library_dir = self._first_input_folder()
             library_cfg.update({
-                "CharaDir"         : self.chara_dir_str,
-                "SceneDir"         : self.scene_dir_str,
-                "CoordDir"         : self.coord_dir_str,
+                "CharaDir"         : library_dir,
+                "SceneDir"         : library_dir,
+                "CoordDir"         : library_dir,
                 "InstalledModsDir" : str(installed_mods_dir),
                 "DownloadedModsDir": str(downloaded_mods_dir),
                 "UseCache"         : self.use_cache,
@@ -269,36 +360,7 @@ class DownloadMissingMods(BaseTask):
         except OSError:
             same_mods_dir = installed_mods_dir == downloaded_mods_dir
 
-        if not self.content_types:
-            logger.error("DLMOD",
-                "No content types selected (Characters/Scenes/Coordinates) — nothing to scan.")
-            return
-
-        scan_chara = "Chara" in self.content_types
-        scan_scene = "Scene" in self.content_types
-        scan_coord = "Coord" in self.content_types
-
-        # A folder the user configured is taken as-is; the game's own folders only count
-        # if they exist.
-        def _usable(dirs: list[Path], configured: str) -> list[Path]:
-            return dirs if configured else [d for d in dirs if d.exists()]
-
-        game_chara, game_scene, game_coord = game_card_dirs(
-            game_path,
-            [self.chara_dir_str] if self.chara_dir_str else None,
-            self.scene_dir_str or None,
-            self.coord_dir_str or None,
-        )
-
-        chara_dirs: list[Path] = []
-        if scan_chara:
-            chara_dirs = _usable(game_chara, self.chara_dir_str)
-            if not chara_dirs:
-                logger.error("DLMOD", "Chara directory not set and not resolvable from game path.")
-                return
-
-        scene_dirs: list[Path] = _usable(game_scene, self.scene_dir_str) if scan_scene else []
-        coord_dirs: list[Path] = _usable(game_coord, self.coord_dir_str) if scan_coord else []
+        chara_dirs, scene_dirs, coord_dirs, files = self._resolve_inputs()
 
         self.log_start("DLMOD")
         if same_mods_dir:
@@ -306,27 +368,10 @@ class DownloadMissingMods(BaseTask):
         else:
             logger.info("DLMOD", f"Installed mods dir : {installed_mods_dir}")
             logger.info("DLMOD", f"Downloaded mods dir: {downloaded_mods_dir}")
-        if scan_chara:
-            for d in chara_dirs:
-                logger.info("DLMOD", f"Chara dir : {d}")
-        else:
-            logger.info("DLMOD", "Chara dir : skipped (Characters not selected)")
-        if scan_scene:
-            if scene_dirs:
-                for d in scene_dirs:
-                    logger.info("DLMOD", f"Scene dir : {d}")
-            else:
-                logger.info("DLMOD", "Scene dir : not set / Studio not installed — skipping scenes")
-        else:
-            logger.info("DLMOD", "Scene dir : skipped (Scenes not selected)")
-        if scan_coord:
-            if coord_dirs:
-                for d in coord_dirs:
-                    logger.info("DLMOD", f"Coord dir : {d}")
-            else:
-                logger.info("DLMOD", "Coord dir : not set / not resolvable — skipping coordinates")
-        else:
-            logger.info("DLMOD", "Coord dir : skipped (Coordinates not selected)")
+        for d in dict.fromkeys((*chara_dirs, *scene_dirs, *coord_dirs)):
+            logger.info("DLMOD", f"Input dir : {d}")
+        if files:
+            logger.info("DLMOD", f"Input files: {len(files)} PNG file(s)")
         logger.info("DLMOD", f"Modpack   : {self.modpack_mode}")
 
         # ── Step 1: mods caches (installed + downloaded) ──────────────────────────
@@ -368,20 +413,19 @@ class DownloadMissingMods(BaseTask):
                 "BetterRepack downloads unavailable.")
 
         # ── Step 3: chara + scene + coord GUIDs ─────────────────────────────
-        chara_guids: set[str] = set()
-        if scan_chara:
-            chara_guids = collect_chara_guids(chara_dirs, self.use_cache)
-            logger.info("DLMOD", f"Chara references: {len(chara_guids)} unique GUIDs")
-
-        scene_guids: set[str] = set()
-        if scan_scene and scene_dirs:
-            scene_guids = collect_scene_guids(scene_dirs, self.use_cache)
-            logger.info("DLMOD", f"Scene references: {len(scene_guids)} unique GUIDs")
-
-        coord_guids: set[str] = set()
-        if scan_coord and coord_dirs:
-            coord_guids = collect_coord_guids(coord_dirs, self.use_cache)
-            logger.info("DLMOD", f"Coord references: {len(coord_guids)} unique GUIDs")
+        # A listed folder is scanned for all three card types (each scan skips the cards of the other
+        # types); the game's own folders only for their own type. Single files are read one by one.
+        chara_guids = collect_chara_guids(chara_dirs, self.use_cache)
+        scene_guids = collect_scene_guids(scene_dirs, self.use_cache) if scene_dirs else set()
+        coord_guids = collect_coord_guids(coord_dirs, self.use_cache) if coord_dirs else set()
+        if files:
+            f_chara, f_scene, f_coord = self._scan_single_files(files)
+            chara_guids |= f_chara
+            scene_guids |= f_scene
+            coord_guids |= f_coord
+        logger.info("DLMOD", f"Chara references: {len(chara_guids)} unique GUIDs")
+        logger.info("DLMOD", f"Scene references: {len(scene_guids)} unique GUIDs")
+        logger.info("DLMOD", f"Coord references: {len(coord_guids)} unique GUIDs")
 
         referenced_guids = chara_guids | scene_guids | coord_guids
 

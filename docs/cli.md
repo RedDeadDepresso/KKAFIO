@@ -8,8 +8,7 @@ kkafio_cli run                                    # run all enabled tasks from c
 kkafio_cli download-contents [--links URLS_OR_FILE] [--output-dir DIR]
                              [--skip-downloaded | --no-skip-downloaded]
 
-kkafio_cli download-missing-mods [--installed-mods-dir DIR] [--downloaded-mods-dir DIR] [--chara-dir DIR] [--scene-dir DIR] [--coord-dir DIR] [--game-folders]
-                                 [--no-chara] [--no-scene] [--no-coord]
+kkafio_cli download-missing-mods [--installed-mods-dir DIR] [--downloaded-mods-dir DIR] [--input PATH ...] [--game-folders]
                                  [--use-cache | --no-use-cache]
                                  [--open-report | --no-open-report]
                                  [--modpack-mode Skip|OnlyUsed|All]

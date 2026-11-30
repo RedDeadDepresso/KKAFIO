@@ -170,7 +170,7 @@ class Custom(Option):
 _FOLDER_LABELS = {
     "CharaDir": "chara", "SceneDir": "scene", "CoordDir": "coordinate",
     "ModsDir": "mods", "InstalledModsDir": "mods", "DownloadedModsDir": "mods",
-    "OverlaysDir": "overlays", "ContentDirs": "content",
+    "OverlaysDir": "overlays", "ContentDirs": "content", "InputPaths": "card",
 }
 
 
