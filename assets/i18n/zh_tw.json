@@ -35,6 +35,7 @@
   "option.CompressInputPaths.label": "輸入路徑",
   "option.CompressInputPaths.description": "要壓縮的資料夾和/或單一 PNG 卡片",
   "option.InstallInputPaths.description": "要掃描的資料夾、單一 PNG / zipmod 檔案和/或要安裝的 ZIP / RAR / 7z 壓縮檔",
+  "option.UninstallInputPaths.description": "要掃描的資料夾和/或要解除安裝的單一 PNG / zipmod 檔案",
   "option.KoiCardTexToolPath.label": "KoiCardTexTool 路徑",
   "option.KoiCardTexToolPath.description": "存放（或用於安裝）KoiCardTexTool.exe 的資料夾。若該位置找不到該 exe，KKAFIO 會在執行前自動下載並解壓縮最新版本。",
   "option.CompressMaxSize.label": "最大邊長",

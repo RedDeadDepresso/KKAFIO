@@ -220,8 +220,10 @@ TASK_SPECS: tuple[TaskSpec, ...] = (
         help="Remove cards / mods from the game",
         target="kkafio.tasks.uninstall_contents:UninstallContents",
         options=(
-            Value("--input", "-i", key="InputPath", coerce=Path, metavar="DIR", default=None,
-                  help="Folder to scan (default: UninstallContents.InputPath from config)"),
+            Value("--input", "-i", key="InputPaths", action="append", ignore_blank=True,
+                  metavar="PATH", default=None,
+                  help="Folder to scan, or a single file (.png / .zipmod); "
+                       "repeat for several (default: InputPaths from config)"),
             *_content_type_toggles("chara", "mods", "coords", "scenes", "overlays"),
             Toggle("check-shared-mods", key="CheckSharedMods",
                    help="Before removing a zipmod, verify no remaining character/scene/coordinate "

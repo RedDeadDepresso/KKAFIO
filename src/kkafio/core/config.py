@@ -174,7 +174,7 @@ _TASK_DEFAULTS = {
     "DownloadMissingMods": {"Enable": False, "ContentTypes": ["Chara", "Scene", "Coord"], "SideloaderModpack": "OnlyUsed", "ModSources": ["Drive", "Mega", "Telegram", "Gofile", "Catbox", "MediaFire", "Pixeldrain", "Dropbox"], "UseTelegramChatLinks": True, "TelegramChatLinks": "# private - need to join it\n# invite link: https://t.me/+td__jctzxic0NGVi\nhttps://t.me/c/2549022984\n\n# public - no need to join them\nhttps://t.me/KK_archive_modlibrary\nhttps://t.me/KKDOC\nhttps://t.me/koikatu_card_download\nhttps://t.me/kknowcc", "OnFailedDownloads": ["OpenReport", "CopyToClipboard"], "WebsiteUrls": "https://web.telegram.org/k/#-2549022984\nhttps://kknow.cc/threads/illusion-koikatu-mod-search-thread.1854/post-31659", "UseCache": True, "SceneDir": "", "CharaDir": "", "CoordDir": "", "InstalledModsDir": "", "DownloadedModsDir": ""},
     "CompressCardTextures": {"Enable": False, "InputPaths": ["C:/KKAFIO/Downloads"], "KoiCardTexToolPath": "C:/KoiCardTexTool", "Mode": "auto", "MaxSize": 1024, "DeleteOriginalCards": True},
     "InstallContents": {"Enable": False, "InputPaths": ["C:/KKAFIO/Downloads"], "Scenes": True, "Chara": True, "Coords": True, "Mods": True, "Overlays": True, "FileConflicts": "Rename", "ExtractArchive": True, "Password": "Request"},
-    "UninstallContents": {"Enable": False, "InputPath": "C:/KKAFIO/Downloads", "Scenes": True, "Chara": True, "Coords": True, "Mods": True, "Overlays": True, "CheckSharedMods": True, "UseCache": True},
+    "UninstallContents": {"Enable": False, "InputPaths": ["C:/KKAFIO/Downloads"], "Scenes": True, "Chara": True, "Coords": True, "Mods": True, "Overlays": True, "CheckSharedMods": True, "UseCache": True},
     "GroupScenes": {"Enable": False, "IncludeSubfolders": False, "SubgroupByYear": True, "UseCache": True, "SceneDir": ""},
     "GroupChara": {"Enable": False, "IncludeSubfolders": False, "PromptLanguage": "en_us", "Prompt": "You will receive a JSON object whose keys identify Koikatsu character card files.\nEach key has the format:  lastname | firstname | nickname | personality | hair_color\n\nYour task: for every key, write the English name of the anime/game series the character is from.\n\nA value is either an empty string \"\" or an object {\"series\": \"\", \"hints\": [...]}. \"hints\" lists up to 5 candidate characters from a character database, written \"Last, First (Series)\", most popular first. They are only name matches and can be wrong: use the one that fits the personality and hair colour, and ignore the list if none does.\n\nRules:\n- Use the official title of the series.\n- If a character appears in multiple series, use the one they are most associated with.\n- Some characters may be VTubers (virtual YouTubers). Use \"VTubers\" as the series for them.\n- If you use a hint whose series is not in English, translate it into English.\n- Use the personality and hair colour as additional hints to identify the character.\n- If you do not recognise a character and can search the web, look it up online first.\n- If you are still not sure or the character is an original creation, leave the value as an empty string \"\".\n- Return ONLY a JSON object that maps every key to the series name as a plain string (do not repeat \"hints\") — no explanation, no markdown code fences, no extra text before or after.\n\nJSON to fill in:\n", "HintsLanguage": "detect", "ResolveLocally": True, "OpenLlmWebsite": True, "LlmWebsiteUrl": "https://claude.ai/", "UseCache": True, "CharaDir": ""},
     "GroupCoordinates": {"Enable": False, "IncludeSubfolders": False, "ClothesTolerance": 1, "IgnoreAccessories": True, "GroupByHair": True, "UseCache": True, "CharaDir": "", "CoordDir": ""},
@@ -274,7 +274,7 @@ def _build_task_config(task_name: str, enabled: bool, opt_values: dict) -> dict:
         _set("Password", "ArchivePassword")
 
     elif task_name == "UninstallContents":
-        _set("InputPath", "DownloadsInputPath")
+        _set("InputPaths", "UninstallInputPaths")
         selected = _extract_opt(opt_values, "InstallContentTypes")
         if selected is not None:
             cfg["Scenes"] = "Scenes" in selected
@@ -609,7 +609,6 @@ class Config:
     _DEFAULT_TASK_PATHS = {
         ("CreateBackup", "OutputPath"): "C:/KKAFIO/Backups",
         ("ExportFavoriteAuthors", "OutputPath"): "C:/KKAFIO/Favorite Authors",
-        ("UninstallContents", "InputPath"): "C:/KKAFIO/Downloads",
         ("ArchiveCards", "OutputPath"): "C:/KKAFIO/Archived Cards",
         ("ExportMods", "OutputPath"): "C:/KKAFIO/Exported Mods",
     }

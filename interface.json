@@ -94,13 +94,6 @@
       "description": "$option.InputPath.description",
       "default": ""
     },
-    "DownloadsInputPath": {
-      "type": "folder",
-      "name": "downloads_input_path",
-      "label": "$option.InputPath.label",
-      "description": "$option.InputPath.description",
-      "default": "C:/KKAFIO/Downloads"
-    },
     "InputPaths": {
       "type": "path_list",
       "name": "input_paths",
@@ -123,6 +116,14 @@
       "label": "$option.InputPaths.label",
       "description": "$option.InstallInputPaths.description",
       "file_extensions": ["png", "zipmod", "zip", "rar", "7z"],
+      "default": ["C:/KKAFIO/Downloads"]
+    },
+    "UninstallInputPaths": {
+      "type": "path_list",
+      "name": "uninstall_input_paths",
+      "label": "$option.InputPaths.label",
+      "description": "$option.UninstallInputPaths.description",
+      "file_extensions": ["png", "zipmod", "zip"],
       "default": ["C:/KKAFIO/Downloads"]
     },
     "KoiCardTexToolPath": {
@@ -1459,7 +1460,7 @@
       "description": "$task.UninstallContents.description",
       "group": ["content-management"],
       "option": [
-        "DownloadsInputPath",
+        "UninstallInputPaths",
         "InstallContentTypes",
         "CheckSharedMods",
         "UseCache"

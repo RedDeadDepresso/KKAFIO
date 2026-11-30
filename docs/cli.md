@@ -55,7 +55,7 @@ kkafio_cli filter-duplicate-contents [--input DIR]
 kkafio_cli install-contents   [--input PATH ...]
                            [--extract-archive | --no-extract-archive]
 
-kkafio_cli uninstall-contents [--input DIR]
+kkafio_cli uninstall-contents [--input PATH ...]
 
 kkafio_cli rename-chara    [--chara-dir DIR] [--game-folders]
                            [--skip-already-renamed | --no-skip-already-renamed]

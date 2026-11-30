@@ -433,7 +433,7 @@ def configured_tasks() -> list[dict]:
           CompressMode=opt_select("maintex"), CompressMaxSize=opt_input("2048"), DeleteOriginalCards=sw(True)),
         t("InstallContents", InstallInputPaths=opt_path_list("/cfg/in"), InstallContentTypes=opt_checkbox("Mods"),
           ExtractArchive=sw(False)),
-        t("UninstallContents", DownloadsInputPath=f("/cfg/in"), InstallContentTypes=opt_checkbox("Chara")),
+        t("UninstallContents", UninstallInputPaths=opt_path_list("/cfg/in"), InstallContentTypes=opt_checkbox("Chara")),
         t("GroupScenes", SceneDir=f("/cfg/scene"), UseCache=sw(False), GroupScenesIncludeSubfolders=sw(True)),
         t("GroupChara", CharaDir=f("/cfg/chara"), GroupCharaIncludeSubfolders=sw(True)),
         t("GroupCoordinates", UseCache=sw(False), GroupCoordinatesIncludeSubfolders=sw(True), CharaDir=f("/cfg/chara"), CoordDir=f("/cfg/coords")),
@@ -483,11 +483,11 @@ def pipeline_cases(root: Path) -> dict[str, tuple[list[dict], dict]]:
     path_option = {"CreateBackup": "BackupOutputPath", "ArchiveCards": "ArchiveOutputPath",
                    "ExportMods": "ExportOutputPath", "FilterConvertKKS": "InputPaths",
                    "CompressCardTextures": "CompressInputPaths",
-                   "InstallContents": "InstallInputPaths", "UninstallContents": "DownloadsInputPath",
+                   "InstallContents": "InstallInputPaths", "UninstallContents": "UninstallInputPaths",
                    "GroupScenes": "SceneDir", "GroupChara": "CharaDir", "UngroupCards": "InputPath", "RenameChara": "CharaDir"}
     def _task(name, enabled=True, **opts):                                                  # noqa: E306
         if name in path_option and path_option[name] not in opts:
-            opts[path_option[name]] = opt_path_list(work) if name in ("FilterConvertKKS", "CompressCardTextures", "InstallContents") else opt_folder(work)
+            opts[path_option[name]] = opt_path_list(work) if name in ("FilterConvertKKS", "CompressCardTextures", "InstallContents", "UninstallContents") else opt_folder(work)
         return {"taskName": name, "enabled": enabled, "optionValues": opts}
     fc = lambda **kw: _task("FilterConvertKKS", InputPaths=opt_path_list(same), **kw)      # noqa: E731
     ic = lambda path=same, **kw: _task("InstallContents", InstallInputPaths=opt_path_list(path), **kw)  # noqa: E731

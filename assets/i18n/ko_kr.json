@@ -35,6 +35,7 @@
   "option.CompressInputPaths.label": "입력 경로",
   "option.CompressInputPaths.description": "압축할 폴더 및/또는 개별 PNG 카드",
   "option.InstallInputPaths.description": "검색할 폴더, 개별 PNG / zipmod 파일 및/또는 설치할 ZIP / RAR / 7z 압축 파일",
+  "option.UninstallInputPaths.description": "검색할 폴더 및/또는 제거할 개별 PNG / zipmod 파일",
   "option.KoiCardTexToolPath.label": "KoiCardTexTool 경로",
   "option.KoiCardTexToolPath.description": "KoiCardTexTool.exe가 있는(또는 설치할) 폴더입니다. 해당 위치에 exe가 없으면 KKAFIO가 실행 전에 최신 릴리스를 자동으로 다운로드하여 압축을 풉니다.",
   "option.CompressMaxSize.label": "최대 크기",
