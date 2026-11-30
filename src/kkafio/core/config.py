@@ -370,7 +370,7 @@ def _build_task_config(task_name: str, enabled: bool, opt_values: dict) -> dict:
         _set("ModsDir", "ModsDir")
 
     elif task_name == "DeleteCards":
-        _set("ContentPaths", "ContentPaths")
+        _set("ContentPaths", "CompressInputPaths")
         _set("CheckSharedMods", "CheckSharedMods")
         _set("IncludeCoordinates", "IncludeCoordinates")
         _set("AutoResolve", "AutoResolve")

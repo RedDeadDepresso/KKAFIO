@@ -1586,7 +1586,7 @@
       "description": "$task.DeleteCards.description",
       "group": ["card-management"],
       "option": [
-        "ContentPaths",
+        "CompressInputPaths",
         "CheckSharedMods",
         "IncludeCoordinates",
         "AutoResolve",

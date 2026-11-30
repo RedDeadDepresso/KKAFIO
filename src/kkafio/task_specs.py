@@ -439,7 +439,8 @@ TASK_SPECS: tuple[TaskSpec, ...] = (
         after_run=_pause_if_context_menu,
         options=(
             Value("content", key="ContentPaths", ignore_blank=True, nargs="*", metavar="CONTENT",
-                  help="Character/coordinate/scene PNG paths (default: DeleteCards.ContentPaths from config)"),
+                  help="Character/coordinate/scene PNG files, or folders to scan for them "
+                       "(default: DeleteCards.ContentPaths from config)"),
             Toggle("check-shared-mods", key="CheckSharedMods",
                    help="Before deleting a zipmod, verify no other installed character/scene/coordinate "
                         "still uses it (default: on)",

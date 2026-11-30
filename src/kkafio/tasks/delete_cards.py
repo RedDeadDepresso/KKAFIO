@@ -187,10 +187,41 @@ class DeleteCards(BaseTask):
 
         return list(guid_map.values())
 
+    def _expand_inputs(self) -> list[Path]:
+        """Turn the input rows (PNG files and/or folders) into a flat, de-duplicated
+        list of PNG cards. A folder contributes every .png in it, subfolders
+        included. Rows that are neither a PNG file nor a folder are reported."""
+        cards: list[Path] = []
+        seen: set[str] = set()
+
+        def add(path: Path) -> None:
+            key = path_key(path)
+            if key not in seen:
+                seen.add(key)
+                cards.append(path)
+
+        for entry in self.content_paths:
+            if not entry or not str(entry).strip():
+                continue
+            path = Path(str(entry).strip())
+            if path.is_dir():
+                found = sorted(p for p in path.rglob("*") if p.is_file() and p.suffix.lower() == ".png")
+                logger.info("DELETE", f"Folder {path}: {len(found)} PNG file(s)")
+                for p in found:
+                    add(p)
+            elif path.is_file():
+                if path.suffix.lower() == ".png":
+                    add(path)
+                else:
+                    logger.warning("DELETE", f"Skipping {path}: only .png cards and folders are accepted")
+            else:
+                logger.error("DELETE", f"Not found: {path}")
+        return cards
+
     def run(self) -> None:
-        content_paths = [Path(p) for p in self.content_paths if p]
+        content_paths = self._expand_inputs()
         if not content_paths:
-            logger.error("DELETE", "No character cards, coordinates, or scenes specified")
+            logger.error("DELETE", "No character cards, coordinates, scenes, or folders specified")
             return
 
         game_base = Path(self.config.config_data["Core"]["GamePath"])

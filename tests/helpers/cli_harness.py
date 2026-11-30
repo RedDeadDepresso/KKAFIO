@@ -444,7 +444,7 @@ def configured_tasks() -> list[dict]:
           CombinedArchive=sw(False), ArchiveFormat=opt_select("zip"), IncludeModpack=sw(True),
           IncludeCoordinates=sw(False), UseCache=sw(False), AutoResolve=sw(False),
           ModsDir=f("/cfg/mods"), CoordDir=f("/cfg/coords")),
-        t("DeleteCards", ContentPaths=opt_files("cfg1.png", "cfg2.png"), CheckSharedMods=sw(False),
+        t("DeleteCards", CompressInputPaths=opt_path_list("cfg1.png", "cfg2.png"), CheckSharedMods=sw(False),
           IncludeCoordinates=sw(False), UseCache=sw(False), AutoResolve=sw(False), ModsDir=f("/cfg/mods"),
           CharaDir=f("/cfg/chara"), SceneDir=f("/cfg/scene"), CoordDir=f("/cfg/coords")),
         t("ReviewSimilarChara", SimilarityMode=opt_select("Same name"),

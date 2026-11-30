@@ -1,6 +1,6 @@
 # Delete Cards
 
-- Given a list of character cards, coordinate cards, and/or Studio scene files, sends each one together with its required zipmods to the recycle bin.
+- Given a list of character cards, coordinate cards, and/or Studio scene files — or folders containing them (scanned recursively for `.png` files) — sends each one together with its required zipmods to the recycle bin.
 - **Include Coordinates** _(on by default)_: when a selected file is a character card, also deletes the coordinate cards it uses (and their mods). Disable to delete only the character card. This option has no effect on coordinate cards or scenes selected directly.
 - Uses the same path resolution and coordinate matching as Archive Cards, including **Auto-resolve** _(on by default)_ and blank-by-default **Custom Mods/Chara/Scene/Coordinate Directory** overrides.
 - Never touches Sideloader Modpack mods.
