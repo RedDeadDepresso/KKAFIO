@@ -68,7 +68,7 @@
  "input folder blank (compress)": {
   "exit": 1,
   "output": [
-   "ERROR    | KOITEX   | No input folder specified."
+   "ERROR    | KOITEX   | No input paths set. Add a folder or a PNG file in MXU."
   ],
   "traceback": null
  },

@@ -109,6 +109,14 @@
       "file_extensions": ["png", "zip", "rar", "7z"],
       "default": ["C:/KKAFIO/Downloads"]
     },
+    "CompressInputPaths": {
+      "type": "path_list",
+      "name": "compress_input_paths",
+      "label": "$option.CompressInputPaths.label",
+      "description": "$option.CompressInputPaths.description",
+      "file_extensions": ["png"],
+      "default": ["C:/KKAFIO/Downloads"]
+    },
     "KoiCardTexToolPath": {
       "type": "folder",
       "name": "koi_card_tex_tool_path",
@@ -1413,7 +1421,7 @@
       "description": "$task.CompressCardTextures.description",
       "group": ["card-management"],
       "option": [
-        "DownloadsInputPath",
+        "CompressInputPaths",
         "KoiCardTexToolPath",
         "CompressMode",
         "CompressMaxSize",

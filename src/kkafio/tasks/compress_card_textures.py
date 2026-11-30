@@ -4,6 +4,10 @@ Koikatsu chara/coordinate cards using KoiCardTexTool
 (https://github.com/EeEeX4/koikatsu-card-texture-tool), shrinking card file
 size dramatically (often -50% to -80%) with minimal quality loss.
 
+InputPaths is a list: each row is a folder (every card in it, subfolders
+included, is compressed with KoiCardTexTool's `batch` command) or a single PNG
+file (compressed with its `compress` command into "<name>[zip].png" next to it).
+
 KoiCardTexTool writes its compressed copies to a sibling folder named after the
 input folder plus "[zip]" (C:/KKAFIO/Downloads -> C:/KKAFIO/Downloads[zip]),
 keeping the input's subfolder layout, each file named "<original name>[zip].png".
@@ -22,6 +26,7 @@ before running it.
 
 import hashlib
 import io
+import os
 import shutil
 import subprocess
 import zipfile
@@ -72,7 +77,11 @@ class CompressCardTextures(BaseTask):
     def __init__(self, config, file_manager):
         super().__init__(config, file_manager)
         cfg = self.config.compress_card_textures
-        self.input_path_str  : str  = cfg.get("InputPath", "")
+        # One row per thing to compress: a folder or a single PNG file.
+        paths = cfg.get("InputPaths", [])
+        if isinstance(paths, (str, Path)):
+            paths = [paths]
+        self.input_paths     : list[str] = [str(p).strip() for p in paths if p and str(p).strip()]
         self.tool_path_str   : str  = cfg.get("KoiCardTexToolPath", "C:/KoiCardTexTool")
         self.mode            : str  = cfg.get("Mode", DEFAULT_MODE)
         self.max_size_raw    : int | str | None = cfg.get("MaxSize", DEFAULT_MAX_SIZE)
@@ -289,36 +298,74 @@ class CompressCardTextures(BaseTask):
             + (f"  skipped (invalid): {skipped_invalid}" if skipped_invalid else ""))
         logger.line()
 
-    def run(self) -> None:
-        if not self.input_path_str:
-            raise InputError("No input folder specified.", tag="KOITEX")
-        input_path = Path(self.input_path_str)
-        validate_input_path("KOITEX", input_path, default_path=DEFAULT_DOWNLOADS_PATH)
+    def _resolve_inputs(self) -> tuple[list[Path], list[Path]]:
+        """Split InputPaths into (folders, single PNG files), in the order listed.
 
-        # Falls back to the input folder itself if KoiCardTexToolPath was
-        # ever explicitly cleared out (its normal default is C:/KoiCardTexTool).
-        tool_dir = Path(self.tool_path_str) if self.tool_path_str else input_path
+        Everything is checked before anything is touched. A row is a folder or a
+        .png file (anything else is skipped with a warning). A path listed twice
+        is used once; a folder inside another listed folder, and a file inside a
+        listed folder, are left to that folder's scan. A file that is itself a
+        "<name>[zip].png" is already compressed and is skipped.
+        """
+        if not self.input_paths:
+            raise InputError("No input paths set. Add a folder or a PNG file in MXU.", tag="KOITEX")
 
-        if self.mode not in COMPRESS_MODES:
-            raise InputError(f"Unknown compression mode {self.mode!r} "
-                             f"(expected one of: {', '.join(COMPRESS_MODES)}).", tag="KOITEX")
+        folders: list[Path] = []
+        files: list[Path] = []
+        seen: set[str] = set()
+        for entry in self.input_paths:
+            path = Path(entry)
+            key = os.path.normcase(os.path.abspath(path))
+            if key in seen:
+                continue
+            seen.add(key)
 
-        max_size = self._max_size()
+            if path.is_file():
+                if path.suffix.lower() != ".png":
+                    logger.warning("KOITEX", f"Skipping {path}: single files must be .png")
+                elif path.stem.endswith(ZIP_SUFFIX):
+                    logger.info("KOITEX", f"Skipping {path.name}: already a {ZIP_SUFFIX} card")
+                else:
+                    files.append(path)
+                continue
 
-        exe_path = self._ensure_tool(tool_dir)
-        if exe_path is None:
-            raise ToolNotFoundError("CompressCardTextures: KoiCardTexTool is not available", tag="KOITEX")
+            # Not a file: it has to be a folder (the default downloads folder is
+            # created if it doesn't exist yet; any other missing path is an error).
+            validate_input_path("KOITEX", path, default_path=DEFAULT_DOWNLOADS_PATH)
+            if not path.is_dir():
+                raise InputError(f"Not a folder or a PNG file: {path}", tag="KOITEX")
+            folders.append(path)
 
+        def inside(child: Path, parent: Path) -> bool:
+            try:
+                child.relative_to(parent)
+            except ValueError:
+                return False
+            return child != parent
+
+        nested = [f for f in folders if any(inside(f, other) for other in folders)]
+        for f in nested:
+            logger.info("KOITEX", f"{f}: inside a listed folder, handled by its scan")
+        folders = [f for f in folders if f not in nested]
+
+        covered = [f for f in files if any(inside(f, folder) for folder in folders)]
+        for f in covered:
+            logger.info("KOITEX", f"{f.name}: inside a listed folder, handled by its scan")
+        files = [f for f in files if f not in covered]
+
+        if not folders and not files:
+            raise InputError("None of the input paths can be processed.", tag="KOITEX")
+        return folders, files
+
+    def _run_folder(self, exe_path: Path, input_path: Path, max_size: int) -> None:
+        """Compress every card under `input_path` with `batch`, merge the "[zip]"
+        folder back into it, and (optionally) bin the originals."""
         # Compressed copies go to "<input folder>[zip]" (a sibling folder).
         output_path = Path(f"{input_path}{ZIP_SUFFIX}")
 
         logger.line()
         logger.info("KOITEX", f"Input folder    : {input_path}")
         logger.info("KOITEX", f"Output folder   : {output_path}")
-        logger.info("KOITEX", f"KoiCardTexTool  : {exe_path}")
-        logger.info("KOITEX", f"Mode            : {self.mode}")
-        logger.info("KOITEX", f"Max size        : {max_size if max_size else 'no scaling'}")
-        logger.info("KOITEX", f"Delete originals: {self.delete_original}")
         logger.line()
 
         # Existing "<name>[zip].png" cards are set aside so the tool skips them; they come
@@ -329,32 +376,17 @@ class CompressCardTextures(BaseTask):
             cmd = [str(exe_path), "batch", str(input_path), str(output_path),
                    str(max_size), self.mode, f"suffix={ZIP_SUFFIX}"]
 
-            try:
-                process = popen_text(
-                    cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                )
-            except Exception as e:
-                logger.error("KOITEX", f"Could not run KoiCardTexTool: {e}")
-                raise
-
-            while True:
-                line = process.stdout.readline()
-                if not line:
-                    break
-                if line.strip():
-                    logger.info("KoiCardTexTool", line.strip())
-
-            process.wait()
+            returncode = self._run_tool(cmd)
 
             # Exit code 1 means at least one card failed as it may not be possible to compress it
-            if process.returncode not in [0, 1]:
-                logger.error("KOITEX", f"KoiCardTexTool exited with code {process.returncode}")
+            if returncode not in [0, 1]:
+                logger.error("KOITEX", f"KoiCardTexTool exited with code {returncode}")
                 if self.delete_original:
                     logger.warning("KOITEX",
                         "Skipping original-card deletion — KoiCardTexTool did not exit "
                         "successfully, so its output cannot be trusted.")
                 raise TaskFailedError(
-                    f"CompressCardTextures: KoiCardTexTool exited with code {process.returncode}")
+                    f"CompressCardTextures: KoiCardTexTool exited with code {returncode}")
 
             logger.success("KOITEX", "Compression complete")
 
@@ -366,3 +398,94 @@ class CompressCardTextures(BaseTask):
 
         if self.delete_original:
             self._delete_originals(input_path)
+
+    def _run_tool(self, cmd: list[str]) -> int:
+        """Run KoiCardTexTool, relaying its output to the log; returns its exit code."""
+        try:
+            process = popen_text(
+                cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+            )
+        except Exception as e:
+            logger.error("KOITEX", f"Could not run KoiCardTexTool: {e}")
+            raise
+
+        while True:
+            line = process.stdout.readline()
+            if not line:
+                break
+            if line.strip():
+                logger.info("KoiCardTexTool", line.strip())
+
+        process.wait()
+        return process.returncode
+
+    def _run_files(self, exe_path: Path, files: list[Path], max_size: int) -> None:
+        """Compress each single PNG with `compress <in> <out> [max_size] [mode]`, writing
+        "<name>[zip].png" next to it, then (optionally) bin the original."""
+        logger.line()
+        logger.info("KOITEX", f"Single files    : {len(files)}")
+        compressed = failed = 0
+        for src in files:
+            out = src.with_name(src.stem + ZIP_SUFFIX + ".png")
+            logger.info("KOITEX", f"Compressing {src.name} -> {out.name}")
+            existed = out.exists()
+            cmd = [str(exe_path), "compress", str(src), str(out), str(max_size), self.mode]
+            returncode = self._run_tool(cmd)
+
+            if returncode != 0 or not out.exists():
+                failed += 1
+                logger.warning("KOITEX", f"Could not compress {src.name} (exit code {returncode})")
+                # Don't leave a half-written output behind (an older copy is left alone).
+                if not existed and out.exists():
+                    try:
+                        out.unlink()
+                    except OSError:
+                        pass
+                continue
+
+            compressed += 1
+            if self.delete_original:
+                self._delete_original_file(src, out)
+        logger.info("KOITEX", f"Single files compressed: {compressed}"
+                              + (f"  failed: {failed}" if failed else ""))
+        logger.line()
+
+    def _delete_original_file(self, original: Path, compressed: Path) -> None:
+        if not self._is_valid_card(compressed):
+            logger.warning("KOITEX",
+                f"  Skipping delete — compressed file looks invalid: {compressed.name}")
+            return
+        try:
+            send2trash(str(original))
+            logger.removed("KOITEX", original.name)
+        except Exception as e:
+            logger.error("KOITEX", f"Could not delete {original.name}: {e}")
+
+    def run(self) -> None:
+        folders, files = self._resolve_inputs()
+
+        # Falls back to the first listed folder (or the first file's folder) if
+        # KoiCardTexToolPath was ever explicitly cleared out (its normal default
+        # is C:/KoiCardTexTool).
+        tool_dir = Path(self.tool_path_str) if self.tool_path_str else (folders[0] if folders else files[0].parent)
+
+        if self.mode not in COMPRESS_MODES:
+            raise InputError(f"Unknown compression mode {self.mode!r} "
+                             f"(expected one of: {', '.join(COMPRESS_MODES)}).", tag="KOITEX")
+
+        max_size = self._max_size()
+
+        exe_path = self._ensure_tool(tool_dir)
+        if exe_path is None:
+            raise ToolNotFoundError("CompressCardTextures: KoiCardTexTool is not available", tag="KOITEX")
+
+        logger.line()
+        logger.info("KOITEX", f"KoiCardTexTool  : {exe_path}")
+        logger.info("KOITEX", f"Mode            : {self.mode}")
+        logger.info("KOITEX", f"Max size        : {max_size if max_size else 'no scaling'}")
+        logger.info("KOITEX", f"Delete originals: {self.delete_original}")
+
+        for folder in folders:
+            self._run_folder(exe_path, folder, max_size)
+        if files:
+            self._run_files(exe_path, files, max_size)

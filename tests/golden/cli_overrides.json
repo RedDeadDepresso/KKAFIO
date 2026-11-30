@@ -1119,7 +1119,9 @@
     {
      "attrs": {
       "delete_original": true,
-      "input_path_str": "C:/KKAFIO/Downloads",
+      "input_paths": [
+       "C:/KKAFIO/Downloads"
+      ],
       "max_size_raw": 1024,
       "mode": "auto",
       "tool_path_str": "C:/KoiCardTexTool"
@@ -1148,7 +1150,9 @@
     {
      "attrs": {
       "delete_original": true,
-      "input_path_str": "C:/KKAFIO/Downloads",
+      "input_paths": [
+       "C:/KKAFIO/Downloads"
+      ],
       "max_size_raw": 1024,
       "mode": "auto",
       "tool_path_str": "C:/KoiCardTexTool"
@@ -1178,7 +1182,7 @@
     {
      "attrs": {
       "delete_original": true,
-      "input_path_str": "",
+      "input_paths": [],
       "max_size_raw": 1024,
       "mode": "auto",
       "tool_path_str": "C:/KoiCardTexTool"
@@ -1208,7 +1212,9 @@
     {
      "attrs": {
       "delete_original": true,
-      "input_path_str": "S_input",
+      "input_paths": [
+       "S_input"
+      ],
       "max_size_raw": 1024,
       "mode": "auto",
       "tool_path_str": "C:/KoiCardTexTool"
@@ -1268,7 +1274,9 @@
     {
      "attrs": {
       "delete_original": true,
-      "input_path_str": "C:/KKAFIO/Downloads",
+      "input_paths": [
+       "C:/KKAFIO/Downloads"
+      ],
       "max_size_raw": 1024,
       "mode": "auto",
       "tool_path_str": "C:/KoiCardTexTool"
@@ -1298,7 +1306,9 @@
     {
      "attrs": {
       "delete_original": true,
-      "input_path_str": "C:/KKAFIO/Downloads",
+      "input_paths": [
+       "C:/KKAFIO/Downloads"
+      ],
       "max_size_raw": 1024,
       "mode": "jpg",
       "tool_path_str": "C:/KoiCardTexTool"
@@ -1328,7 +1338,9 @@
     {
      "attrs": {
       "delete_original": true,
-      "input_path_str": "C:/KKAFIO/Downloads",
+      "input_paths": [
+       "C:/KKAFIO/Downloads"
+      ],
       "max_size_raw": 1024,
       "mode": "maintex",
       "tool_path_str": "C:/KoiCardTexTool"
@@ -1358,7 +1370,9 @@
     {
      "attrs": {
       "delete_original": true,
-      "input_path_str": "C:/KKAFIO/Downloads",
+      "input_paths": [
+       "C:/KKAFIO/Downloads"
+      ],
       "max_size_raw": 1024,
       "mode": "png",
       "tool_path_str": "C:/KoiCardTexTool"
@@ -1387,7 +1401,9 @@
     {
      "attrs": {
       "delete_original": false,
-      "input_path_str": "C:/KKAFIO/Downloads",
+      "input_paths": [
+       "C:/KKAFIO/Downloads"
+      ],
       "max_size_raw": 1024,
       "mode": "auto",
       "tool_path_str": "C:/KoiCardTexTool"
@@ -1417,7 +1433,9 @@
     {
      "attrs": {
       "delete_original": true,
-      "input_path_str": "C:/KKAFIO/Downloads",
+      "input_paths": [
+       "C:/KKAFIO/Downloads"
+      ],
       "max_size_raw": 1024,
       "mode": "auto",
       "tool_path_str": ""
@@ -1447,7 +1465,9 @@
     {
      "attrs": {
       "delete_original": true,
-      "input_path_str": "C:/KKAFIO/Downloads",
+      "input_paths": [
+       "C:/KKAFIO/Downloads"
+      ],
       "max_size_raw": 1024,
       "mode": "auto",
       "tool_path_str": "S_tool_path"
@@ -1477,7 +1497,9 @@
     {
      "attrs": {
       "delete_original": true,
-      "input_path_str": "S_input",
+      "input_paths": [
+       "S_input"
+      ],
       "max_size_raw": 1024,
       "mode": "auto",
       "tool_path_str": "C:/KoiCardTexTool"
@@ -1819,7 +1841,10 @@
     {
      "attrs": {
       "delete_original": true,
-      "input_path_str": "/cfg/in",
+      "input_paths": [
+       "/cfg/in",
+       "/cfg/one.png"
+      ],
       "max_size_raw": 2048,
       "mode": "maintex",
       "tool_path_str": "/cfg/tool"
@@ -1849,7 +1874,7 @@
     {
      "attrs": {
       "delete_original": true,
-      "input_path_str": "",
+      "input_paths": [],
       "max_size_raw": 2048,
       "mode": "maintex",
       "tool_path_str": "/cfg/tool"
@@ -1894,7 +1919,10 @@
     {
      "attrs": {
       "delete_original": true,
-      "input_path_str": "/cfg/in",
+      "input_paths": [
+       "/cfg/in",
+       "/cfg/one.png"
+      ],
       "max_size_raw": 2048,
       "mode": "maintex",
       "tool_path_str": ""

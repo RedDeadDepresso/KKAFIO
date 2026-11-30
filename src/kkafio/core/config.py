@@ -172,7 +172,7 @@ _TASK_DEFAULTS = {
     "FilterConvertKKS": {"Enable": False, "InputPaths": ["C:/KKAFIO/Downloads"], "Convert": False, "KKAction": "Keep", "KKSAction": "Keep", "ExtractArchive": True, "Password": "Request"},
     "FilterDuplicateContents": {"Enable": False, "ContentDirs": ["$game:charaFemale", "$game:charaMale", "$game:scene", "$game:coordinate", "$game:mods", "$game:Overlays"], "Keep": "Oldest", "DuplicateAction": "Delete", "UseCache": True},
     "DownloadMissingMods": {"Enable": False, "ContentTypes": ["Chara", "Scene", "Coord"], "SideloaderModpack": "OnlyUsed", "ModSources": ["Drive", "Mega", "Telegram", "Gofile", "Catbox", "MediaFire", "Pixeldrain", "Dropbox"], "UseTelegramChatLinks": True, "TelegramChatLinks": "# private - need to join it\n# invite link: https://t.me/+td__jctzxic0NGVi\nhttps://t.me/c/2549022984\n\n# public - no need to join them\nhttps://t.me/KK_archive_modlibrary\nhttps://t.me/KKDOC\nhttps://t.me/koikatu_card_download\nhttps://t.me/kknowcc", "OnFailedDownloads": ["OpenReport", "CopyToClipboard"], "WebsiteUrls": "https://web.telegram.org/k/#-2549022984\nhttps://kknow.cc/threads/illusion-koikatu-mod-search-thread.1854/post-31659", "UseCache": True, "SceneDir": "", "CharaDir": "", "CoordDir": "", "InstalledModsDir": "", "DownloadedModsDir": ""},
-    "CompressCardTextures": {"Enable": False, "InputPath": "C:/KKAFIO/Downloads", "KoiCardTexToolPath": "C:/KoiCardTexTool", "Mode": "auto", "MaxSize": 1024, "DeleteOriginalCards": True},
+    "CompressCardTextures": {"Enable": False, "InputPaths": ["C:/KKAFIO/Downloads"], "KoiCardTexToolPath": "C:/KoiCardTexTool", "Mode": "auto", "MaxSize": 1024, "DeleteOriginalCards": True},
     "InstallContents": {"Enable": False, "InputPath": "C:/KKAFIO/Downloads", "Scenes": True, "Chara": True, "Coords": True, "Mods": True, "Overlays": True, "FileConflicts": "Rename", "ExtractArchive": True, "Password": "Request"},
     "UninstallContents": {"Enable": False, "InputPath": "C:/KKAFIO/Downloads", "Scenes": True, "Chara": True, "Coords": True, "Mods": True, "Overlays": True, "CheckSharedMods": True, "UseCache": True},
     "GroupScenes": {"Enable": False, "IncludeSubfolders": False, "SubgroupByYear": True, "UseCache": True, "SceneDir": ""},
@@ -254,7 +254,7 @@ def _build_task_config(task_name: str, enabled: bool, opt_values: dict) -> dict:
         _set("DownloadedModsDir", "DownloadedModsDir")
 
     elif task_name == "CompressCardTextures":
-        _set("InputPath", "DownloadsInputPath")
+        _set("InputPaths", "CompressInputPaths")
         _set("KoiCardTexToolPath", "KoiCardTexToolPath")
         _set("Mode", "CompressMode")
         _set("MaxSize", "CompressMaxSize", int)
@@ -609,7 +609,6 @@ class Config:
     _DEFAULT_TASK_PATHS = {
         ("CreateBackup", "OutputPath"): "C:/KKAFIO/Backups",
         ("ExportFavoriteAuthors", "OutputPath"): "C:/KKAFIO/Favorite Authors",
-        ("CompressCardTextures", "InputPath"): "C:/KKAFIO/Downloads",
         ("InstallContents", "InputPath"): "C:/KKAFIO/Downloads",
         ("UninstallContents", "InputPath"): "C:/KKAFIO/Downloads",
         ("ArchiveCards", "OutputPath"): "C:/KKAFIO/Archived Cards",

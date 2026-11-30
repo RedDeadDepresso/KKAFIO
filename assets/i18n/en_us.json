@@ -32,6 +32,8 @@
   "option.InputPath.description": "Folder to scan for cards",
   "option.InputPaths.label": "Input Paths",
   "option.InputPaths.description": "Folders to scan, individual PNG files and/or ZIP / RAR / 7z archives to process",
+  "option.CompressInputPaths.label": "Input Paths",
+  "option.CompressInputPaths.description": "Folders to scan and/or individual PNG cards to compress",
   "option.KoiCardTexToolPath.label": "KoiCardTexTool Path",
   "option.KoiCardTexToolPath.description": "Folder containing (or where to install) KoiCardTexTool.exe. If the exe isn't found there, KKAFIO downloads and extracts the latest release automatically before running it.",
   "option.CompressMaxSize.label": "Max Size",

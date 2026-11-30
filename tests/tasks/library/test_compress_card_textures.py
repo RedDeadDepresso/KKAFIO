@@ -18,7 +18,7 @@ class _FakeProc:
 def _task(tmp_path: Path, delete_original=False, mode="auto", max_size=1024):
     cfg = mock.Mock()
     cfg.compress_card_textures = {
-        "InputPath": str(tmp_path / "Downloads"),
+        "InputPaths": [str(tmp_path / "Downloads")],
         "KoiCardTexToolPath": str(tmp_path / "tool"),
         "Mode": mode,
         "MaxSize": max_size,
@@ -32,7 +32,7 @@ def _task(tmp_path: Path, delete_original=False, mode="auto", max_size=1024):
 
 def _task_fresh(tmp_path: Path, max_size):
     cfg = mock.Mock()
-    cfg.compress_card_textures = {"InputPath": str(tmp_path), "KoiCardTexToolPath": str(tmp_path),
+    cfg.compress_card_textures = {"InputPaths": [str(tmp_path)], "KoiCardTexToolPath": str(tmp_path),
                                    "Mode": "auto", "MaxSize": max_size, "DeleteOriginalCards": False}
     (tmp_path / cct.KOICARDTEXTOOL_EXE).write_bytes(b"")
     return cct.CompressCardTextures(cfg, None)
@@ -209,3 +209,104 @@ def test_original_is_kept_when_the_compressed_card_is_invalid(tmp_path):
     with mock.patch.object(cct, "send2trash", lambda p: trashed.append(Path(p))):
         task._delete_originals(inp)
     assert trashed == []
+
+
+# --- single-file rows (`compress <in> <out> [max_size] [mode]`) and the list ----------------------
+
+def _task_rows(tmp_path: Path, rows, delete_original=False, mode="auto", max_size=1024):
+    cfg = mock.Mock()
+    cfg.compress_card_textures = {
+        "InputPaths": [str(r) for r in rows], "KoiCardTexToolPath": str(tmp_path / "tool"),
+        "Mode": mode, "MaxSize": max_size, "DeleteOriginalCards": delete_original,
+    }
+    (tmp_path / "tool").mkdir(exist_ok=True)
+    (tmp_path / "tool" / cct.KOICARDTEXTOOL_EXE).write_bytes(b"")
+    return cct.CompressCardTextures(cfg, None)
+
+
+def test_single_file_uses_the_compress_command(tmp_path):
+    card = tmp_path / "in.png"
+    cf.write(card, b"x")
+    task = _task_rows(tmp_path, [card], mode="png", max_size=2048)
+    with mock.patch.object(cct, "popen_text", return_value=_FakeProc()) as popen:
+        task.run()
+    assert popen.call_count == 1
+    assert popen.call_args.args[0] == [str(tmp_path / "tool" / cct.KOICARDTEXTOOL_EXE), "compress",
+                                       str(card), str(tmp_path / "in[zip].png"), "2048", "png"]
+
+
+def test_folders_and_files_are_each_processed_in_order(tmp_path):
+    folder, other = tmp_path / "Downloads", tmp_path / "other"
+    folder.mkdir(), other.mkdir()
+    one = other / "one.png"
+    cf.write(one, b"x")
+    task = _task_rows(tmp_path, [folder, one])
+    with mock.patch.object(cct, "popen_text", return_value=_FakeProc()) as popen:
+        task.run()
+    assert [c.args[0][1] for c in popen.call_args_list] == ["batch", "compress"]
+
+
+def test_file_inside_a_listed_folder_is_left_to_the_folder_scan(tmp_path):
+    folder = tmp_path / "Downloads"
+    inner = folder / "sub" / "one.png"
+    cf.write(inner, b"x")
+    task = _task_rows(tmp_path, [folder, inner, folder / "sub"])
+    folders, files = task._resolve_inputs()
+    assert folders == [folder] and files == []
+
+
+def test_duplicates_zip_cards_and_other_files_are_skipped(tmp_path):
+    card, zipped, text = tmp_path / "a.png", tmp_path / "b[zip].png", tmp_path / "c.txt"
+    for f in (card, zipped, text):
+        cf.write(f, b"x")
+    task = _task_rows(tmp_path, [card, card, zipped, text])
+    assert task._resolve_inputs() == ([], [card])
+
+
+def test_nothing_usable_or_missing_path_is_an_input_error(tmp_path):
+    import pytest
+    from kkafio.core.errors import InputError
+    text = tmp_path / "c.txt"
+    cf.write(text, b"x")
+    for rows in ([], [text], [tmp_path / "missing"]):
+        with pytest.raises(InputError):
+            _task_rows(tmp_path, rows)._resolve_inputs()
+
+
+def test_single_file_original_is_binned_only_after_a_valid_compressed_copy(tmp_path):
+    card = tmp_path / "Card.png"
+    small = cf.chara_card(["a"])
+    cf.write(card, small + b"x" * 500)
+
+    class Writes(_FakeProc):
+        pass
+
+    def tool(cmd, **kw):
+        Path(cmd[3]).write_bytes(small)
+        return Writes()
+
+    trashed = []
+    task = _task_rows(tmp_path, [card], delete_original=True)
+    with mock.patch.object(cct, "popen_text", side_effect=tool), \
+         mock.patch.object(cct, "send2trash", lambda p: trashed.append(Path(p))):
+        task.run()
+    assert trashed == [card] and (tmp_path / "Card[zip].png").read_bytes() == small
+
+
+def test_single_file_original_is_kept_when_the_tool_fails(tmp_path):
+    card = tmp_path / "Card.png"
+    cf.write(card, cf.chara_card(["a"]))
+
+    class Failing(_FakeProc):
+        returncode = 1
+
+    def tool(cmd, **kw):
+        Path(cmd[3]).write_bytes(b"truncated")
+        return Failing()
+
+    trashed = []
+    task = _task_rows(tmp_path, [card], delete_original=True)
+    with mock.patch.object(cct, "popen_text", side_effect=tool), \
+         mock.patch.object(cct, "send2trash", lambda p: trashed.append(Path(p))):
+        task.run()
+    assert trashed == [] and not (tmp_path / "Card[zip].png").exists()

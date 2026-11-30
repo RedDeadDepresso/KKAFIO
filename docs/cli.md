@@ -29,7 +29,7 @@ kkafio_cli delete-unused-mods [--exceptions TEXT | --exceptions-file FILE]
                               [--use-cache | --no-use-cache]
                               [--mods-dir DIR] [--chara-dir DIR] [--scene-dir DIR] [--coord-dir DIR] [--game-folders]
 
-kkafio_cli compress-card-textures [--input DIR] [--tool-path DIR] [--mode {auto,png,jpg,maintex}]
+kkafio_cli compress-card-textures [--input PATH]... [--tool-path DIR] [--mode {auto,png,jpg,maintex}]
                                    [--max-size PX]
                                    [--delete-original | --no-delete-original]
 

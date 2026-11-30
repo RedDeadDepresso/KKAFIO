@@ -409,11 +409,13 @@ TASK_SPECS: tuple[TaskSpec, ...] = (
         help="Recompress the textures inside chara/coordinate cards with KoiCardTexTool",
         target="kkafio.tasks.compress_card_textures:CompressCardTextures",
         options=(
-            Value("--input", "-i", key="InputPath", metavar="DIR", default=None,
-                  help="Folder to scan (default: CompressCardTextures.InputPath from config)"),
+            Value("--input", "-i", key="InputPaths", action="append", ignore_blank=True,
+                  metavar="PATH", default=None,
+                  help="Folder to scan or a single PNG file to compress; repeat for several "
+                       "(default: CompressCardTextures.InputPaths from config)"),
             Value("--tool-path", key="KoiCardTexToolPath", metavar="DIR", default=None,
                   help="Folder containing (or where to install) KoiCardTexTool.exe "
-                       "(default: the input folder itself)"),
+                       "(default: the first input folder)"),
             Value("--mode", key="Mode", choices=["auto", "png", "jpg", "maintex"], default=None,
                   help="How textures are recompressed: auto=JPEG for fully opaque textures, lossless PNG for the "
                        "rest (default), png=lossless PNG only, jpg=JPEG for everything (smallest, but lossy and "

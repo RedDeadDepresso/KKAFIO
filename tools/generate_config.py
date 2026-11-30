@@ -81,6 +81,7 @@ CONFIG_KEYS: dict[str, str] = {
     "DownloadOutputDir": "OutputDir",
     "DownloadLinks": "Links",
     "DownloadsInputPath": "InputPath",
+    "CompressInputPaths": "InputPaths",
     "CompressMaxSize": "MaxSize",
     "CompressMode": "Mode",
     "ArchivePassword": "Password",
