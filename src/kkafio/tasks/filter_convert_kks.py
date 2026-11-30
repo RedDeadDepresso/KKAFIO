@@ -30,10 +30,13 @@ KKSAction  — the same three choices, applied to the original KKS cards and
             scenes (never to their converted copies, which KKAction covers).
 
 InputPaths — the list of what to process. Each row is either a folder (scanned
-            recursively, archives extracted) or one PNG file (processed as it
-            is; archives are only extracted inside folders). Cards sorted by
-            Move end up in a _KK_card_ / _KKS_card_ folder under the folder that
-            was listed, or — for a single file — under the folder it is in.
+            recursively, archives extracted), one PNG file (processed as it
+            is), or one archive (.zip / .rar / .7z — extracted next to itself
+            into a folder named after it, which is then scanned like a listed
+            folder, nested archives included). Cards sorted by Move end up in
+            a _KK_card_ / _KKS_card_ folder under the folder that was listed,
+            under the folder a single file is in, or under an archive's
+            extraction folder.
 """
 
 import os
@@ -41,7 +44,7 @@ from pathlib import Path
 
 from send2trash import send2trash
 
-from kkafio.cards.classifier import CardType, get_card_type
+from kkafio.cards.classifier import CardType, get_card_type, is_mod_archive
 from kkafio.cards.scenes.kks_scene import convert_kks_scene
 from kkafio.cards.scenes.scene_version import (
     _ver,
@@ -69,9 +72,11 @@ ACTION_DELETE = "Delete"
 _OUTPUT_FOLDER_NAMES = {"_KKS_card_", "_KK_card_"}
 
 # What a row of InputPaths may be besides a folder: a single file with one of
-# these extensions. Keep in sync with the "file_extensions" of the InputPaths
-# option in interface.json (it limits what the GUI's file picker offers).
+# these extensions, or an archive with one of the ARCHIVE_EXTENSIONS. Keep in
+# sync with the "file_extensions" of the InputPaths option in interface.json
+# (it limits what the GUI's file picker offers).
 SINGLE_FILE_EXTENSIONS = (".png",)
+ARCHIVE_EXTENSIONS = (".zip", ".rar", ".7z")
 
 
 class FilterConvertKKS:
@@ -286,21 +291,24 @@ class FilterConvertKKS:
                 and self.kk_action == ACTION_KEEP
                 and self.kks_action == ACTION_KEEP)
 
-    def _resolve_inputs(self) -> tuple[list[Path], list[Path]]:
-        """Split InputPaths into (folders, single files), in the order listed.
+    def _resolve_inputs(self) -> tuple[list[Path], list[Path], list[Path]]:
+        """Split InputPaths into (folders, single files, archives), in the
+        order listed.
 
         Everything is checked before anything is touched — this task can delete
         and move files, so a typo in the last row must not be found only after
-        the first rows were already processed. A row is a folder, or a file
-        with one of SINGLE_FILE_EXTENSIONS (anything else is skipped with a
-        warning). A file that lies inside a listed folder is left to that
-        folder's scan, and a path listed twice is used once.
+        the first rows were already processed. A row is a folder, a file with
+        one of SINGLE_FILE_EXTENSIONS, or an archive with one of
+        ARCHIVE_EXTENSIONS (anything else is skipped with a warning). A file or
+        archive that lies inside a listed folder is left to that folder's scan,
+        and a path listed twice is used once.
         """
         if not self.input_paths:
-            raise InputError("No input paths set. Add a folder or a PNG file in MXU.", tag="FILTER")
+            raise InputError("No input paths set. Add a folder, a PNG file or an archive in MXU.", tag="FILTER")
 
         folders: list[Path] = []
         files: list[Path] = []
+        archives: list[Path] = []
         seen: set[str] = set()
         for entry in self.input_paths:
             path = Path(entry)
@@ -310,18 +318,21 @@ class FilterConvertKKS:
             seen.add(key)
 
             if path.is_file():
-                if path.suffix.lower() not in SINGLE_FILE_EXTENSIONS:
+                suffix = path.suffix.lower()
+                if suffix in SINGLE_FILE_EXTENSIONS:
+                    files.append(path)
+                elif suffix in ARCHIVE_EXTENSIONS:
+                    archives.append(path)
+                else:
                     logger.warning("FILTER", f"Skipping {path}: single files must be "
-                                             f"{'/'.join(SINGLE_FILE_EXTENSIONS)}")
-                    continue
-                files.append(path)
+                                             f"{'/'.join(SINGLE_FILE_EXTENSIONS + ARCHIVE_EXTENSIONS)}")
                 continue
 
             # Not a file: it has to be a folder (the default downloads folder is
             # created if it doesn't exist yet; any other missing path is an error).
             validate_input_path("FILTER", path, default_path=DEFAULT_DOWNLOADS_PATH)
             if not path.is_dir():
-                raise InputError(f"Not a folder or a PNG file: {path}", tag="FILTER")
+                raise InputError(f"Not a folder, a PNG file or an archive: {path}", tag="FILTER")
             folders.append(path)
 
         covered = [f for f in files if self._covered_by_folder(f, folders)]
@@ -329,9 +340,28 @@ class FilterConvertKKS:
             logger.info("FILTER", f"{f.name}: inside a listed folder, handled by its scan")
         files = [f for f in files if f not in covered]
 
-        if not folders and not files:
+        # An archive inside a listed folder is extracted by that folder's run
+        # (when Extract Archives is on), exactly like any other archive in it.
+        covered_archives = [a for a in archives
+                            if self.extract_archive and self._covered_by_folder(a, folders)]
+        for a in covered_archives:
+            logger.info("FILTER", f"{a.name}: inside a listed folder, handled by its scan")
+        archives = [a for a in archives if a not in covered_archives]
+
+        if archives and not self.extract_archive:
+            for a in archives:
+                logger.warning("FILTER", f"Skipping {a}: Extract Archives is off")
+            archives = []
+        # Same rule as the archives found inside folders: a .zip that is really
+        # a mod (it has a manifest.xml) is not a card archive.
+        mod_zips = [a for a in archives if a.suffix.lower() == ".zip" and is_mod_archive(a)]
+        for a in mod_zips:
+            logger.warning("FILTER", f"Skipping {a}: it is a mod, not an archive of cards")
+        archives = [a for a in archives if a not in mod_zips]
+
+        if not folders and not files and not archives:
             raise InputError("None of the input paths can be processed.", tag="FILTER")
-        return folders, files
+        return folders, files, archives
 
     @staticmethod
     def _covered_by_folder(file: Path, folders: list[Path]) -> bool:
@@ -347,18 +377,19 @@ class FilterConvertKKS:
 
     def run(self) -> None:
         """Process every row of InputPaths: each folder (plus the archives in
-        it, recursively), then the single files. The totals logged at the end
-        cover the whole list."""
-        folders, files = self._resolve_inputs()
+        it, recursively), then each listed archive (extracted, then handled like
+        a folder), then the single files. The totals logged at the end cover the
+        whole list."""
+        folders, files, archives = self._resolve_inputs()
         self._reset_totals()
 
         nothing_to_filter = self._nothing_to_filter
         if nothing_to_filter:
             # Nothing to convert, move or delete, so the run is extraction only
             # and PNGs aren't scanned/classified. Single files have nothing to extract.
-            if not (self.extract_archive and folders):
+            if not (self.extract_archive and (folders or archives)):
                 logger.warning("SCRIPT", "Convert is off, KK/KKS cards are set to Keep and "
-                                         + ("Extract Archive is off" if folders
+                                         + ("Extract Archive is off" if folders or archives
                                             else "only single files are listed")
                                          + " — nothing to do")
                 return
@@ -370,12 +401,26 @@ class FilterConvertKKS:
 
         for folder in folders:
             self._run_folder(folder, base_path=folder, top_level=True)
+        for archive in archives:
+            self._run_archive(archive)
         if files and not nothing_to_filter:
             self._run_files(files)
 
         # Once the whole list is done, log the totals across all of it.
         if not nothing_to_filter:
             self._log_totals()
+
+    def _run_archive(self, archive: Path) -> None:
+        """Extract a listed archive next to itself and process the extracted
+        folder like a listed folder (its own nested archives included). Cards
+        sorted by Move go into `_KK_card_` / `_KKS_card_` inside that folder."""
+        logger.line()
+        logger.info("SCRIPT", f"Archive: {archive.name}")
+        extract_path = self.file_manager.extract_archive(
+            archive, task_config=self.config.filter_convert_kks)
+        if extract_path is None:
+            return  # already extracted before, or it couldn't be (logged)
+        self._run_folder(extract_path, base_path=extract_path, top_level=True)
 
     def _run_files(self, files: list[Path]) -> None:
         """Process the single files, one batch per containing folder, so a

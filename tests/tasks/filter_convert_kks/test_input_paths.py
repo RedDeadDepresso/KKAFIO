@@ -131,3 +131,98 @@ def test_only_files_and_nothing_to_do_changes_nothing(library):
 
 def test_a_lone_string_row_is_accepted():
     assert _task("D:/cards").input_paths == ["D:/cards"]
+
+
+# ---------------------------------------------------------------------------
+# Archive rows (.zip / .rar / .7z)
+# ---------------------------------------------------------------------------
+
+class _FakeArchives:
+    """Stands in for FileManager: 'extracting' an archive creates a folder named
+    after it (like the real one) holding the cards in `contents`."""
+
+    def __init__(self, contents):
+        self.contents = contents
+        self.extracted = []
+
+    def find_archives(self, folder):
+        return []
+
+    def extract_archive(self, archive, task_config=None):
+        archive = Path(archive)
+        out = archive.with_name(archive.stem)
+        if out.exists():
+            return None
+        out.mkdir()
+        for name, data in self.contents.items():
+            (out / name).parent.mkdir(parents=True, exist_ok=True)
+            (out / name).write_bytes(data)
+        self.extracted.append(archive.name)
+        return out
+
+
+def _archive_task(rows, fm, **cfg):
+    section = {"InputPaths": rows, "Convert": False, "KKAction": "Keep", "KKSAction": "Keep",
+               "ExtractArchive": True, **cfg}
+    return FilterConvertKKS(SimpleNamespace(filter_convert_kks=section), fm)
+
+
+@pytest.mark.parametrize("ext", [".zip", ".rar", ".7z", ".7Z"])
+def test_a_listed_archive_is_extracted_and_its_cards_sorted(tmp_path, ext):
+    archive = tmp_path / f"pack{ext}"
+    archive.write_bytes(b"not really an archive")
+    fm = _FakeArchives({"kks.png": KKS_CARD, "sub/kk.png": KK_CARD})
+    task = _archive_task([str(archive)], fm, Convert=True, KKAction="Move", KKSAction="Move")
+    task.run()
+    files = _files(tmp_path)
+    assert fm.extracted == [archive.name]
+    assert "pack/_KKS_card_/kks.png" in files
+    assert {"pack/_KK_card_/KKS2KK_kks.png", "pack/_KK_card_/kk.png"} <= files
+    assert archive.exists()                       # the archive itself is left alone
+
+
+def test_an_archive_works_next_to_folders_and_files(library):
+    archive = library / "pack.zip"
+    archive.write_bytes(b"x")
+    fm = _FakeArchives({"inner.png": KKS_CARD})
+    _archive_task([str(library / "b"), str(archive), str(library / "a" / "kks1.png")], fm,
+                  KKSAction="Move").run()
+    files = _files(library)
+    assert {"b/_KKS_card_/kks3.png", "pack/_KKS_card_/inner.png", "a/_KKS_card_/kks1.png"} <= files
+
+
+def test_an_archive_with_extract_archives_off_is_skipped(library):
+    archive = library / "pack.7z"
+    archive.write_bytes(b"x")
+    fm = _FakeArchives({"inner.png": KKS_CARD})
+    with pytest.raises(InputError):               # nothing usable left
+        _archive_task([str(archive)], fm, ExtractArchive=False, KKSAction="Move").run()
+    assert fm.extracted == []
+
+
+def test_extraction_only_run_with_just_an_archive(tmp_path):
+    archive = tmp_path / "pack.rar"
+    archive.write_bytes(b"x")
+    fm = _FakeArchives({"kks.png": KKS_CARD})
+    _archive_task([str(archive)], fm).run()       # Convert off, everything Keep
+    assert fm.extracted == ["pack.rar"]
+    assert _files(tmp_path) == {"pack.rar", "pack/kks.png"}
+
+
+def test_an_archive_inside_a_listed_folder_is_left_to_the_folder_scan(library):
+    archive = library / "a" / "pack.zip"
+    archive.write_bytes(b"x")
+    fm = _FakeArchives({})
+    task = _archive_task([str(library / "a"), str(archive)], fm, KKSAction="Move")
+    task.run()
+    assert fm.extracted == []                     # the folder scan (find_archives) owns it
+    assert task._totals["folders"] == 1
+
+
+def test_an_already_extracted_archive_is_not_extracted_again(tmp_path):
+    archive = tmp_path / "pack.zip"
+    archive.write_bytes(b"x")
+    (tmp_path / "pack").mkdir()
+    fm = _FakeArchives({"kks.png": KKS_CARD})
+    _archive_task([str(archive)], fm, KKSAction="Move").run()
+    assert fm.extracted == [] and "pack/kks.png" not in _files(tmp_path)

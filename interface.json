@@ -106,7 +106,7 @@
       "name": "input_paths",
       "label": "$option.InputPaths.label",
       "description": "$option.InputPaths.description",
-      "file_extensions": ["png"],
+      "file_extensions": ["png", "zip", "rar", "7z"],
       "default": ["C:/KKAFIO/Downloads"]
     },
     "KoiCardTexToolPath": {

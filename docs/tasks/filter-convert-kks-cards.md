@@ -1,11 +1,12 @@
 # Filter & Convert KKS Cards
 
 - Functions similarly to [FlYiNGPoTAToChiP's KK_SunshineCardFilter](https://github.com/FlYiNGPoTAToChiP/KK_SunshineCardFilter).
-- **Input Paths** is a list; each row is either a **folder** or a **single PNG file** (add them with **Add folders…** / **Add files…**; the file picker only offers PNG).
+- **Input Paths** is a list; each row is a **folder**, a **single PNG file**, or a **ZIP / RAR / 7z archive** (add them with **Add folders…** / **Add files…**; the file picker offers PNG, ZIP, RAR and 7z).
   - A folder is scanned recursively, and its archives are extracted (see **Extract Archives** below).
-  - A single file is processed as it is, and only that file — the other files in its folder are left alone. Cards sorted by **Move** go into `_KK_card_/` / `_KKS_card_/` next to it, and a converted copy is saved beside it. Archives are only extracted inside folders.
+  - A single file is processed as it is, and only that file — the other files in its folder are left alone. Cards sorted by **Move** go into `_KK_card_/` / `_KKS_card_/` next to it, and a converted copy is saved beside it. A single PNG is never extracted from anything.
+  - An archive row is extracted next to itself into a folder named after it (the same rule as the archives found inside folders), and that folder is then scanned like a listed folder — archives nested inside it are extracted too. Cards sorted by **Move** go into `_KK_card_/` / `_KKS_card_/` inside that extraction folder. It needs **Extract Archives** to be on (otherwise it is skipped with a warning); an archive whose extraction folder already exists is not extracted again, and a `.zip` that is really a mod (it has a `manifest.xml`) is skipped. An archive that lies inside a listed folder is handled by that folder's scan.
   - Every path is checked before anything runs, so a missing path stops the task before any file is moved or deleted. A file that lies inside a listed folder is handled by that folder's scan, and a path listed twice is processed once.
-  - CLI: `--input` may be repeated (`-i D:\cards -i D:\one.png`).
+  - CLI: `--input` may be repeated (`-i D:\cards -i D:\one.png -i D:\pack.7z`).
 - For each folder or file in the list, the task scans for PNG **character cards** and **Studio scenes**, then:
   - **Convert KKS → KK** _(off by default)_: produces a KK-compatible copy of each **KKS** (Koikatsu Sunshine) character card **and scene**, saved next to its original as `KKS2KK_<name>.png`. The copy is then treated as a KK file by **KK/KKSP Cards** below (not by **KKS Cards**).
     - **Character cards** get a header patch so KK accepts them.

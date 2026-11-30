@@ -257,8 +257,8 @@ TASK_SPECS: tuple[TaskSpec, ...] = (
         options=(
             Value("--input", "-i", key="InputPaths", action="append", ignore_blank=True,
                   metavar="PATH", default=None,
-                  help="Folder to scan, or a single PNG file to process; repeat for several "
-                       "(default: InputPaths from config). Archives are only extracted inside folders"),
+                  help="Folder to scan, a single PNG file, or a .zip/.rar/.7z archive to extract and scan; "
+                       "repeat for several (default: InputPaths from config)"),
             Toggle("convert", key="Convert",
                    help="Produce a KK-compatible copy of each KKS card and scene, saved next to its original "
                         "(then sorted/kept by --kk-action, not --kks-action)"),
