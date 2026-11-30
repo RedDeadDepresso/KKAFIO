@@ -440,7 +440,7 @@ def configured_tasks() -> list[dict]:
         t("UngroupCards", InputPath=f("/cfg/in"), UngroupCardTypes=opt_checkbox("Chara"), DeleteEmptyFolders=sw(False)),
         t("RenameChara", CharaDir=f("/cfg/chara"), SkipAlreadyRenamed=sw(False), UpdateMetadata=sw(True),
           RenameFiles=sw(False)),
-        t("ArchiveCards", ArchiveOutputPath=f("/cfg/archive"), ContentPaths=opt_files("cfg1.png", "cfg2.png"),
+        t("ArchiveCards", ArchiveOutputPath=f("/cfg/archive"), CompressInputPaths=opt_path_list("cfg1.png", "cfg2.png"),
           CombinedArchive=sw(False), ArchiveFormat=opt_select("zip"), IncludeModpack=sw(True),
           IncludeCoordinates=sw(False), UseCache=sw(False), AutoResolve=sw(False),
           ModsDir=f("/cfg/mods"), CoordDir=f("/cfg/coords")),

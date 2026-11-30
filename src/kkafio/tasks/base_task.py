@@ -154,6 +154,38 @@ def validate_input_path(tag: str, folder_path: Path, default_path: Path | None =
         raise InputError(f"InputPath does not exist: {folder_path}", tag=tag)
 
 
+def expand_png_inputs(tag: str, entries) -> list[Path]:
+    """Turn input rows (PNG files and/or folders) into a flat, de-duplicated list of
+    PNG cards. A folder contributes every .png in it, subfolders included. A row
+    that is neither a PNG file nor a folder is reported and skipped."""
+    cards: list[Path] = []
+    seen: set[str] = set()
+
+    def add(path: Path) -> None:
+        key = os.path.normcase(os.path.abspath(path))
+        if key not in seen:
+            seen.add(key)
+            cards.append(path)
+
+    for entry in entries:
+        if not entry or not str(entry).strip():
+            continue
+        path = Path(str(entry).strip())
+        if path.is_dir():
+            found = sorted(p for p in path.rglob("*") if p.is_file() and p.suffix.lower() == ".png")
+            logger.info(tag, f"Folder {path}: {len(found)} PNG file(s)")
+            for p in found:
+                add(p)
+        elif path.is_file():
+            if path.suffix.lower() == ".png":
+                add(path)
+            else:
+                logger.warning(tag, f"Skipping {path}: only .png cards and folders are accepted")
+        else:
+            logger.error(tag, f"Not found: {path}")
+    return cards
+
+
 def resolve_chara_dirs(game_path: dict, custom: str, tag: str) -> list[Path]:
     """The chara folder(s) a task works on.
 

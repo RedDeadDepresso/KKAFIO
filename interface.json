@@ -1567,7 +1567,7 @@
       "group": ["card-management"],
       "option": [
         "ArchiveOutputPath",
-        "ContentPaths",
+        "CompressInputPaths",
         "CombinedArchive",
         "ArchiveFormat",
         "IncludeModpack",

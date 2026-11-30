@@ -10,7 +10,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Literal
 
-from kkafio.tasks.base_task import BaseTask
+from kkafio.tasks.base_task import BaseTask, expand_png_inputs
 from kkafio.cards.mods.zipmods import (
     in_modpack_folder, iter_mod_files, local_mods_map, resolve_guids, resolve_paths,
 )
@@ -320,9 +320,9 @@ class ArchiveCards(BaseTask):
         return "\n".join(lines)
 
     def run(self) -> None:
-        content_paths = [Path(p) for p in self.content_paths if p]
+        content_paths = expand_png_inputs("ARCHV", self.content_paths)
         if not content_paths:
-            raise InputError("No character cards, coordinates, or scenes specified", tag="ARCHV")
+            raise InputError("No character cards, coordinates, scenes, or folders specified", tag="ARCHV")
 
         game_base  = Path(self.config.config_data["Core"]["GamePath"])
         mods_ov    = Path(self.mods_dir_str)   if self.mods_dir_str   else None

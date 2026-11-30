@@ -359,7 +359,7 @@ def _build_task_config(task_name: str, enabled: bool, opt_values: dict) -> dict:
 
     elif task_name == "ArchiveCards":
         _set("OutputPath", "ArchiveOutputPath")
-        _set("ContentPaths", "ContentPaths")
+        _set("ContentPaths", "CompressInputPaths")
         _set("CombinedArchive", "CombinedArchive")
         _set("Format", "ArchiveFormat")
         _set("IncludeModpack", "IncludeModpack")

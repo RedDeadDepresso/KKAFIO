@@ -524,7 +524,8 @@ TASK_SPECS: tuple[TaskSpec, ...] = (
         after_run=_pause_if_context_menu,
         options=(
             Value("content", key="ContentPaths", ignore_blank=True, nargs="*", metavar="CONTENT",
-                  help="Character/coordinate/scene PNG paths (default: ArchiveCards.ContentPaths from config)"),
+                  help="Character/coordinate/scene PNG files, or folders to scan for them "
+                       "(default: ArchiveCards.ContentPaths from config)"),
             Value("--format", key="Format", choices=["7z", "zip", "copy"], default=None,
                   help="Archive format, or 'copy' to copy the files flat into "
                        "a destination folder instead of archiving them "
