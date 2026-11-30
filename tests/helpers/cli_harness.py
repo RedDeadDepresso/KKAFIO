@@ -121,6 +121,10 @@ def opt_files(*paths: str) -> dict:
     return {"type": "file_list", "paths": list(paths)}
 
 
+def opt_folder_list(*paths: str) -> dict:
+    return {"type": "folder_list", "paths": list(paths)}
+
+
 def opt_folder(path) -> dict:
     return {"type": "folder", "path": str(path)}
 
@@ -408,9 +412,8 @@ def configured_tasks() -> list[dict]:
           SkipDownloaded=sw(False)),
         t("FilterConvertKKS", DownloadsInputPath=f("/cfg/in"), Convert=sw(True), KKAction=opt_select("Move"),
           KKSAction=opt_select("Delete"), ExtractArchive=sw(False)),
-        t("FilterDuplicateContents", InstallContentTypes=opt_checkbox("Chara"), CharaDir=f("/cfg/chara"),
-          SceneDir=f("/cfg/scene"), CoordDir=f("/cfg/coord"), ModsDir=f("/cfg/mods"),
-          OverlaysDir=f("/cfg/overlays"), UseCache=sw(False),
+        t("FilterDuplicateContents",
+          ContentDirs=opt_folder_list("/cfg/chara", "$game:coordinate", "/cfg/mods"), UseCache=sw(False),
           KeepStrategy=opt_select("Newest"), DuplicateAction=opt_select("Delete")),
         t("DownloadMissingMods", ContentTypes=opt_checkbox("Chara"), SideloaderModpack=opt_select("All"),
           ModSources=opt_ordered_checkbox(["Telegram", "Mega", "Drive"], ["Mega", "Telegram"]),

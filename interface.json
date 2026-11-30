@@ -747,12 +747,20 @@
       "description": "$option.CoordDir.description",
       "default": ""
     },
-    "OverlaysDir": {
-      "type": "folder",
-      "name": "overlays_dir",
-      "label": "$option.OverlaysDir.label",
-      "description": "$option.OverlaysDir.description",
-      "default": ""
+    "ContentDirs": {
+      "type": "folder_list",
+      "name": "content_dirs",
+      "label": "$option.ContentDirs.label",
+      "description": "$option.ContentDirs.description",
+      "default": ["$game:charaFemale", "$game:charaMale", "$game:scene", "$game:coordinate", "$game:mods", "$game:Overlays"],
+      "game_folders": [
+        { "name": "$game:charaFemale", "label": "$option.ContentDirs.gameFolder.charaFemale" },
+        { "name": "$game:charaMale", "label": "$option.ContentDirs.gameFolder.charaMale" },
+        { "name": "$game:scene", "label": "$option.ContentDirs.gameFolder.scene" },
+        { "name": "$game:coordinate", "label": "$option.ContentDirs.gameFolder.coordinate" },
+        { "name": "$game:mods", "label": "$option.ContentDirs.gameFolder.mods" },
+        { "name": "$game:Overlays", "label": "$option.ContentDirs.gameFolder.Overlays" }
+      ]
     },
     "ContentTypes": {
       "type": "checkbox",
@@ -1360,15 +1368,10 @@
       "description": "$task.FilterDuplicateContents.description",
       "group": ["content-management"],
       "option": [
-        "InstallContentTypes",
+        "ContentDirs",
         "KeepStrategy",
         "DuplicateAction",
-        "UseCache",
-        "SceneDir",
-        "CharaDir",
-        "CoordDir",
-        "ModsDir",
-        "OverlaysDir"
+        "UseCache"
       ]
     },
     {
@@ -1653,11 +1656,7 @@
         {
           "name": "FilterDuplicateContents",
           "option": {
-            "SceneDir": "C:/KKAFIO/Downloads",
-            "CharaDir": "C:/KKAFIO/Downloads",
-            "CoordDir": "C:/KKAFIO/Downloads",
-            "ModsDir": "C:/KKAFIO/Downloads",
-            "OverlaysDir": "C:/KKAFIO/Downloads"
+            "ContentDirs": ["C:/KKAFIO/Downloads"]
           }
         },
         {

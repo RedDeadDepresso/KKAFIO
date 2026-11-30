@@ -14,6 +14,7 @@ from kkafio.cards.cache_io import file_fp
 from kkafio.cards.classifier import CardType, get_card_type, is_coordinate
 from kkafio.core.config import Config
 from kkafio.core.errors import InputError
+from kkafio.core.game_dirs import ALL_GAME_DIR_TOKENS, resolve_content_dir
 from kkafio.core.file_manager import FileManager
 from kkafio.core.logger import logger
 
@@ -245,77 +246,52 @@ class FilterDuplicateContents:
         self.duplicate_action : str = cfg.get("DuplicateAction", ACTION_MOVE_RENAME)
         self.use_cache   : bool = cfg.get("UseCache",   True)
 
-        self.do_chara    : bool = cfg.get("Chara",    True)
-        self.do_mods     : bool = cfg.get("Mods",     True)
-        self.do_coords   : bool = cfg.get("Coords",   True)
-        self.do_scenes   : bool = cfg.get("Scenes",   True)
-        self.do_overlays : bool = cfg.get("Overlays", True)
+        # One row per folder to scan. A row is a real path or a game folder
+        # token ("$game:charaFemale") that is resolved against the current game
+        # path here, so the setting survives a change of game path.
+        dirs = cfg.get("ContentDirs", ALL_GAME_DIR_TOKENS)
+        if isinstance(dirs, str):
+            dirs = [dirs]
+        self.content_dirs: list[str] = [d for d in dirs if isinstance(d, str) and d.strip()]
 
-        self.chara_dir_str    : str = cfg.get("CharaDir",    "")
-        self.scene_dir_str    : str = cfg.get("SceneDir",    "")
-        self.coord_dir_str    : str = cfg.get("CoordDir",    "")
-        self.mods_dir_str     : str = cfg.get("ModsDir",     "")
-        self.overlays_dir_str : str = cfg.get("OverlaysDir", "")
+    def _resolve_targets(self) -> list[Path]:
+        """The folders to scan, in the order the user listed them.
 
-    def _resolve_targets(self) -> list[tuple[Path, set[str]]]:
-        """Work out which folders to scan and which content categories to
-        handle in each.
-
-        Every enabled content type uses its custom directory if one is set,
-        otherwise the game's own folder(s) for it (chara has two: female and
-        male). A folder shared by several content types (e.g. every custom
-        directory pointing at the same staging folder) is scanned once, with
-        all of its categories handled in that single pass.
+        Each folder is a separate scan: a card that exists in two listed folders
+        is not a duplicate of itself - duplicates are only looked for inside one
+        folder (and its subfolders) at a time. A folder listed twice is scanned once.
         """
-        gp = self.game_path
-        spec = (
-            ("chara",      "Chara",      self.do_chara,    self.chara_dir_str,
-             [gp.get("charaFemale"), gp.get("charaMale")]),
-            ("scene",      "Scene",      self.do_scenes,   self.scene_dir_str,   [gp.get("scene")]),
-            ("coordinate", "Coordinate", self.do_coords,   self.coord_dir_str,   [gp.get("coordinate")]),
-            ("mods",       "Mods",       self.do_mods,     self.mods_dir_str,    [gp.get("mods")]),
-            ("overlays",   "Overlays",   self.do_overlays, self.overlays_dir_str, [gp.get("Overlays")]),
-        )
-        if not any(enabled for _, _, enabled, _, _ in spec):
-            raise InputError("No content types selected.", tag="DUPLIC")
+        if not self.content_dirs:
+            raise InputError("No content directories selected.", tag="DUPLIC")
 
-        targets: dict[str, tuple[Path, set[str]]] = {}
-        for category, label, enabled, custom, defaults in spec:
-            if not enabled:
+        targets: dict[str, Path] = {}
+        for entry in self.content_dirs:
+            folder, label = resolve_content_dir(entry, self.game_path)
+            if folder is None:
+                logger.info("DUPLIC", f"{label}: game folder not available - skipping")
                 continue
-            if custom.strip():
-                folder = Path(custom)
-                if not folder.exists():
-                    if folder == Path(DEFAULT_DOWNLOADS_PATH):
-                        logger.info("DUPLIC", f"{label} directory does not exist yet, creating default folder: {folder}")
-                        folder.mkdir(parents=True, exist_ok=True)
-                    else:
-                        raise InputError(f"Custom {label.lower()} directory does not exist: {folder}", tag="DUPLIC")
-                folders = [folder]
-            else:
-                folders = [d for d in defaults if d]
-                if not folders:
-                    logger.info("DUPLIC", f"{label}: no game folder available - skipping")
-                    continue
-            for folder in folders:
-                key = os.path.normcase(os.path.realpath(str(folder)))
-                targets.setdefault(key, (Path(folder), set()))[1].add(category)
+            if not folder.exists():
+                if folder == Path(DEFAULT_DOWNLOADS_PATH):
+                    logger.info("DUPLIC", f"Directory does not exist yet, creating default folder: {folder}")
+                    folder.mkdir(parents=True, exist_ok=True)
+                else:
+                    raise InputError(f"Content directory does not exist: {folder}", tag="DUPLIC")
+            key = os.path.normcase(os.path.realpath(str(folder)))
+            targets.setdefault(key, folder)
 
         return list(targets.values())
 
     def run(self) -> None:
-        targets = self._resolve_targets()
-        for folder_path, categories in targets:
-            self._process_folder(folder_path, categories)
+        for folder_path in self._resolve_targets():
+            self._process_folder(folder_path)
 
-    def _process_folder(self, folder_path: Path, categories: set[str]) -> None:
+    def _process_folder(self, folder_path: Path) -> None:
+        # Every kind of content is looked at in every folder: a card's kind
+        # follows from the file itself, not from where it is.
         duplicates_root = folder_path / self.DUPLICATES_DIR
-        scan_pngs = bool(categories & {"chara", "scene", "coordinate", "overlays"})
-        scan_mods = "mods" in categories
 
         logger.line()
         logger.info("DUPLIC", f"Scanning        : {folder_path}")
-        logger.info("DUPLIC", f"Content types   : {', '.join(sorted(categories))}")
         logger.info("DUPLIC", f"Keep strategy   : {self.keep}")
         logger.info("DUPLIC", f"Duplicate action: {self.duplicate_action}")
         logger.info("DUPLIC", f"Use cache       : {self.use_cache}")
@@ -329,15 +305,14 @@ class FilterDuplicateContents:
         for p in folder_path.rglob("*"):
             if not p.is_file():
                 continue
-            try:
-                p.relative_to(duplicates_root)
-                continue  # skip _duplicates_/ folder
-            except ValueError:
-                pass
+            # Skip _duplicates_/ folders - this folder's own, and the ones an
+            # earlier pass left inside a subfolder that is also listed.
+            if self.DUPLICATES_DIR in p.relative_to(folder_path).parts:
+                continue
             suffix = p.suffix.lower()
-            if suffix == ".png" and scan_pngs:
+            if suffix == ".png":
                 png_files.append(p)
-            elif suffix == ".zipmod" and scan_mods:
+            elif suffix == ".zipmod":
                 # Never touch the Sideloader Modpack, wherever it's scanned.
                 if in_modpack_folder(p, folder_path):
                     continue
@@ -416,8 +391,6 @@ class FilterDuplicateContents:
             if len(files) < 2:
                 continue
             category = category_map.get(digest)
-            if category is not None and category not in categories:
-                continue  # content type not selected for this folder
             duplicate_groups.append((files, category))
             logger.info("DUPLIC",
                 f"Exact {category} set ({len(files)}): "

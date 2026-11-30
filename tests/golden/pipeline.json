@@ -396,18 +396,16 @@
     },
     {
      "attrs": {
-      "chara_dir_str": "",
-      "coord_dir_str": "",
-      "do_chara": true,
-      "do_coords": true,
-      "do_mods": true,
-      "do_overlays": true,
-      "do_scenes": true,
+      "content_dirs": [
+       "$game:charaFemale",
+       "$game:charaMale",
+       "$game:scene",
+       "$game:coordinate",
+       "$game:mods",
+       "$game:Overlays"
+      ],
       "duplicate_action": "Delete",
       "keep": "Oldest",
-      "mods_dir_str": "",
-      "overlays_dir_str": "",
-      "scene_dir_str": "",
       "use_cache": true
      },
      "class": "FilterDuplicateContents",
@@ -1031,18 +1029,16 @@
     },
     {
      "attrs": {
-      "chara_dir_str": "",
-      "coord_dir_str": "",
-      "do_chara": true,
-      "do_coords": true,
-      "do_mods": true,
-      "do_overlays": true,
-      "do_scenes": true,
+      "content_dirs": [
+       "$game:charaFemale",
+       "$game:charaMale",
+       "$game:scene",
+       "$game:coordinate",
+       "$game:mods",
+       "$game:Overlays"
+      ],
       "duplicate_action": "Delete",
       "keep": "Oldest",
-      "mods_dir_str": "",
-      "overlays_dir_str": "",
-      "scene_dir_str": "",
       "use_cache": true
      },
      "class": "FilterDuplicateContents",

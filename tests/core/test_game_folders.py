@@ -6,6 +6,7 @@ import pytest
 
 from kkafio import cli
 from kkafio.core.config import _TASK_DEFAULTS
+from kkafio.core.game_dirs import ALL_GAME_DIR_TOKENS
 from kkafio.registry import GameFolders
 from kkafio.task_specs import TASK_SPECS, TASKS_BY_NAME
 
@@ -24,8 +25,11 @@ EXPECTED = {
     "RenameChara": {"CharaDir"},
     "GroupScenes": {"SceneDir"},
     "GroupChara": {"CharaDir"},
-    "FilterDuplicateContents": {"CharaDir", "SceneDir", "CoordDir", "ModsDir", "OverlaysDir"},
+    "FilterDuplicateContents": {"ContentDirs"},
 }
+
+# List settings: `--game-folders` resets them to the rows naming the game's folders, not to "".
+LIST_DEFAULTS = {"ContentDirs": ALL_GAME_DIR_TOKENS}
 
 
 def _overrides(argv):
@@ -46,7 +50,7 @@ def _flag_help(command):
 
 
 def test_exactly_the_folder_tasks_accept_the_flag():
-    declared = {s.name: {k for o in s.options if isinstance(o, GameFolders) for k in o.keys}
+    declared = {s.name: {k for o in s.options if isinstance(o, GameFolders) for k in (*o.keys, *o.lists)}
                 for s in TASK_SPECS}
     assert {name: keys for name, keys in declared.items() if keys} == EXPECTED
     for spec in TASK_SPECS:
@@ -70,7 +74,8 @@ def test_without_the_flag_nothing_is_overridden(name):
 
 @pytest.mark.parametrize("name", sorted(EXPECTED))
 def test_the_flag_blanks_every_folder_setting_of_the_task(name):
-    assert _overrides([TASKS_BY_NAME[name].command, "--game-folders"]) == {k: "" for k in EXPECTED[name]}
+    assert _overrides([TASKS_BY_NAME[name].command, "--game-folders"]) == {
+        k: LIST_DEFAULTS.get(k, "") for k in EXPECTED[name]}
 
 
 def test_a_folder_given_on_the_command_line_wins():
@@ -88,11 +93,20 @@ def test_the_flag_does_not_undo_what_a_prepare_hook_sets():
     assert ov["CharaDir"] == ""
     ov = _overrides(["download-missing-mods", "--game-folders", "--downloaded-mods-dir", r"D:\dl"])
     assert ov["DownloadedModsDir"] == r"D:\dl" and ov["InstalledModsDir"] == ""
-    # --input is a shorthand for every folder of filter-duplicate-contents
+    # --input is the shorthand for scanning one folder
     ov = _overrides(["filter-duplicate-contents", "--game-folders", "--input", r"D:\stage"])
-    assert set(ov.values()) == {r"D:\stage"} and set(ov) == EXPECTED["FilterDuplicateContents"]
-    ov = _overrides(["filter-duplicate-contents", "--game-folders", "--input", r"D:\stage", "--mods-dir", r"D:\m"])
-    assert ov["ModsDir"] == r"D:\m" and ov["CharaDir"] == r"D:\stage"
+    assert ov == {"ContentDirs": [r"D:\stage"]}
+    # ... but --content-dir / --game-dir name the folders when they are given too
+    ov = _overrides(["filter-duplicate-contents", "--input", r"D:\stage", "--content-dir", r"D:\m"])
+    assert ov == {"ContentDirs": [r"D:\m"]}
+
+
+def test_content_dirs_keep_the_order_and_game_dirs_become_tokens():
+    ov = _overrides(["filter-duplicate-contents", "--game-dir", "chara-female", "--content-dir", r"D:\x",
+                     "--game-dir", "mods"])
+    assert ov == {"ContentDirs": ["$game:charaFemale", r"D:\x", "$game:mods"]}
+    with pytest.raises(SystemExit):
+        _overrides(["filter-duplicate-contents", "--game-dir", "nope"])
 
 
 def test_an_alias_of_a_folder_option_counts_as_giving_it():
@@ -108,7 +122,7 @@ def test_a_blank_folder_option_does_not_stand_in_for_the_flag():
 def test_the_help_names_the_folders_of_the_task():
     assert "chara, scene and coordinate folder(s)" in _flag_help("delete-cards")
     assert "scene folder(s)" in _flag_help("group-scenes")
-    assert "chara, scene, coordinate, mods and overlays folder(s)" in _flag_help("filter-duplicate-contents")
+    assert "content folder(s)" in _flag_help("filter-duplicate-contents")
 
 
 def test_the_saved_folder_is_ignored_end_to_end(monkeypatch):

@@ -21,6 +21,7 @@ import os
 from pathlib import Path
 from typing import Any
 
+from kkafio.core.game_dirs import ALL_GAME_DIR_TOKENS, GAME_DIRS, game_dir_from_cli
 from kkafio.registry import Custom, GameFolders, TaskSpec, Toggle, Value
 
 
@@ -128,11 +129,10 @@ def _organize_library_prepare(args: argparse.Namespace, overrides: dict[str, Any
 
 
 def _filter_duplicates_prepare(args: argparse.Namespace, overrides: dict[str, Any]) -> None:
-    # --input is a shorthand: one folder for every content type, unless the
-    # specific --*-dir flag is also given.
+    # --input is a shorthand: scan this one folder, unless --content-dir / --game-dir
+    # also name folders (those win).
     if args.input:
-        for key in ("CharaDir", "SceneDir", "CoordDir", "ModsDir", "OverlaysDir"):
-            overrides.setdefault(key, args.input)
+        overrides.setdefault("ContentDirs", [args.input])
 
 
 def _export_mods_guids(parser: argparse.ArgumentParser) -> None:
@@ -790,8 +790,10 @@ TASK_SPECS: tuple[TaskSpec, ...] = (
         name="FilterDuplicateContents", command="filter-duplicate-contents",
         help="Find and handle duplicate PNG cards and zipmod files",
         description=(
-            "Scans the game's chara, scene, coordinate, mods and overlays folders (or the custom "
-            "directories given) recursively for duplicate PNG cards and zipmod files. "
+            "Scans each content directory (the game's chara, scene, coordinate, mods and overlays "
+            "folders, or any folder) recursively for duplicate PNG cards and zipmod files. "
+            "Every directory is scanned on its own: a card that exists in two of them is not "
+            "treated as a duplicate. "
             "Duplicates are identified by content (not filename). "
             "By default they are moved to a _duplicates_/ subfolder and renamed. "
             "With --action delete they are sent to the recycle bin instead."
@@ -799,22 +801,20 @@ TASK_SPECS: tuple[TaskSpec, ...] = (
         target="kkafio.tasks.filter_duplicate_contents:FilterDuplicateContents",
         prepare=_filter_duplicates_prepare,
         options=(
-            # Shorthand used by the context menu: scan DIR for every content type.
+            # Shorthand used by the context menu: scan DIR.
             Value("--input", "-i", metavar="DIR", default=None,
-                  help="Scan this one folder for every selected content type, instead of the "
-                       "per-type directories (shorthand for setting all five --*-dir options)"),
-            *_content_type_toggles("chara", "mods", "coords", "scenes", "overlays"),
-            Value("--chara-dir", key="CharaDir", ignore_blank=True, default=None, metavar="DIR",
-                  help="Custom chara directory (default: the game's female and male chara folders)"),
-            Value("--scene-dir", key="SceneDir", ignore_blank=True, default=None, metavar="DIR",
-                  help="Custom scene directory (default: the game's Studio scene folder)"),
-            Value("--coord-dir", key="CoordDir", ignore_blank=True, default=None, metavar="DIR",
-                  help="Custom coordinate directory (default: the game's coordinate folder)"),
-            Value("--mods-dir", key="ModsDir", ignore_blank=True, default=None, metavar="DIR",
-                  help="Custom mods directory (default: the game's mods folder)"),
-            Value("--overlays-dir", key="OverlaysDir", ignore_blank=True, default=None, metavar="DIR",
-                  help="Custom overlays directory (default: the game's Overlays folder)"),
-            GameFolders(("CharaDir", "SceneDir", "CoordDir", "ModsDir", "OverlaysDir")),
+                  help="Scan this one folder (shorthand for a single --content-dir)"),
+            # --content-dir and --game-dir share one list, in the order given.
+            Value("--content-dir", dest="content_dirs", key="ContentDirs", ignore_blank=True,
+                  action="append", default=None, metavar="DIR",
+                  help="Folder to scan; repeat for several. Each folder is scanned on its own, so a "
+                       "card in two of them is not a duplicate. A '$game:<name>' value (e.g. "
+                       "'$game:charaFemale') names a game folder. (default: ContentDirs from config)"),
+            Value("--game-dir", dest="content_dirs", key="ContentDirs", ignore_blank=True,
+                  action="append", default=None, metavar="NAME", type=game_dir_from_cli,
+                  help="Scan one of the game's own folders, whatever the game path is: "
+                       + ", ".join(GAME_DIRS) + ". Repeat for several; can be mixed with --content-dir"),
+            GameFolders((), lists={"ContentDirs": ALL_GAME_DIR_TOKENS}),
             Value("--keep", key="Keep", metavar="STRATEGY", default=None,
                   choices=['None', 'Newest', 'Oldest', 'Last alphabetically', 'First alphabetically'],
                   help="Which copy to keep as the original (overrides config)"),

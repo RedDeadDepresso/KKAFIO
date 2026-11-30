@@ -170,7 +170,7 @@ class Custom(Option):
 _FOLDER_LABELS = {
     "CharaDir": "chara", "SceneDir": "scene", "CoordDir": "coordinate",
     "ModsDir": "mods", "InstalledModsDir": "mods", "DownloadedModsDir": "mods",
-    "OverlaysDir": "overlays",
+    "OverlaysDir": "overlays", "ContentDirs": "content",
 }
 
 
@@ -179,7 +179,8 @@ class GameFolders(Option):
     """``--game-folders``: use the game's own folders, not the ones saved in the config.
 
     ``keys`` are the config keys of the task's folder settings that fall back to the
-    game's folder when blank. With the flag, every one of them that no other option
+    game's folder when blank; ``lists`` are list settings that are reset to the rows
+    naming the game's folders. With the flag, every one of them that no other option
     set is blanked, so the saved folder is ignored for this run (nothing is written
     to the config). A folder given on the command line, directly or through a
     ``prepare`` hook such as ``--input``, keeps priority. A blank ``--chara-dir ""``
@@ -188,9 +189,12 @@ class GameFolders(Option):
     """
 
     keys: tuple[str, ...]
+    # List-valued folder settings (e.g. ContentDirs): config key -> the rows that
+    # mean "the game's own folders". Reset to these instead of being blanked.
+    lists: dict[str, list[str]] = field(default_factory=dict)
 
     def _help(self) -> str:
-        labels = list(dict.fromkeys(_FOLDER_LABELS[k] for k in self.keys))
+        labels = list(dict.fromkeys(_FOLDER_LABELS[k] for k in (*self.keys, *self.lists)))
         names = labels[0] if len(labels) == 1 else ", ".join(labels[:-1]) + " and " + labels[-1]
         return (f"Use the game's own {names} folder(s) instead of the ones saved in the config "
                 "for this run; a folder given by another option still takes priority")
@@ -203,6 +207,8 @@ class GameFolders(Option):
         if getattr(args, "game_folders", False):
             for key in self.keys:
                 overrides.setdefault(key, "")
+            for key, rows in self.lists.items():
+                overrides.setdefault(key, list(rows))
 
 
 # ---------------------------------------------------------------------------

@@ -81,6 +81,8 @@ def collect_keys(interface: dict) -> list[str]:
         for case in option.get("cases", []):
             add(case.get("label"))
             add(case.get("description"))
+        for folder in option.get("game_folders", []):
+            add(folder.get("label"))
         for inp in option.get("inputs", []):
             add(inp.get("label"))
             add(inp.get("pattern_msg"))

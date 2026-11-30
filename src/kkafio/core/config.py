@@ -62,7 +62,7 @@ def _extract_opt(opt_values: dict, key: str):
     t = v.get("type")
     if t == "folder":
         return v.get("path", "")
-    if t == "file_list":
+    if t in ("file_list", "folder_list"):
         return v.get("paths", [])
     if t == "textarea":
         return v.get("text", "")
@@ -170,7 +170,7 @@ _TASK_DEFAULTS = {
     "DownloadContents": {"Enable": False, "OutputDir": "C:/KKAFIO/Downloads", "Links": "", "SkipDownloaded": True, "OnFailedDownloads": ["OpenReport", "CopyToClipboard"]},
     "ExportFavoriteAuthors": {"Enable": False, "OutputPath": "C:/KKAFIO/Favorite Authors", "Sources": ["Pixiv", "Pawchive"], "IncludePrivateFollows": True},
     "FilterConvertKKS": {"Enable": False, "InputPath": "C:/KKAFIO/Downloads", "Convert": False, "KKAction": "Keep", "KKSAction": "Keep", "ExtractArchive": True, "Password": "Request"},
-    "FilterDuplicateContents": {"Enable": False, "Scenes": True, "Chara": True, "Coords": True, "Mods": True, "Overlays": True, "Keep": "Oldest", "DuplicateAction": "Delete", "UseCache": True, "SceneDir": "", "CharaDir": "", "CoordDir": "", "ModsDir": "", "OverlaysDir": ""},
+    "FilterDuplicateContents": {"Enable": False, "Keep": "Oldest", "DuplicateAction": "Delete", "UseCache": True, "ContentDirs": ["$game:charaFemale", "$game:charaMale", "$game:scene", "$game:coordinate", "$game:mods", "$game:Overlays"]},
     "DownloadMissingMods": {"Enable": False, "ContentTypes": ["Chara", "Scene", "Coord"], "SideloaderModpack": "OnlyUsed", "ModSources": ["Drive", "Mega", "Telegram", "Gofile", "Catbox", "MediaFire", "Pixeldrain", "Dropbox"], "UseTelegramChatLinks": True, "TelegramChatLinks": "# private - need to join it\n# invite link: https://t.me/+td__jctzxic0NGVi\nhttps://t.me/c/2549022984\n\n# public - no need to join them\nhttps://t.me/KK_archive_modlibrary\nhttps://t.me/KKDOC\nhttps://t.me/koikatu_card_download\nhttps://t.me/kknowcc", "OnFailedDownloads": ["OpenReport", "CopyToClipboard"], "WebsiteUrls": "https://web.telegram.org/k/#-2549022984\nhttps://kknow.cc/threads/illusion-koikatu-mod-search-thread.1854/post-31659", "UseCache": True, "SceneDir": "", "CharaDir": "", "CoordDir": "", "InstalledModsDir": "", "DownloadedModsDir": ""},
     "CompressCardTextures": {"Enable": False, "InputPath": "C:/KKAFIO/Downloads", "KoiCardTexToolPath": "C:/KoiCardTexTool", "Mode": "auto", "MaxSize": 1024, "DeleteOriginalCards": True},
     "InstallContents": {"Enable": False, "InputPath": "C:/KKAFIO/Downloads", "Scenes": True, "Chara": True, "Coords": True, "Mods": True, "Overlays": True, "FileConflicts": "Rename", "ExtractArchive": True, "Password": "Request"},
@@ -233,21 +233,10 @@ def _build_task_config(task_name: str, enabled: bool, opt_values: dict) -> dict:
         _set("Password", "ArchivePassword")
 
     elif task_name == "FilterDuplicateContents":
-        selected = _extract_opt(opt_values, "InstallContentTypes")
-        if selected is not None:
-            cfg["Scenes"] = "Scenes" in selected
-            cfg["Chara"] = "Chara" in selected
-            cfg["Coords"] = "Coords" in selected
-            cfg["Mods"] = "Mods" in selected
-            cfg["Overlays"] = "Overlays" in selected
         _set("Keep", "KeepStrategy")
         _set("DuplicateAction", "DuplicateAction")
         _set("UseCache", "UseCache")
-        _set("SceneDir", "SceneDir")
-        _set("CharaDir", "CharaDir")
-        _set("CoordDir", "CoordDir")
-        _set("ModsDir", "ModsDir")
-        _set("OverlaysDir", "OverlaysDir")
+        _set("ContentDirs", "ContentDirs")
 
     elif task_name == "DownloadMissingMods":
         _set("ContentTypes", "ContentTypes")

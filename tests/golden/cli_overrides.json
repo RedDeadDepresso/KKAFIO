@@ -3870,18 +3870,13 @@
    "events": [
     {
      "attrs": {
-      "chara_dir_str": "/cfg/chara",
-      "coord_dir_str": "/cfg/coord",
-      "do_chara": true,
-      "do_coords": false,
-      "do_mods": false,
-      "do_overlays": false,
-      "do_scenes": false,
+      "content_dirs": [
+       "/cfg/chara",
+       "$game:coordinate",
+       "/cfg/mods"
+      ],
       "duplicate_action": "Delete",
       "keep": "Newest",
-      "mods_dir_str": "/cfg/mods",
-      "overlays_dir_str": "/cfg/overlays",
-      "scene_dir_str": "/cfg/scene",
       "use_cache": false
      },
      "class": "FilterDuplicateContents",
@@ -3898,28 +3893,19 @@
   },
   "world": "configured"
  },
- "configured: filter-duplicate-contents --chara-dir=<blank>": {
+ "configured: filter-duplicate-contents --content-dir=<blank>": {
   "argv": [
    "filter-duplicate-contents",
-   "--chara-dir",
+   "--content-dir",
    ""
   ],
   "result": {
    "events": [
     {
      "attrs": {
-      "chara_dir_str": "/cfg/chara",
-      "coord_dir_str": "/cfg/coord",
-      "do_chara": true,
-      "do_coords": false,
-      "do_mods": false,
-      "do_overlays": false,
-      "do_scenes": false,
+      "content_dirs": [],
       "duplicate_action": "Delete",
       "keep": "Newest",
-      "mods_dir_str": "/cfg/mods",
-      "overlays_dir_str": "/cfg/overlays",
-      "scene_dir_str": "/cfg/scene",
       "use_cache": false
      },
      "class": "FilterDuplicateContents",
@@ -3936,40 +3922,17 @@
   },
   "world": "configured"
  },
- "configured: filter-duplicate-contents --coord-dir=<blank>": {
+ "configured: filter-duplicate-contents --game-dir=<blank>": {
   "argv": [
    "filter-duplicate-contents",
-   "--coord-dir",
+   "--game-dir",
    ""
   ],
   "result": {
-   "events": [
-    {
-     "attrs": {
-      "chara_dir_str": "/cfg/chara",
-      "coord_dir_str": "/cfg/coord",
-      "do_chara": true,
-      "do_coords": false,
-      "do_mods": false,
-      "do_overlays": false,
-      "do_scenes": false,
-      "duplicate_action": "Delete",
-      "keep": "Newest",
-      "mods_dir_str": "/cfg/mods",
-      "overlays_dir_str": "/cfg/overlays",
-      "scene_dir_str": "/cfg/scene",
-      "use_cache": false
-     },
-     "class": "FilterDuplicateContents",
-     "enabled": true,
-     "kind": "task",
-     "run_kwargs": {},
-     "task": "FilterDuplicateContents"
-    }
-   ],
+   "events": [],
    "outcome": {
     "error": null,
-    "exit": null
+    "exit": 2
    }
   },
   "world": "configured"
@@ -3984,132 +3947,13 @@
    "events": [
     {
      "attrs": {
-      "chara_dir_str": "/cfg/chara",
-      "coord_dir_str": "/cfg/coord",
-      "do_chara": true,
-      "do_coords": false,
-      "do_mods": false,
-      "do_overlays": false,
-      "do_scenes": false,
+      "content_dirs": [
+       "/cfg/chara",
+       "$game:coordinate",
+       "/cfg/mods"
+      ],
       "duplicate_action": "Delete",
       "keep": "Newest",
-      "mods_dir_str": "/cfg/mods",
-      "overlays_dir_str": "/cfg/overlays",
-      "scene_dir_str": "/cfg/scene",
-      "use_cache": false
-     },
-     "class": "FilterDuplicateContents",
-     "enabled": true,
-     "kind": "task",
-     "run_kwargs": {},
-     "task": "FilterDuplicateContents"
-    }
-   ],
-   "outcome": {
-    "error": null,
-    "exit": null
-   }
-  },
-  "world": "configured"
- },
- "configured: filter-duplicate-contents --mods-dir=<blank>": {
-  "argv": [
-   "filter-duplicate-contents",
-   "--mods-dir",
-   ""
-  ],
-  "result": {
-   "events": [
-    {
-     "attrs": {
-      "chara_dir_str": "/cfg/chara",
-      "coord_dir_str": "/cfg/coord",
-      "do_chara": true,
-      "do_coords": false,
-      "do_mods": false,
-      "do_overlays": false,
-      "do_scenes": false,
-      "duplicate_action": "Delete",
-      "keep": "Newest",
-      "mods_dir_str": "/cfg/mods",
-      "overlays_dir_str": "/cfg/overlays",
-      "scene_dir_str": "/cfg/scene",
-      "use_cache": false
-     },
-     "class": "FilterDuplicateContents",
-     "enabled": true,
-     "kind": "task",
-     "run_kwargs": {},
-     "task": "FilterDuplicateContents"
-    }
-   ],
-   "outcome": {
-    "error": null,
-    "exit": null
-   }
-  },
-  "world": "configured"
- },
- "configured: filter-duplicate-contents --overlays-dir=<blank>": {
-  "argv": [
-   "filter-duplicate-contents",
-   "--overlays-dir",
-   ""
-  ],
-  "result": {
-   "events": [
-    {
-     "attrs": {
-      "chara_dir_str": "/cfg/chara",
-      "coord_dir_str": "/cfg/coord",
-      "do_chara": true,
-      "do_coords": false,
-      "do_mods": false,
-      "do_overlays": false,
-      "do_scenes": false,
-      "duplicate_action": "Delete",
-      "keep": "Newest",
-      "mods_dir_str": "/cfg/mods",
-      "overlays_dir_str": "/cfg/overlays",
-      "scene_dir_str": "/cfg/scene",
-      "use_cache": false
-     },
-     "class": "FilterDuplicateContents",
-     "enabled": true,
-     "kind": "task",
-     "run_kwargs": {},
-     "task": "FilterDuplicateContents"
-    }
-   ],
-   "outcome": {
-    "error": null,
-    "exit": null
-   }
-  },
-  "world": "configured"
- },
- "configured: filter-duplicate-contents --scene-dir=<blank>": {
-  "argv": [
-   "filter-duplicate-contents",
-   "--scene-dir",
-   ""
-  ],
-  "result": {
-   "events": [
-    {
-     "attrs": {
-      "chara_dir_str": "/cfg/chara",
-      "coord_dir_str": "/cfg/coord",
-      "do_chara": true,
-      "do_coords": false,
-      "do_mods": false,
-      "do_overlays": false,
-      "do_scenes": false,
-      "duplicate_action": "Delete",
-      "keep": "Newest",
-      "mods_dir_str": "/cfg/mods",
-      "overlays_dir_str": "/cfg/overlays",
-      "scene_dir_str": "/cfg/scene",
       "use_cache": false
      },
      "class": "FilterDuplicateContents",
@@ -4131,21 +3975,8 @@
    "filter-duplicate-contents",
    "--input",
    "S_input",
-   "--chara",
-   "--mods",
-   "--coords",
-   "--scenes",
-   "--overlays",
-   "--chara-dir",
-   "S_chara_dir",
-   "--scene-dir",
-   "S_scene_dir",
-   "--coord-dir",
-   "S_coord_dir",
-   "--mods-dir",
-   "S_mods_dir",
-   "--overlays-dir",
-   "S_overlays_dir",
+   "--content-dir",
+   "S_content_dirs",
    "--game-folders",
    "--keep",
    "None",
@@ -4157,18 +3988,11 @@
    "events": [
     {
      "attrs": {
-      "chara_dir_str": "S_chara_dir",
-      "coord_dir_str": "S_coord_dir",
-      "do_chara": true,
-      "do_coords": true,
-      "do_mods": true,
-      "do_overlays": true,
-      "do_scenes": true,
+      "content_dirs": [
+       "S_content_dirs"
+      ],
       "duplicate_action": "Move & Rename",
       "keep": "None",
-      "mods_dir_str": "S_mods_dir",
-      "overlays_dir_str": "S_overlays_dir",
-      "scene_dir_str": "S_scene_dir",
       "use_cache": true
      },
      "class": "FilterDuplicateContents",
@@ -4190,21 +4014,8 @@
    "filter-duplicate-contents",
    "--input",
    "S_input",
-   "--no-chara",
-   "--no-mods",
-   "--no-coords",
-   "--no-scenes",
-   "--no-overlays",
-   "--chara-dir",
-   "S_chara_dir",
-   "--scene-dir",
-   "S_scene_dir",
-   "--coord-dir",
-   "S_coord_dir",
-   "--mods-dir",
-   "S_mods_dir",
-   "--overlays-dir",
-   "S_overlays_dir",
+   "--game-dir",
+   "S_content_dirs",
    "--game-folders",
    "--keep",
    "First alphabetically",
@@ -4213,33 +4024,10 @@
    "--no-use-cache"
   ],
   "result": {
-   "events": [
-    {
-     "attrs": {
-      "chara_dir_str": "S_chara_dir",
-      "coord_dir_str": "S_coord_dir",
-      "do_chara": false,
-      "do_coords": false,
-      "do_mods": false,
-      "do_overlays": false,
-      "do_scenes": false,
-      "duplicate_action": "Delete",
-      "keep": "First alphabetically",
-      "mods_dir_str": "S_mods_dir",
-      "overlays_dir_str": "S_overlays_dir",
-      "scene_dir_str": "S_scene_dir",
-      "use_cache": false
-     },
-     "class": "FilterDuplicateContents",
-     "enabled": true,
-     "kind": "task",
-     "run_kwargs": {},
-     "task": "FilterDuplicateContents"
-    }
-   ],
+   "events": [],
    "outcome": {
     "error": null,
-    "exit": null
+    "exit": 2
    }
   },
   "world": "configured"
@@ -12785,18 +12573,16 @@
    "events": [
     {
      "attrs": {
-      "chara_dir_str": "",
-      "coord_dir_str": "",
-      "do_chara": true,
-      "do_coords": true,
-      "do_mods": true,
-      "do_overlays": true,
-      "do_scenes": true,
+      "content_dirs": [
+       "$game:charaFemale",
+       "$game:charaMale",
+       "$game:scene",
+       "$game:coordinate",
+       "$game:mods",
+       "$game:Overlays"
+      ],
       "duplicate_action": "Delete",
       "keep": "Oldest",
-      "mods_dir_str": "",
-      "overlays_dir_str": "",
-      "scene_dir_str": "",
       "use_cache": true
      },
      "class": "FilterDuplicateContents",
@@ -12823,18 +12609,16 @@
    "events": [
     {
      "attrs": {
-      "chara_dir_str": "",
-      "coord_dir_str": "",
-      "do_chara": true,
-      "do_coords": true,
-      "do_mods": true,
-      "do_overlays": true,
-      "do_scenes": true,
+      "content_dirs": [
+       "$game:charaFemale",
+       "$game:charaMale",
+       "$game:scene",
+       "$game:coordinate",
+       "$game:mods",
+       "$game:Overlays"
+      ],
       "duplicate_action": "Delete",
       "keep": "Oldest",
-      "mods_dir_str": "",
-      "overlays_dir_str": "",
-      "scene_dir_str": "",
       "use_cache": true
      },
      "class": "FilterDuplicateContents",
@@ -12861,18 +12645,16 @@
    "events": [
     {
      "attrs": {
-      "chara_dir_str": "",
-      "coord_dir_str": "",
-      "do_chara": true,
-      "do_coords": true,
-      "do_mods": true,
-      "do_overlays": true,
-      "do_scenes": true,
+      "content_dirs": [
+       "$game:charaFemale",
+       "$game:charaMale",
+       "$game:scene",
+       "$game:coordinate",
+       "$game:mods",
+       "$game:Overlays"
+      ],
       "duplicate_action": "Move",
       "keep": "Oldest",
-      "mods_dir_str": "",
-      "overlays_dir_str": "",
-      "scene_dir_str": "",
       "use_cache": true
      },
      "class": "FilterDuplicateContents",
@@ -12899,18 +12681,16 @@
    "events": [
     {
      "attrs": {
-      "chara_dir_str": "",
-      "coord_dir_str": "",
-      "do_chara": true,
-      "do_coords": true,
-      "do_mods": true,
-      "do_overlays": true,
-      "do_scenes": true,
+      "content_dirs": [
+       "$game:charaFemale",
+       "$game:charaMale",
+       "$game:scene",
+       "$game:coordinate",
+       "$game:mods",
+       "$game:Overlays"
+      ],
       "duplicate_action": "Move & Rename",
       "keep": "Oldest",
-      "mods_dir_str": "",
-      "overlays_dir_str": "",
-      "scene_dir_str": "",
       "use_cache": true
      },
      "class": "FilterDuplicateContents",
@@ -12927,65 +12707,19 @@
   },
   "world": "default"
  },
- "filter-duplicate-contents --chara": {
+ "filter-duplicate-contents --content-dir=<blank>": {
   "argv": [
    "filter-duplicate-contents",
-   "--chara"
-  ],
-  "result": {
-   "events": [
-    {
-     "attrs": {
-      "chara_dir_str": "",
-      "coord_dir_str": "",
-      "do_chara": true,
-      "do_coords": true,
-      "do_mods": true,
-      "do_overlays": true,
-      "do_scenes": true,
-      "duplicate_action": "Delete",
-      "keep": "Oldest",
-      "mods_dir_str": "",
-      "overlays_dir_str": "",
-      "scene_dir_str": "",
-      "use_cache": true
-     },
-     "class": "FilterDuplicateContents",
-     "enabled": true,
-     "kind": "task",
-     "run_kwargs": {},
-     "task": "FilterDuplicateContents"
-    }
-   ],
-   "outcome": {
-    "error": null,
-    "exit": null
-   }
-  },
-  "world": "default"
- },
- "filter-duplicate-contents --chara-dir=<blank>": {
-  "argv": [
-   "filter-duplicate-contents",
-   "--chara-dir",
+   "--content-dir",
    ""
   ],
   "result": {
    "events": [
     {
      "attrs": {
-      "chara_dir_str": "",
-      "coord_dir_str": "",
-      "do_chara": true,
-      "do_coords": true,
-      "do_mods": true,
-      "do_overlays": true,
-      "do_scenes": true,
+      "content_dirs": [],
       "duplicate_action": "Delete",
       "keep": "Oldest",
-      "mods_dir_str": "",
-      "overlays_dir_str": "",
-      "scene_dir_str": "",
       "use_cache": true
      },
      "class": "FilterDuplicateContents",
@@ -13002,28 +12736,21 @@
   },
   "world": "default"
  },
- "filter-duplicate-contents --chara-dir=S_chara_dir": {
+ "filter-duplicate-contents --content-dir=S_content_dirs": {
   "argv": [
    "filter-duplicate-contents",
-   "--chara-dir",
-   "S_chara_dir"
+   "--content-dir",
+   "S_content_dirs"
   ],
   "result": {
    "events": [
     {
      "attrs": {
-      "chara_dir_str": "S_chara_dir",
-      "coord_dir_str": "",
-      "do_chara": true,
-      "do_coords": true,
-      "do_mods": true,
-      "do_overlays": true,
-      "do_scenes": true,
+      "content_dirs": [
+       "S_content_dirs"
+      ],
       "duplicate_action": "Delete",
       "keep": "Oldest",
-      "mods_dir_str": "",
-      "overlays_dir_str": "",
-      "scene_dir_str": "",
       "use_cache": true
      },
      "class": "FilterDuplicateContents",
@@ -13040,115 +12767,32 @@
   },
   "world": "default"
  },
- "filter-duplicate-contents --coord-dir=<blank>": {
+ "filter-duplicate-contents --game-dir=<blank>": {
   "argv": [
    "filter-duplicate-contents",
-   "--coord-dir",
+   "--game-dir",
    ""
   ],
   "result": {
-   "events": [
-    {
-     "attrs": {
-      "chara_dir_str": "",
-      "coord_dir_str": "",
-      "do_chara": true,
-      "do_coords": true,
-      "do_mods": true,
-      "do_overlays": true,
-      "do_scenes": true,
-      "duplicate_action": "Delete",
-      "keep": "Oldest",
-      "mods_dir_str": "",
-      "overlays_dir_str": "",
-      "scene_dir_str": "",
-      "use_cache": true
-     },
-     "class": "FilterDuplicateContents",
-     "enabled": true,
-     "kind": "task",
-     "run_kwargs": {},
-     "task": "FilterDuplicateContents"
-    }
-   ],
+   "events": [],
    "outcome": {
     "error": null,
-    "exit": null
+    "exit": 2
    }
   },
   "world": "default"
  },
- "filter-duplicate-contents --coord-dir=S_coord_dir": {
+ "filter-duplicate-contents --game-dir=S_content_dirs": {
   "argv": [
    "filter-duplicate-contents",
-   "--coord-dir",
-   "S_coord_dir"
+   "--game-dir",
+   "S_content_dirs"
   ],
   "result": {
-   "events": [
-    {
-     "attrs": {
-      "chara_dir_str": "",
-      "coord_dir_str": "S_coord_dir",
-      "do_chara": true,
-      "do_coords": true,
-      "do_mods": true,
-      "do_overlays": true,
-      "do_scenes": true,
-      "duplicate_action": "Delete",
-      "keep": "Oldest",
-      "mods_dir_str": "",
-      "overlays_dir_str": "",
-      "scene_dir_str": "",
-      "use_cache": true
-     },
-     "class": "FilterDuplicateContents",
-     "enabled": true,
-     "kind": "task",
-     "run_kwargs": {},
-     "task": "FilterDuplicateContents"
-    }
-   ],
+   "events": [],
    "outcome": {
     "error": null,
-    "exit": null
-   }
-  },
-  "world": "default"
- },
- "filter-duplicate-contents --coords": {
-  "argv": [
-   "filter-duplicate-contents",
-   "--coords"
-  ],
-  "result": {
-   "events": [
-    {
-     "attrs": {
-      "chara_dir_str": "",
-      "coord_dir_str": "",
-      "do_chara": true,
-      "do_coords": true,
-      "do_mods": true,
-      "do_overlays": true,
-      "do_scenes": true,
-      "duplicate_action": "Delete",
-      "keep": "Oldest",
-      "mods_dir_str": "",
-      "overlays_dir_str": "",
-      "scene_dir_str": "",
-      "use_cache": true
-     },
-     "class": "FilterDuplicateContents",
-     "enabled": true,
-     "kind": "task",
-     "run_kwargs": {},
-     "task": "FilterDuplicateContents"
-    }
-   ],
-   "outcome": {
-    "error": null,
-    "exit": null
+    "exit": 2
    }
   },
   "world": "default"
@@ -13162,18 +12806,16 @@
    "events": [
     {
      "attrs": {
-      "chara_dir_str": "",
-      "coord_dir_str": "",
-      "do_chara": true,
-      "do_coords": true,
-      "do_mods": true,
-      "do_overlays": true,
-      "do_scenes": true,
+      "content_dirs": [
+       "$game:charaFemale",
+       "$game:charaMale",
+       "$game:coordinate",
+       "$game:scene",
+       "$game:mods",
+       "$game:Overlays"
+      ],
       "duplicate_action": "Delete",
       "keep": "Oldest",
-      "mods_dir_str": "",
-      "overlays_dir_str": "",
-      "scene_dir_str": "",
       "use_cache": true
      },
      "class": "FilterDuplicateContents",
@@ -13200,18 +12842,16 @@
    "events": [
     {
      "attrs": {
-      "chara_dir_str": "",
-      "coord_dir_str": "",
-      "do_chara": true,
-      "do_coords": true,
-      "do_mods": true,
-      "do_overlays": true,
-      "do_scenes": true,
+      "content_dirs": [
+       "$game:charaFemale",
+       "$game:charaMale",
+       "$game:scene",
+       "$game:coordinate",
+       "$game:mods",
+       "$game:Overlays"
+      ],
       "duplicate_action": "Delete",
       "keep": "Oldest",
-      "mods_dir_str": "",
-      "overlays_dir_str": "",
-      "scene_dir_str": "",
       "use_cache": true
      },
      "class": "FilterDuplicateContents",
@@ -13238,18 +12878,11 @@
    "events": [
     {
      "attrs": {
-      "chara_dir_str": "S_input",
-      "coord_dir_str": "S_input",
-      "do_chara": true,
-      "do_coords": true,
-      "do_mods": true,
-      "do_overlays": true,
-      "do_scenes": true,
+      "content_dirs": [
+       "S_input"
+      ],
       "duplicate_action": "Delete",
       "keep": "Oldest",
-      "mods_dir_str": "S_input",
-      "overlays_dir_str": "S_input",
-      "scene_dir_str": "S_input",
       "use_cache": true
      },
      "class": "FilterDuplicateContents",
@@ -13276,18 +12909,16 @@
    "events": [
     {
      "attrs": {
-      "chara_dir_str": "",
-      "coord_dir_str": "",
-      "do_chara": true,
-      "do_coords": true,
-      "do_mods": true,
-      "do_overlays": true,
-      "do_scenes": true,
+      "content_dirs": [
+       "$game:charaFemale",
+       "$game:charaMale",
+       "$game:scene",
+       "$game:coordinate",
+       "$game:mods",
+       "$game:Overlays"
+      ],
       "duplicate_action": "Delete",
       "keep": "First alphabetically",
-      "mods_dir_str": "",
-      "overlays_dir_str": "",
-      "scene_dir_str": "",
       "use_cache": true
      },
      "class": "FilterDuplicateContents",
@@ -13314,18 +12945,16 @@
    "events": [
     {
      "attrs": {
-      "chara_dir_str": "",
-      "coord_dir_str": "",
-      "do_chara": true,
-      "do_coords": true,
-      "do_mods": true,
-      "do_overlays": true,
-      "do_scenes": true,
+      "content_dirs": [
+       "$game:charaFemale",
+       "$game:charaMale",
+       "$game:scene",
+       "$game:coordinate",
+       "$game:mods",
+       "$game:Overlays"
+      ],
       "duplicate_action": "Delete",
       "keep": "Last alphabetically",
-      "mods_dir_str": "",
-      "overlays_dir_str": "",
-      "scene_dir_str": "",
       "use_cache": true
      },
      "class": "FilterDuplicateContents",
@@ -13352,18 +12981,16 @@
    "events": [
     {
      "attrs": {
-      "chara_dir_str": "",
-      "coord_dir_str": "",
-      "do_chara": true,
-      "do_coords": true,
-      "do_mods": true,
-      "do_overlays": true,
-      "do_scenes": true,
+      "content_dirs": [
+       "$game:charaFemale",
+       "$game:charaMale",
+       "$game:scene",
+       "$game:coordinate",
+       "$game:mods",
+       "$game:Overlays"
+      ],
       "duplicate_action": "Delete",
       "keep": "Newest",
-      "mods_dir_str": "",
-      "overlays_dir_str": "",
-      "scene_dir_str": "",
       "use_cache": true
      },
      "class": "FilterDuplicateContents",
@@ -13390,18 +13017,16 @@
    "events": [
     {
      "attrs": {
-      "chara_dir_str": "",
-      "coord_dir_str": "",
-      "do_chara": true,
-      "do_coords": true,
-      "do_mods": true,
-      "do_overlays": true,
-      "do_scenes": true,
+      "content_dirs": [
+       "$game:charaFemale",
+       "$game:charaMale",
+       "$game:scene",
+       "$game:coordinate",
+       "$game:mods",
+       "$game:Overlays"
+      ],
       "duplicate_action": "Delete",
       "keep": "None",
-      "mods_dir_str": "",
-      "overlays_dir_str": "",
-      "scene_dir_str": "",
       "use_cache": true
      },
      "class": "FilterDuplicateContents",
@@ -13428,316 +13053,16 @@
    "events": [
     {
      "attrs": {
-      "chara_dir_str": "",
-      "coord_dir_str": "",
-      "do_chara": true,
-      "do_coords": true,
-      "do_mods": true,
-      "do_overlays": true,
-      "do_scenes": true,
+      "content_dirs": [
+       "$game:charaFemale",
+       "$game:charaMale",
+       "$game:scene",
+       "$game:coordinate",
+       "$game:mods",
+       "$game:Overlays"
+      ],
       "duplicate_action": "Delete",
       "keep": "Oldest",
-      "mods_dir_str": "",
-      "overlays_dir_str": "",
-      "scene_dir_str": "",
-      "use_cache": true
-     },
-     "class": "FilterDuplicateContents",
-     "enabled": true,
-     "kind": "task",
-     "run_kwargs": {},
-     "task": "FilterDuplicateContents"
-    }
-   ],
-   "outcome": {
-    "error": null,
-    "exit": null
-   }
-  },
-  "world": "default"
- },
- "filter-duplicate-contents --mods": {
-  "argv": [
-   "filter-duplicate-contents",
-   "--mods"
-  ],
-  "result": {
-   "events": [
-    {
-     "attrs": {
-      "chara_dir_str": "",
-      "coord_dir_str": "",
-      "do_chara": true,
-      "do_coords": true,
-      "do_mods": true,
-      "do_overlays": true,
-      "do_scenes": true,
-      "duplicate_action": "Delete",
-      "keep": "Oldest",
-      "mods_dir_str": "",
-      "overlays_dir_str": "",
-      "scene_dir_str": "",
-      "use_cache": true
-     },
-     "class": "FilterDuplicateContents",
-     "enabled": true,
-     "kind": "task",
-     "run_kwargs": {},
-     "task": "FilterDuplicateContents"
-    }
-   ],
-   "outcome": {
-    "error": null,
-    "exit": null
-   }
-  },
-  "world": "default"
- },
- "filter-duplicate-contents --mods-dir=<blank>": {
-  "argv": [
-   "filter-duplicate-contents",
-   "--mods-dir",
-   ""
-  ],
-  "result": {
-   "events": [
-    {
-     "attrs": {
-      "chara_dir_str": "",
-      "coord_dir_str": "",
-      "do_chara": true,
-      "do_coords": true,
-      "do_mods": true,
-      "do_overlays": true,
-      "do_scenes": true,
-      "duplicate_action": "Delete",
-      "keep": "Oldest",
-      "mods_dir_str": "",
-      "overlays_dir_str": "",
-      "scene_dir_str": "",
-      "use_cache": true
-     },
-     "class": "FilterDuplicateContents",
-     "enabled": true,
-     "kind": "task",
-     "run_kwargs": {},
-     "task": "FilterDuplicateContents"
-    }
-   ],
-   "outcome": {
-    "error": null,
-    "exit": null
-   }
-  },
-  "world": "default"
- },
- "filter-duplicate-contents --mods-dir=S_mods_dir": {
-  "argv": [
-   "filter-duplicate-contents",
-   "--mods-dir",
-   "S_mods_dir"
-  ],
-  "result": {
-   "events": [
-    {
-     "attrs": {
-      "chara_dir_str": "",
-      "coord_dir_str": "",
-      "do_chara": true,
-      "do_coords": true,
-      "do_mods": true,
-      "do_overlays": true,
-      "do_scenes": true,
-      "duplicate_action": "Delete",
-      "keep": "Oldest",
-      "mods_dir_str": "S_mods_dir",
-      "overlays_dir_str": "",
-      "scene_dir_str": "",
-      "use_cache": true
-     },
-     "class": "FilterDuplicateContents",
-     "enabled": true,
-     "kind": "task",
-     "run_kwargs": {},
-     "task": "FilterDuplicateContents"
-    }
-   ],
-   "outcome": {
-    "error": null,
-    "exit": null
-   }
-  },
-  "world": "default"
- },
- "filter-duplicate-contents --no-chara": {
-  "argv": [
-   "filter-duplicate-contents",
-   "--no-chara"
-  ],
-  "result": {
-   "events": [
-    {
-     "attrs": {
-      "chara_dir_str": "",
-      "coord_dir_str": "",
-      "do_chara": false,
-      "do_coords": true,
-      "do_mods": true,
-      "do_overlays": true,
-      "do_scenes": true,
-      "duplicate_action": "Delete",
-      "keep": "Oldest",
-      "mods_dir_str": "",
-      "overlays_dir_str": "",
-      "scene_dir_str": "",
-      "use_cache": true
-     },
-     "class": "FilterDuplicateContents",
-     "enabled": true,
-     "kind": "task",
-     "run_kwargs": {},
-     "task": "FilterDuplicateContents"
-    }
-   ],
-   "outcome": {
-    "error": null,
-    "exit": null
-   }
-  },
-  "world": "default"
- },
- "filter-duplicate-contents --no-coords": {
-  "argv": [
-   "filter-duplicate-contents",
-   "--no-coords"
-  ],
-  "result": {
-   "events": [
-    {
-     "attrs": {
-      "chara_dir_str": "",
-      "coord_dir_str": "",
-      "do_chara": true,
-      "do_coords": false,
-      "do_mods": true,
-      "do_overlays": true,
-      "do_scenes": true,
-      "duplicate_action": "Delete",
-      "keep": "Oldest",
-      "mods_dir_str": "",
-      "overlays_dir_str": "",
-      "scene_dir_str": "",
-      "use_cache": true
-     },
-     "class": "FilterDuplicateContents",
-     "enabled": true,
-     "kind": "task",
-     "run_kwargs": {},
-     "task": "FilterDuplicateContents"
-    }
-   ],
-   "outcome": {
-    "error": null,
-    "exit": null
-   }
-  },
-  "world": "default"
- },
- "filter-duplicate-contents --no-mods": {
-  "argv": [
-   "filter-duplicate-contents",
-   "--no-mods"
-  ],
-  "result": {
-   "events": [
-    {
-     "attrs": {
-      "chara_dir_str": "",
-      "coord_dir_str": "",
-      "do_chara": true,
-      "do_coords": true,
-      "do_mods": false,
-      "do_overlays": true,
-      "do_scenes": true,
-      "duplicate_action": "Delete",
-      "keep": "Oldest",
-      "mods_dir_str": "",
-      "overlays_dir_str": "",
-      "scene_dir_str": "",
-      "use_cache": true
-     },
-     "class": "FilterDuplicateContents",
-     "enabled": true,
-     "kind": "task",
-     "run_kwargs": {},
-     "task": "FilterDuplicateContents"
-    }
-   ],
-   "outcome": {
-    "error": null,
-    "exit": null
-   }
-  },
-  "world": "default"
- },
- "filter-duplicate-contents --no-overlays": {
-  "argv": [
-   "filter-duplicate-contents",
-   "--no-overlays"
-  ],
-  "result": {
-   "events": [
-    {
-     "attrs": {
-      "chara_dir_str": "",
-      "coord_dir_str": "",
-      "do_chara": true,
-      "do_coords": true,
-      "do_mods": true,
-      "do_overlays": false,
-      "do_scenes": true,
-      "duplicate_action": "Delete",
-      "keep": "Oldest",
-      "mods_dir_str": "",
-      "overlays_dir_str": "",
-      "scene_dir_str": "",
-      "use_cache": true
-     },
-     "class": "FilterDuplicateContents",
-     "enabled": true,
-     "kind": "task",
-     "run_kwargs": {},
-     "task": "FilterDuplicateContents"
-    }
-   ],
-   "outcome": {
-    "error": null,
-    "exit": null
-   }
-  },
-  "world": "default"
- },
- "filter-duplicate-contents --no-scenes": {
-  "argv": [
-   "filter-duplicate-contents",
-   "--no-scenes"
-  ],
-  "result": {
-   "events": [
-    {
-     "attrs": {
-      "chara_dir_str": "",
-      "coord_dir_str": "",
-      "do_chara": true,
-      "do_coords": true,
-      "do_mods": true,
-      "do_overlays": true,
-      "do_scenes": false,
-      "duplicate_action": "Delete",
-      "keep": "Oldest",
-      "mods_dir_str": "",
-      "overlays_dir_str": "",
-      "scene_dir_str": "",
       "use_cache": true
      },
      "class": "FilterDuplicateContents",
@@ -13763,245 +13088,17 @@
    "events": [
     {
      "attrs": {
-      "chara_dir_str": "",
-      "coord_dir_str": "",
-      "do_chara": true,
-      "do_coords": true,
-      "do_mods": true,
-      "do_overlays": true,
-      "do_scenes": true,
+      "content_dirs": [
+       "$game:charaFemale",
+       "$game:charaMale",
+       "$game:scene",
+       "$game:coordinate",
+       "$game:mods",
+       "$game:Overlays"
+      ],
       "duplicate_action": "Delete",
       "keep": "Oldest",
-      "mods_dir_str": "",
-      "overlays_dir_str": "",
-      "scene_dir_str": "",
       "use_cache": false
-     },
-     "class": "FilterDuplicateContents",
-     "enabled": true,
-     "kind": "task",
-     "run_kwargs": {},
-     "task": "FilterDuplicateContents"
-    }
-   ],
-   "outcome": {
-    "error": null,
-    "exit": null
-   }
-  },
-  "world": "default"
- },
- "filter-duplicate-contents --overlays": {
-  "argv": [
-   "filter-duplicate-contents",
-   "--overlays"
-  ],
-  "result": {
-   "events": [
-    {
-     "attrs": {
-      "chara_dir_str": "",
-      "coord_dir_str": "",
-      "do_chara": true,
-      "do_coords": true,
-      "do_mods": true,
-      "do_overlays": true,
-      "do_scenes": true,
-      "duplicate_action": "Delete",
-      "keep": "Oldest",
-      "mods_dir_str": "",
-      "overlays_dir_str": "",
-      "scene_dir_str": "",
-      "use_cache": true
-     },
-     "class": "FilterDuplicateContents",
-     "enabled": true,
-     "kind": "task",
-     "run_kwargs": {},
-     "task": "FilterDuplicateContents"
-    }
-   ],
-   "outcome": {
-    "error": null,
-    "exit": null
-   }
-  },
-  "world": "default"
- },
- "filter-duplicate-contents --overlays-dir=<blank>": {
-  "argv": [
-   "filter-duplicate-contents",
-   "--overlays-dir",
-   ""
-  ],
-  "result": {
-   "events": [
-    {
-     "attrs": {
-      "chara_dir_str": "",
-      "coord_dir_str": "",
-      "do_chara": true,
-      "do_coords": true,
-      "do_mods": true,
-      "do_overlays": true,
-      "do_scenes": true,
-      "duplicate_action": "Delete",
-      "keep": "Oldest",
-      "mods_dir_str": "",
-      "overlays_dir_str": "",
-      "scene_dir_str": "",
-      "use_cache": true
-     },
-     "class": "FilterDuplicateContents",
-     "enabled": true,
-     "kind": "task",
-     "run_kwargs": {},
-     "task": "FilterDuplicateContents"
-    }
-   ],
-   "outcome": {
-    "error": null,
-    "exit": null
-   }
-  },
-  "world": "default"
- },
- "filter-duplicate-contents --overlays-dir=S_overlays_dir": {
-  "argv": [
-   "filter-duplicate-contents",
-   "--overlays-dir",
-   "S_overlays_dir"
-  ],
-  "result": {
-   "events": [
-    {
-     "attrs": {
-      "chara_dir_str": "",
-      "coord_dir_str": "",
-      "do_chara": true,
-      "do_coords": true,
-      "do_mods": true,
-      "do_overlays": true,
-      "do_scenes": true,
-      "duplicate_action": "Delete",
-      "keep": "Oldest",
-      "mods_dir_str": "",
-      "overlays_dir_str": "S_overlays_dir",
-      "scene_dir_str": "",
-      "use_cache": true
-     },
-     "class": "FilterDuplicateContents",
-     "enabled": true,
-     "kind": "task",
-     "run_kwargs": {},
-     "task": "FilterDuplicateContents"
-    }
-   ],
-   "outcome": {
-    "error": null,
-    "exit": null
-   }
-  },
-  "world": "default"
- },
- "filter-duplicate-contents --scene-dir=<blank>": {
-  "argv": [
-   "filter-duplicate-contents",
-   "--scene-dir",
-   ""
-  ],
-  "result": {
-   "events": [
-    {
-     "attrs": {
-      "chara_dir_str": "",
-      "coord_dir_str": "",
-      "do_chara": true,
-      "do_coords": true,
-      "do_mods": true,
-      "do_overlays": true,
-      "do_scenes": true,
-      "duplicate_action": "Delete",
-      "keep": "Oldest",
-      "mods_dir_str": "",
-      "overlays_dir_str": "",
-      "scene_dir_str": "",
-      "use_cache": true
-     },
-     "class": "FilterDuplicateContents",
-     "enabled": true,
-     "kind": "task",
-     "run_kwargs": {},
-     "task": "FilterDuplicateContents"
-    }
-   ],
-   "outcome": {
-    "error": null,
-    "exit": null
-   }
-  },
-  "world": "default"
- },
- "filter-duplicate-contents --scene-dir=S_scene_dir": {
-  "argv": [
-   "filter-duplicate-contents",
-   "--scene-dir",
-   "S_scene_dir"
-  ],
-  "result": {
-   "events": [
-    {
-     "attrs": {
-      "chara_dir_str": "",
-      "coord_dir_str": "",
-      "do_chara": true,
-      "do_coords": true,
-      "do_mods": true,
-      "do_overlays": true,
-      "do_scenes": true,
-      "duplicate_action": "Delete",
-      "keep": "Oldest",
-      "mods_dir_str": "",
-      "overlays_dir_str": "",
-      "scene_dir_str": "S_scene_dir",
-      "use_cache": true
-     },
-     "class": "FilterDuplicateContents",
-     "enabled": true,
-     "kind": "task",
-     "run_kwargs": {},
-     "task": "FilterDuplicateContents"
-    }
-   ],
-   "outcome": {
-    "error": null,
-    "exit": null
-   }
-  },
-  "world": "default"
- },
- "filter-duplicate-contents --scenes": {
-  "argv": [
-   "filter-duplicate-contents",
-   "--scenes"
-  ],
-  "result": {
-   "events": [
-    {
-     "attrs": {
-      "chara_dir_str": "",
-      "coord_dir_str": "",
-      "do_chara": true,
-      "do_coords": true,
-      "do_mods": true,
-      "do_overlays": true,
-      "do_scenes": true,
-      "duplicate_action": "Delete",
-      "keep": "Oldest",
-      "mods_dir_str": "",
-      "overlays_dir_str": "",
-      "scene_dir_str": "",
-      "use_cache": true
      },
      "class": "FilterDuplicateContents",
      "enabled": true,
@@ -14026,18 +13123,16 @@
    "events": [
     {
      "attrs": {
-      "chara_dir_str": "",
-      "coord_dir_str": "",
-      "do_chara": true,
-      "do_coords": true,
-      "do_mods": true,
-      "do_overlays": true,
-      "do_scenes": true,
+      "content_dirs": [
+       "$game:charaFemale",
+       "$game:charaMale",
+       "$game:scene",
+       "$game:coordinate",
+       "$game:mods",
+       "$game:Overlays"
+      ],
       "duplicate_action": "Delete",
       "keep": "Oldest",
-      "mods_dir_str": "",
-      "overlays_dir_str": "",
-      "scene_dir_str": "",
       "use_cache": true
      },
      "class": "FilterDuplicateContents",
@@ -14064,18 +13159,11 @@
    "events": [
     {
      "attrs": {
-      "chara_dir_str": "S_input",
-      "coord_dir_str": "S_input",
-      "do_chara": true,
-      "do_coords": true,
-      "do_mods": true,
-      "do_overlays": true,
-      "do_scenes": true,
+      "content_dirs": [
+       "S_input"
+      ],
       "duplicate_action": "Delete",
       "keep": "Oldest",
-      "mods_dir_str": "S_input",
-      "overlays_dir_str": "S_input",
-      "scene_dir_str": "S_input",
       "use_cache": true
      },
      "class": "FilterDuplicateContents",
@@ -14097,21 +13185,8 @@
    "filter-duplicate-contents",
    "--input",
    "S_input",
-   "--chara",
-   "--mods",
-   "--coords",
-   "--scenes",
-   "--overlays",
-   "--chara-dir",
-   "S_chara_dir",
-   "--scene-dir",
-   "S_scene_dir",
-   "--coord-dir",
-   "S_coord_dir",
-   "--mods-dir",
-   "S_mods_dir",
-   "--overlays-dir",
-   "S_overlays_dir",
+   "--content-dir",
+   "S_content_dirs",
    "--game-folders",
    "--keep",
    "None",
@@ -14123,18 +13198,11 @@
    "events": [
     {
      "attrs": {
-      "chara_dir_str": "S_chara_dir",
-      "coord_dir_str": "S_coord_dir",
-      "do_chara": true,
-      "do_coords": true,
-      "do_mods": true,
-      "do_overlays": true,
-      "do_scenes": true,
+      "content_dirs": [
+       "S_content_dirs"
+      ],
       "duplicate_action": "Move & Rename",
       "keep": "None",
-      "mods_dir_str": "S_mods_dir",
-      "overlays_dir_str": "S_overlays_dir",
-      "scene_dir_str": "S_scene_dir",
       "use_cache": true
      },
      "class": "FilterDuplicateContents",
@@ -14156,21 +13224,8 @@
    "filter-duplicate-contents",
    "--input",
    "S_input",
-   "--no-chara",
-   "--no-mods",
-   "--no-coords",
-   "--no-scenes",
-   "--no-overlays",
-   "--chara-dir",
-   "S_chara_dir",
-   "--scene-dir",
-   "S_scene_dir",
-   "--coord-dir",
-   "S_coord_dir",
-   "--mods-dir",
-   "S_mods_dir",
-   "--overlays-dir",
-   "S_overlays_dir",
+   "--game-dir",
+   "S_content_dirs",
    "--game-folders",
    "--keep",
    "First alphabetically",
@@ -14179,33 +13234,10 @@
    "--no-use-cache"
   ],
   "result": {
-   "events": [
-    {
-     "attrs": {
-      "chara_dir_str": "S_chara_dir",
-      "coord_dir_str": "S_coord_dir",
-      "do_chara": false,
-      "do_coords": false,
-      "do_mods": false,
-      "do_overlays": false,
-      "do_scenes": false,
-      "duplicate_action": "Delete",
-      "keep": "First alphabetically",
-      "mods_dir_str": "S_mods_dir",
-      "overlays_dir_str": "S_overlays_dir",
-      "scene_dir_str": "S_scene_dir",
-      "use_cache": false
-     },
-     "class": "FilterDuplicateContents",
-     "enabled": true,
-     "kind": "task",
-     "run_kwargs": {},
-     "task": "FilterDuplicateContents"
-    }
-   ],
+   "events": [],
    "outcome": {
     "error": null,
-    "exit": null
+    "exit": 2
    }
   },
   "world": "default"
