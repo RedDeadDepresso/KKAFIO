@@ -190,7 +190,7 @@ def _default_for(option: dict):
         # says which of them start out checked.
         checked = set(option.get("default_case") or [])
         return [c["name"] for c in option.get("cases", []) if c["name"] in checked]
-    # folder / textarea / file_list / folder_list
+    # folder / textarea / file_list / folder_list / path_list
     return option.get("default", "")
 
 
@@ -414,7 +414,7 @@ def _extract_opt(opt_values: dict, key: str):
     t = v.get("type")
     if t == "folder":
         return v.get("path", "")
-    if t in ("file_list", "folder_list"):
+    if t in ("file_list", "folder_list", "path_list"):
         return v.get("paths", [])
     if t == "textarea":
         return v.get("text", "")

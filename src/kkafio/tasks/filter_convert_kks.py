@@ -1,9 +1,9 @@
 """
 FilterConvertKKS
 ================
-Scans a folder for PNG character cards and Studio scenes (first extracting
-any archives in it, recursively — including archives nested inside other
-archives — like InstallContents does), optionally
+Scans folders — and/or single PNG files — for PNG character cards and Studio
+scenes (first extracting any archives in a folder, recursively — including
+archives nested inside other archives — like InstallContents does), optionally
 converts Koikatsu Sunshine (KKS) cards and scenes to Koikatsu (KK) format,
 then optionally sorts each type into its own folder or sends it to the
 Recycle Bin.
@@ -28,8 +28,15 @@ KKAction   — what to do with every KK/KKSP card / KK scene found (including
 
 KKSAction  — the same three choices, applied to the original KKS cards and
             scenes (never to their converted copies, which KKAction covers).
+
+InputPaths — the list of what to process. Each row is either a folder (scanned
+            recursively, archives extracted) or one PNG file (processed as it
+            is; archives are only extracted inside folders). Cards sorted by
+            Move end up in a _KK_card_ / _KKS_card_ folder under the folder that
+            was listed, or — for a single file — under the folder it is in.
 """
 
+import os
 from pathlib import Path
 
 from send2trash import send2trash
@@ -43,6 +50,7 @@ from kkafio.cards.scenes.scene_version import (
     SceneNotKKSError,
 )
 from kkafio.core.config import Config
+from kkafio.core.errors import InputError
 from kkafio.core.file_manager import FileManager
 from kkafio.core.logger import logger
 from kkafio.tasks.base_task import DEFAULT_DOWNLOADS_PATH, validate_input_path
@@ -60,6 +68,11 @@ ACTION_DELETE = "Delete"
 # cards it already sorted on a previous run.
 _OUTPUT_FOLDER_NAMES = {"_KKS_card_", "_KK_card_"}
 
+# What a row of InputPaths may be besides a folder: a single file with one of
+# these extensions. Keep in sync with the "file_extensions" of the InputPaths
+# option in interface.json (it limits what the GUI's file picker offers).
+SINGLE_FILE_EXTENSIONS = (".png",)
+
 
 class FilterConvertKKS:
     def __init__(self, config: Config, file_manager: FileManager):
@@ -69,6 +82,11 @@ class FilterConvertKKS:
         self.kk_action        = self.config.filter_convert_kks.get("KKAction", ACTION_KEEP)
         self.kks_action       = self.config.filter_convert_kks.get("KKSAction", ACTION_KEEP)
         self.extract_archive  = self.config.filter_convert_kks.get("ExtractArchive", True)
+        # One row per thing to process: a folder or a single PNG file.
+        paths = self.config.filter_convert_kks.get("InputPaths", [])
+        if isinstance(paths, (str, Path)):
+            paths = [paths]
+        self.input_paths: list[str] = [str(p).strip() for p in paths if p and str(p).strip()]
         self._reset_totals()
 
     # ------------------------------------------------------------------
@@ -173,7 +191,7 @@ class FilterConvertKKS:
     def _reset_totals(self) -> None:
         """Clear the counters accumulated across the recursion."""
         self._totals: dict = {
-            "folders": 0,
+            "folders": 0, "files": 0,
             "converted_cards": 0, "failed_cards": 0,
             "converted_scenes": 0, "failed_scenes": 0,
             # label -> {"found": n, "ok": n, "action": str, "dest": str}
@@ -235,7 +253,10 @@ class FilterConvertKKS:
         """Log the totals accumulated across every folder of the run."""
         t = self._totals
         logger.line()
-        logger.info("TOTAL", f"{t['folders']} folder(s) processed")
+        if t["folders"] or not t["files"]:
+            logger.info("TOTAL", f"{t['folders']} folder(s) processed")
+        if t["files"]:
+            logger.info("TOTAL", f"{t['files']} file(s) processed")
         if self.convert:
             if t["converted_cards"] or t["failed_cards"]:
                 logger.success("TOTAL", f"[{t['converted_cards']}] KKS card(s) converted to KK"
@@ -259,47 +280,136 @@ class FilterConvertKKS:
     # Main
     # ------------------------------------------------------------------
 
-    def run(self, folder_path: Path | None = None, base_path: Path | None = None) -> None:
+    @property
+    def _nothing_to_filter(self) -> bool:
+        return (not self.convert
+                and self.kk_action == ACTION_KEEP
+                and self.kks_action == ACTION_KEEP)
+
+    def _resolve_inputs(self) -> tuple[list[Path], list[Path]]:
+        """Split InputPaths into (folders, single files), in the order listed.
+
+        Everything is checked before anything is touched — this task can delete
+        and move files, so a typo in the last row must not be found only after
+        the first rows were already processed. A row is a folder, or a file
+        with one of SINGLE_FILE_EXTENSIONS (anything else is skipped with a
+        warning). A file that lies inside a listed folder is left to that
+        folder's scan, and a path listed twice is used once.
+        """
+        if not self.input_paths:
+            raise InputError("No input paths set. Add a folder or a PNG file in MXU.", tag="FILTER")
+
+        folders: list[Path] = []
+        files: list[Path] = []
+        seen: set[str] = set()
+        for entry in self.input_paths:
+            path = Path(entry)
+            key = os.path.normcase(os.path.abspath(path))
+            if key in seen:
+                continue
+            seen.add(key)
+
+            if path.is_file():
+                if path.suffix.lower() not in SINGLE_FILE_EXTENSIONS:
+                    logger.warning("FILTER", f"Skipping {path}: single files must be "
+                                             f"{'/'.join(SINGLE_FILE_EXTENSIONS)}")
+                    continue
+                files.append(path)
+                continue
+
+            # Not a file: it has to be a folder (the default downloads folder is
+            # created if it doesn't exist yet; any other missing path is an error).
+            validate_input_path("FILTER", path, default_path=DEFAULT_DOWNLOADS_PATH)
+            if not path.is_dir():
+                raise InputError(f"Not a folder or a PNG file: {path}", tag="FILTER")
+            folders.append(path)
+
+        covered = [f for f in files if self._covered_by_folder(f, folders)]
+        for f in covered:
+            logger.info("FILTER", f"{f.name}: inside a listed folder, handled by its scan")
+        files = [f for f in files if f not in covered]
+
+        if not folders and not files:
+            raise InputError("None of the input paths can be processed.", tag="FILTER")
+        return folders, files
+
+    @staticmethod
+    def _covered_by_folder(file: Path, folders: list[Path]) -> bool:
+        """True if scanning one of `folders` (see get_list) would reach `file`."""
+        for folder in folders:
+            try:
+                relative = file.relative_to(folder)
+            except ValueError:
+                continue
+            if not _OUTPUT_FOLDER_NAMES & {p.name for p in relative.parents}:
+                return True
+        return False
+
+    def run(self) -> None:
+        """Process every row of InputPaths: each folder (plus the archives in
+        it, recursively), then the single files. The totals logged at the end
+        cover the whole list."""
+        folders, files = self._resolve_inputs()
+        self._reset_totals()
+
+        nothing_to_filter = self._nothing_to_filter
+        if nothing_to_filter:
+            # Nothing to convert, move or delete, so the run is extraction only
+            # and PNGs aren't scanned/classified. Single files have nothing to extract.
+            if not (self.extract_archive and folders):
+                logger.warning("SCRIPT", "Convert is off, KK/KKS cards are set to Keep and "
+                                         + ("Extract Archive is off" if folders
+                                            else "only single files are listed")
+                                         + " — nothing to do")
+                return
+            logger.success("SCRIPT", "Convert is off and KK/KKS cards are set to Keep — "
+                                     "only extracting archives")
+        else:
+            logger.info("SCRIPT", "KK: Koikatsu / KKSP: Koikatsu Special / KKS: Koikatsu Sunshine "
+                                  "(scenes are handled by version: KKS scene = 1.1.0.0+)")
+
+        for folder in folders:
+            self._run_folder(folder, base_path=folder, top_level=True)
+        if files and not nothing_to_filter:
+            self._run_files(files)
+
+        # Once the whole list is done, log the totals across all of it.
+        if not nothing_to_filter:
+            self._log_totals()
+
+    def _run_files(self, files: list[Path]) -> None:
+        """Process the single files, one batch per containing folder, so a
+        Move/Delete summary is logged per folder rather than per file."""
+        by_parent: dict[Path, list[Path]] = {}
+        for f in files:
+            by_parent.setdefault(f.parent, []).append(f)
+
+        for parent, group in by_parent.items():
+            logger.line()
+            logger.info("FILES", f"{len(group)} file(s) in {parent}")
+            self._totals["files"] += len(group)
+            # Sorted cards go into _KK_card_ / _KKS_card_ next to the files —
+            # unless they were picked from inside one of those folders already.
+            base_path = parent.parent if parent.name in _OUTPUT_FOLDER_NAMES else parent
+            self._process_pngs(group, base_path)
+
+    def _run_folder(self, folder_path: Path, base_path: Path, top_level: bool) -> None:
         """Process `folder_path`, then extract its archives and recurse into
         each extracted folder (same shape as InstallContents.run).
 
-        `base_path` is the top-level folder of the whole run. It's None on the
-        outermost call and passed down to every recursive call, so cards from
-        every extracted folder are sorted into one shared `_KK_card_` /
-        `_KKS_card_` under the top-level folder.
+        `base_path` is the listed folder this whole run started from. It's
+        passed down to every recursive call, so cards from every extracted
+        folder are sorted into one shared `_KK_card_` / `_KKS_card_` under it.
+        `top_level` is True for the listed folder itself, False for the
+        folders extracted from its archives.
         """
-        top_level = base_path is None
-        if folder_path is None:
-            folder_path = Path(self.config.filter_convert_kks["InputPath"])
-        folder_path = Path(folder_path)
-        if top_level:
-            validate_input_path("FILTER", folder_path, default_path=DEFAULT_DOWNLOADS_PATH)
-            base_path = folder_path
-            self._reset_totals()
+        nothing_to_filter = self._nothing_to_filter
 
-        nothing_to_filter = (not self.convert
-                             and self.kk_action == ACTION_KEEP
-                             and self.kks_action == ACTION_KEEP)
-
-        # 1. Filter / convert this folder's cards and scenes. When there's
-        # nothing to convert, move or delete, the run is extraction only, so
-        # skip scanning/classifying every PNG.
-        if nothing_to_filter:
-            if top_level:
-                if self.extract_archive:
-                    logger.success("SCRIPT", "Convert is off and KK/KKS cards are set to Keep — "
-                                             "only extracting archives")
-                else:
-                    logger.warning("SCRIPT", "Convert is off, KK/KKS cards are set to Keep and "
-                                             "Extract Archive is off — nothing to do")
-                    return
-        else:
-            if top_level:
-                logger.info("SCRIPT", "KK: Koikatsu / KKSP: Koikatsu Special / KKS: Koikatsu Sunshine "
-                                      "(scenes are handled by version: KKS scene = 1.1.0.0+)")
-            foldername = folder_path.name
+        # 1. Filter / convert this folder's cards and scenes (skipped when the
+        # run is extraction only).
+        if not nothing_to_filter:
             logger.line()
-            logger.info("FOLDER", foldername)
+            logger.info("FOLDER", folder_path.name)
             self._totals["folders"] += 1
             self._process_folder(folder_path, base_path, top_level)
 
@@ -315,11 +425,7 @@ class FilterConvertKKS:
                     archive, task_config=self.config.filter_convert_kks)
                 if extract_path is None:
                     continue
-                self.run(extract_path, base_path=base_path)
-
-        # 3. Once the whole tree is done, log the totals across all folders.
-        if top_level and not nothing_to_filter:
-            self._log_totals()
+                self._run_folder(extract_path, base_path=base_path, top_level=False)
 
     def _process_folder(self, path: Path, base_path: Path, top_level: bool) -> None:
         png_list = self.get_list(path)
@@ -327,7 +433,11 @@ class FilterConvertKKS:
             if top_level:
                 logger.success("SCRIPT", "No PNG files found")
             return
+        self._process_pngs(png_list, base_path)
 
+    def _process_pngs(self, png_list: list[Path], base_path: Path) -> None:
+        """Classify, convert and sort `png_list`; `base_path` is where the
+        _KK_card_ / _KKS_card_ folders are created."""
         kks_cards: list[Path] = []   # KKS character cards
         kk_cards:  list[Path] = []   # KK / KKSP character cards
         kks_scenes: list[Path] = []  # KKS Studio scenes

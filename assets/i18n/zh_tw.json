@@ -30,6 +30,8 @@
   "option.SkipDownloaded.case.No.label": "重新下載",
   "option.InputPath.label": "輸入目錄",
   "option.InputPath.description": "要掃描卡片的資料夾",
+  "option.InputPaths.label": "輸入路徑",
+  "option.InputPaths.description": "要掃描的資料夾和/或要處理的單一 PNG 檔案",
   "option.KoiCardTexToolPath.label": "KoiCardTexTool 路徑",
   "option.KoiCardTexToolPath.description": "存放（或用於安裝）KoiCardTexTool.exe 的資料夾。若該位置找不到該 exe，KKAFIO 會在執行前自動下載並解壓縮最新版本。",
   "option.CompressMaxSize.label": "最大邊長",

@@ -65,7 +65,7 @@ _SKIP_ATTRS = {"config", "file_manager", "game_path", "game_type", "is_sunshine"
 # from an attribute — so the section value at run() time is part of the behaviour.
 _SECTION_READS = {
     "UngroupCards": ["InputPath"],
-    "FilterConvertKKS": ["InputPath"],
+    "FilterConvertKKS": ["InputPaths"],
 }
 
 CONFIG_FLAG_SKIP = {"--context-menu"}  # internal flag; exercised by hand-written cases
@@ -127,6 +127,11 @@ def opt_folder_list(*paths: str) -> dict:
 
 def opt_folder(path) -> dict:
     return {"type": "folder", "path": str(path)}
+
+
+def opt_path_list(*paths) -> dict:
+    """A `path_list` as MXU saves it: folders and/or single files."""
+    return {"type": "path_list", "paths": [str(p) for p in paths]}
 
 
 def opt_switch(value: bool) -> dict:
@@ -367,6 +372,9 @@ def handwritten_cases(world: World) -> dict[str, list[str]]:
         "archive-cards --context-menu <one> --output-dir": ["archive-cards", "--context-menu", "a.png", "--output-dir", "OUT"],
         "archive-cards --context-menu <two>": ["archive-cards", "--context-menu", "a.png", "b.png"],
         "filter-convert-kks --convert --kks-action=Move": ["filter-convert-kks", "--convert", "--kks-action", "Move"],
+        "filter-convert-kks --input <folder>": ["filter-convert-kks", "--input", "IN"],
+        "filter-convert-kks --input <file>": ["filter-convert-kks", "-i", "a.png"],
+        "filter-convert-kks --input <folder> --input <file>": ["filter-convert-kks", "-i", "IN", "--input", "a.png"],
         "install-contents --input + toggles": ["install-contents", "-i", "IN", "--no-mods", "--no-extract-archive", "--chara"],
     }
 
@@ -410,7 +418,7 @@ def configured_tasks() -> list[dict]:
           BackupFolders=opt_checkbox("Mods", "BepInEx")),
         t("DownloadContents", DownloadOutputDir=f("/cfg/dl"), DownloadLinks=opt_text("cfg-link"),
           SkipDownloaded=sw(False)),
-        t("FilterConvertKKS", DownloadsInputPath=f("/cfg/in"), Convert=sw(True), KKAction=opt_select("Move"),
+        t("FilterConvertKKS", InputPaths=opt_path_list("/cfg/in", "/cfg/one.png"), Convert=sw(True), KKAction=opt_select("Move"),
           KKSAction=opt_select("Delete"), ExtractArchive=sw(False)),
         t("FilterDuplicateContents",
           ContentDirs=opt_folder_list("/cfg/chara", "$game:coordinate", "/cfg/mods"), UseCache=sw(False),
@@ -473,15 +481,15 @@ def pipeline_cases(root: Path) -> dict[str, tuple[list[dict], dict]]:
     # Every task gets explicit, existing folders: otherwise validation would create the platform's
     # default folders (C:\\KKAFIO\\... on Windows), which would touch the real disk and differ by OS.
     path_option = {"CreateBackup": "BackupOutputPath", "ArchiveCards": "ArchiveOutputPath",
-                   "ExportMods": "ExportOutputPath", "FilterConvertKKS": "DownloadsInputPath",
+                   "ExportMods": "ExportOutputPath", "FilterConvertKKS": "InputPaths",
                    "CompressCardTextures": "DownloadsInputPath",
                    "InstallContents": "DownloadsInputPath", "UninstallContents": "DownloadsInputPath",
                    "GroupScenes": "SceneDir", "GroupChara": "CharaDir", "UngroupCards": "InputPath", "RenameChara": "CharaDir"}
     def _task(name, enabled=True, **opts):                                                  # noqa: E306
         if name in path_option and path_option[name] not in opts:
-            opts[path_option[name]] = opt_folder(work)
+            opts[path_option[name]] = opt_path_list(work) if name == "FilterConvertKKS" else opt_folder(work)
         return {"taskName": name, "enabled": enabled, "optionValues": opts}
-    fc = lambda **kw: _task("FilterConvertKKS", DownloadsInputPath=f(same), **kw)          # noqa: E731
+    fc = lambda **kw: _task("FilterConvertKKS", InputPaths=opt_path_list(same), **kw)      # noqa: E731
     ic = lambda path=same, **kw: _task("InstallContents", DownloadsInputPath=f(path), **kw)  # noqa: E731
     all_names = list(TASK_CLASSES)
     return {
@@ -494,7 +502,7 @@ def pipeline_cases(root: Path) -> dict[str, tuple[list[dict], dict]]:
         "FC before IC, different folder -> extract": ([fc(), ic(other)], {}),
         "FC before IC, same folder, FC no extract": ([fc(ExtractArchive=opt_switch(False)), ic()], {}),
         "FC before IC, same folder, IC no extract": ([fc(), ic(ExtractArchive=opt_switch(False))], {}),
-        "FC disabled, IC enabled, same folder": ([_task("FilterConvertKKS", enabled=False, DownloadsInputPath=f(same)), ic()], {}),
+        "FC disabled, IC enabled, same folder": ([_task("FilterConvertKKS", enabled=False, InputPaths=opt_path_list(same)), ic()], {}),
         "special task then tasks": ([_special("__MXU_SLEEP__", sleep_time="3"), _task("UngroupCards")], {}),
         "special task fails -> exit 1, rest skipped": ([_special("__MXU_SLEEP__", sleep_time="3"), _task("UngroupCards")], {"special_ok": False}),
         "task raises -> exit 1, rest skipped": ([_task("UngroupCards"), _task("GroupChara")], {"fail_on": "UngroupCards"}),

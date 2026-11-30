@@ -255,7 +255,10 @@ TASK_SPECS: tuple[TaskSpec, ...] = (
         help="Convert KKS cards and scenes to KK and/or sort each type into its own folder",
         target="kkafio.tasks.filter_convert_kks:FilterConvertKKS",
         options=(
-            Value("--input", "-i", key="InputPath", coerce=Path, metavar="DIR", default=None),
+            Value("--input", "-i", key="InputPaths", action="append", ignore_blank=True,
+                  metavar="PATH", default=None,
+                  help="Folder to scan, or a single PNG file to process; repeat for several "
+                       "(default: InputPaths from config). Archives are only extracted inside folders"),
             Toggle("convert", key="Convert",
                    help="Produce a KK-compatible copy of each KKS card and scene, saved next to its original "
                         "(then sorted/kept by --kk-action, not --kks-action)"),

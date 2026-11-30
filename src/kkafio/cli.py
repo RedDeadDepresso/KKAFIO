@@ -6,7 +6,7 @@ Task commands (arguments override config; omit to use config value):
     kkafio_cli run
     kkafio_cli install-contents [--input DIR]
     kkafio_cli uninstall-contents  [--input DIR]
-    kkafio_cli filter-convert-kks        [--input DIR] [--convert | --no-convert]
+    kkafio_cli filter-convert-kks        [--input PATH ...] [--convert | --no-convert]
                              [--kk-action {Keep,Move,Delete}] [--kks-action {Keep,Move,Delete}]
     kkafio_cli create-backup [--output DIR] [--filename NAME]
                              [--mods | --no-mods]
@@ -297,6 +297,17 @@ def cmd_list_instances(args):
 
 
 
+def _lists_folder(input_paths, folder) -> bool:
+    """True if `folder` is one of the rows of FilterConvertKKS's InputPaths — the
+    rows it extracts archives in (a single-file row has nothing to extract)."""
+    from pathlib import Path
+    if not folder or not input_paths:
+        return False
+    if isinstance(input_paths, (str, Path)):
+        input_paths = [input_paths]
+    return any(str(p).strip() and Path(p) == Path(folder) for p in input_paths)
+
+
 def _shares_extraction_folder(config) -> bool:
     """True if FilterConvertKKS will already have extracted InstallContents' archives.
 
@@ -304,7 +315,6 @@ def _shares_extraction_folder(config) -> bool:
     extraction enabled in both. (If InstallContents were ordered first, skipping
     its own extraction would leave the archives unextracted at install time.)
     """
-    from pathlib import Path
     fc_cfg = config.config_data["FilterConvertKKS"]
     ic_cfg = config.config_data["InstallContents"]
     order = [e["name"] for e in config.task_order]
@@ -316,8 +326,7 @@ def _shares_extraction_folder(config) -> bool:
         fc_before_ic and
         fc_cfg.get("Enable", False) and ic_cfg.get("Enable", False) and
         fc_cfg.get("ExtractArchive", True) and ic_cfg.get("ExtractArchive", True) and
-        "InputPath" in fc_cfg and "InputPath" in ic_cfg and
-        Path(fc_cfg["InputPath"]) == Path(ic_cfg["InputPath"])
+        _lists_folder(fc_cfg.get("InputPaths"), ic_cfg.get("InputPath"))
     )
 
 

@@ -101,6 +101,14 @@
       "description": "$option.InputPath.description",
       "default": "C:/KKAFIO/Downloads"
     },
+    "InputPaths": {
+      "type": "path_list",
+      "name": "input_paths",
+      "label": "$option.InputPaths.label",
+      "description": "$option.InputPaths.description",
+      "file_extensions": ["png"],
+      "default": ["C:/KKAFIO/Downloads"]
+    },
     "KoiCardTexToolPath": {
       "type": "folder",
       "name": "koi_card_tex_tool_path",
@@ -1352,7 +1360,7 @@
       "description": "$task.FilterConvertKKS.description",
       "group": ["card-management"],
       "option": [
-        "DownloadsInputPath",
+        "InputPaths",
         "Convert",
         "KKAction",
         "KKSAction",

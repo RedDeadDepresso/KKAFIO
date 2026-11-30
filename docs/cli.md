@@ -38,7 +38,7 @@ kkafio_cli create-backup  [--output DIR] [--filename NAME]
                           [--userdata | --no-userdata]
                           [--bepinex | --no-bepinex]
 
-kkafio_cli filter-convert-kks [--input DIR]
+kkafio_cli filter-convert-kks [--input PATH ...]
                                 [--filter | --no-filter]
                                 [--convert | --no-convert]
                                 [--extract-archive | --no-extract-archive]

@@ -30,6 +30,8 @@
   "option.SkipDownloaded.case.No.label": "Загрузить заново",
   "option.InputPath.label": "Входной каталог",
   "option.InputPath.description": "Папка для сканирования карточек",
+  "option.InputPaths.label": "Входные пути",
+  "option.InputPaths.description": "Папки для сканирования и/или отдельные PNG-файлы для обработки",
   "option.KoiCardTexToolPath.label": "Путь к KoiCardTexTool",
   "option.KoiCardTexToolPath.description": "Папка, содержащая (или куда установить) KoiCardTexTool.exe. Если exe там не найден, KKAFIO автоматически скачает и распакует последний релиз перед запуском.",
   "option.CompressMaxSize.label": "Максимальный размер",
