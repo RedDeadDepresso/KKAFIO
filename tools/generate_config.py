@@ -82,6 +82,7 @@ CONFIG_KEYS: dict[str, str] = {
     "DownloadLinks": "Links",
     "DownloadsInputPath": "InputPath",
     "CompressInputPaths": "InputPaths",
+    "InstallInputPaths": "InputPaths",
     "CompressMaxSize": "MaxSize",
     "CompressMode": "Mode",
     "ArchivePassword": "Password",
@@ -368,7 +369,7 @@ MXU JSON structure:
             "taskName": "InstallContents",
             "enabled": true,
             "optionValues": {
-              "InputPath":      {"type": "folder",   "path": "D:/cards"},
+              "InputPaths":     {"type": "path_list", "paths": ["D:/cards"]},
               "ExtractArchive": {"type": "switch",   "value": true},
               ...
             }

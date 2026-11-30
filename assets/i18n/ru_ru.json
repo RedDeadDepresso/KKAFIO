@@ -34,6 +34,7 @@
   "option.InputPaths.description": "Папки для сканирования, отдельные PNG-файлы и/или архивы ZIP / RAR / 7z для обработки",
   "option.CompressInputPaths.label": "Входные пути",
   "option.CompressInputPaths.description": "Папки для сканирования и/или отдельные PNG-карточки для сжатия",
+  "option.InstallInputPaths.description": "Папки для сканирования, отдельные файлы PNG / zipmod и/или архивы ZIP / RAR / 7z для установки",
   "option.KoiCardTexToolPath.label": "Путь к KoiCardTexTool",
   "option.KoiCardTexToolPath.description": "Папка, содержащая (или куда установить) KoiCardTexTool.exe. Если exe там не найден, KKAFIO автоматически скачает и распакует последний релиз перед запуском.",
   "option.CompressMaxSize.label": "Максимальный размер",

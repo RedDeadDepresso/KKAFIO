@@ -205,10 +205,11 @@ TASK_SPECS: tuple[TaskSpec, ...] = (
         help="Copy cards / mods / overlays into the game",
         target="kkafio.tasks.install_contents:InstallContents",
         options=(
-            # Blank --input means "use the configured folder" here (unlike most tasks).
-            Value("--input", "-i", key="InputPath", coerce=Path, ignore_blank=True,
-                  metavar="DIR", default=None,
-                  help="Folder to scan (default: InstallContents.InputPath from config)"),
+            # Blank --input means "use the configured paths" here (unlike most tasks).
+            Value("--input", "-i", key="InputPaths", action="append", ignore_blank=True,
+                  metavar="PATH", default=None,
+                  help="Folder to scan, a single file (.png / .zipmod), or a .zip/.rar/.7z archive to extract and scan; "
+                       "repeat for several (default: InputPaths from config)"),
             Toggle("extract-archive", key="ExtractArchive"),
             *_content_type_toggles("chara", "mods", "coords", "scenes", "overlays"),
         ),

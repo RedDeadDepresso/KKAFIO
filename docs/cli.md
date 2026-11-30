@@ -52,7 +52,7 @@ kkafio_cli filter-duplicate-contents [--input DIR]
                              [--action move-rename|move|delete]
                              [--use-cache | --no-use-cache]
 
-kkafio_cli install-contents   [--input DIR]
+kkafio_cli install-contents   [--input PATH ...]
                            [--extract-archive | --no-extract-archive]
 
 kkafio_cli uninstall-contents [--input DIR]

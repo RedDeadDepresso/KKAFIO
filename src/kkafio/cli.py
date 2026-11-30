@@ -297,21 +297,29 @@ def cmd_list_instances(args):
 
 
 
-def _lists_folder(input_paths, folder) -> bool:
-    """True if `folder` is one of the rows of FilterConvertKKS's InputPaths — the
-    rows it extracts archives in (a single-file row has nothing to extract)."""
+def _lists_all(fc_paths, ic_paths) -> bool:
+    """True if every row of InstallContents' InputPaths is also a row of
+    FilterConvertKKS's InputPaths — i.e. everything InstallContents will look
+    at is something FilterConvertKKS extracts the archives of (a folder's
+    archives, or a listed archive itself)."""
     from pathlib import Path
-    if not folder or not input_paths:
-        return False
-    if isinstance(input_paths, (str, Path)):
-        input_paths = [input_paths]
-    return any(str(p).strip() and Path(p) == Path(folder) for p in input_paths)
+
+    def rows(paths) -> list[Path]:
+        if not paths:
+            return []
+        if isinstance(paths, (str, Path)):
+            paths = [paths]
+        return [Path(str(p).strip()) for p in paths if p and str(p).strip()]
+
+    ic_rows = rows(ic_paths)
+    fc_rows = rows(fc_paths)
+    return bool(ic_rows) and all(r in fc_rows for r in ic_rows)
 
 
 def _shares_extraction_folder(config) -> bool:
     """True if FilterConvertKKS will already have extracted InstallContents' archives.
 
-    That is the case when both run, in that order, on the same folder, with
+    That is the case when both run, in that order, on the same input paths, with
     extraction enabled in both. (If InstallContents were ordered first, skipping
     its own extraction would leave the archives unextracted at install time.)
     """
@@ -326,7 +334,7 @@ def _shares_extraction_folder(config) -> bool:
         fc_before_ic and
         fc_cfg.get("Enable", False) and ic_cfg.get("Enable", False) and
         fc_cfg.get("ExtractArchive", True) and ic_cfg.get("ExtractArchive", True) and
-        _lists_folder(fc_cfg.get("InputPaths"), ic_cfg.get("InputPath"))
+        _lists_all(fc_cfg.get("InputPaths"), ic_cfg.get("InputPaths"))
     )
 
 
@@ -341,7 +349,7 @@ def cmd_run(args):
 
     same_path = _shares_extraction_folder(config)
     if same_path:
-        logger.info("CLI", "FilterConvertKKS and InstallContents share the same input path — "
+        logger.info("CLI", "FilterConvertKKS and InstallContents share the same input paths — "
                            "archive extraction will run in FilterConvertKKS only")
 
     # Shared stop event — special tasks check this to abort early

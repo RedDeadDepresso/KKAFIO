@@ -117,6 +117,14 @@
       "file_extensions": ["png"],
       "default": ["C:/KKAFIO/Downloads"]
     },
+    "InstallInputPaths": {
+      "type": "path_list",
+      "name": "install_input_paths",
+      "label": "$option.InputPaths.label",
+      "description": "$option.InstallInputPaths.description",
+      "file_extensions": ["png", "zipmod", "zip", "rar", "7z"],
+      "default": ["C:/KKAFIO/Downloads"]
+    },
     "KoiCardTexToolPath": {
       "type": "folder",
       "name": "koi_card_tex_tool_path",
@@ -1436,7 +1444,7 @@
       "description": "$task.InstallContents.description",
       "group": ["content-management"],
       "option": [
-        "DownloadsInputPath",
+        "InstallInputPaths",
         "InstallContentTypes",
         "FileConflicts",
         "ExtractArchive",

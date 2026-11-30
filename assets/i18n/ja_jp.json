@@ -34,6 +34,7 @@
   "option.InputPaths.description": "スキャンするフォルダ、個別のPNGファイル、または処理するZIP / RAR / 7zアーカイブ",
   "option.CompressInputPaths.label": "入力パス",
   "option.CompressInputPaths.description": "圧縮するフォルダ、または個別のPNGカード",
+  "option.InstallInputPaths.description": "スキャンするフォルダ、個別のPNG / zipmodファイル、またはインストールするZIP / RAR / 7zアーカイブ",
   "option.KoiCardTexToolPath.label": "KoiCardTexToolのパス",
   "option.KoiCardTexToolPath.description": "KoiCardTexTool.exeが入っている(またはインストール先とする)フォルダ。そこにexeが見つからない場合、KKAFIOが実行前に最新リリースを自動でダウンロード・展開します。",
   "option.CompressMaxSize.label": "最大サイズ",

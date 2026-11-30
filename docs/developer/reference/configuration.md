@@ -54,7 +54,7 @@ description of the format):
           "taskName": "InstallContents",
           "enabled": true,
           "optionValues": {
-            "InputPath":      {"type": "folder",   "path": "D:/cards"},
+            "InputPaths":     {"type": "path_list", "paths": ["D:/cards"]},
             "ExtractArchive": {"type": "switch",   "value": true}
             // ... one entry per option this task declares in interface.json
           }
