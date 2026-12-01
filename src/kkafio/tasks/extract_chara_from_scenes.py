@@ -3,7 +3,7 @@
 extract_chara_from_scenes.py — Save the characters inside Studio scenes as
 character cards.
 
-Every character object in each scene in ScenePaths is written out as its own
+Every character object in each scene in ScenePaths (scene PNGs and/or folders of them) is written out as its own
 card PNG (the card picture is the character's face thumbnail). Only the sexes
 ticked in the option are extracted: Female, Male, or both.
 
@@ -22,7 +22,7 @@ from pathlib import Path
 
 from kkafio.core.errors import InputError
 from kkafio.core.logger import logger
-from kkafio.tasks.base_task import BaseTask
+from kkafio.tasks.base_task import BaseTask, expand_png_inputs
 
 TAG = "EXTRACT"
 
@@ -92,9 +92,9 @@ class ExtractCharaFromScenes(BaseTask):
     def run(self) -> None:
         if not (self.female or self.male):
             raise InputError("Select at least one of Female / Male to extract.", tag=TAG)
-        scenes = [Path(p) for p in self.scene_paths if str(p).strip()]
+        scenes = expand_png_inputs(TAG, self.scene_paths)
         if not scenes:
-            raise InputError("No scenes selected. Add scene PNGs to Scene Paths in MXU.", tag=TAG)
+            raise InputError("No scenes selected. Add scene PNGs or folders to Scene Paths in MXU.", tag=TAG)
 
         from kkloader import KoikatuSceneData
 

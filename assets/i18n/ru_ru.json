@@ -265,7 +265,7 @@
   "option.ContentPaths.label": "Карточки персонажей / нарядов / сцен",
   "option.ContentPaths.description": "Выберите PNG-файлы карточек персонажей, нарядов или сцен Studio, с которыми нужно работать",
   "option.ScenePaths.label": "Файлы сцен",
-  "option.ScenePaths.description": "Выберите PNG-файлы сцен Studio, из которых нужно извлечь персонажей",
+  "option.ScenePaths.description": "Выберите PNG-файлы сцен Studio или папки с ними, из которых нужно извлечь персонажей",
   "option.ExtractSex.label": "Извлекаемые персонажи",
   "option.ExtractSex.description": "Выберите, каких персонажей извлекать из сцен",
   "option.ExtractSex.case.Female.label": "Женские",

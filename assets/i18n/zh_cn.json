@@ -265,7 +265,7 @@
   "option.ContentPaths.label": "角色卡 / 衣装 / 场景卡",
   "option.ContentPaths.description": "选择要操作的角色卡、衣装卡或 Studio 场景 PNG 文件",
   "option.ScenePaths.label": "场景文件",
-  "option.ScenePaths.description": "选择要提取角色的 Studio 场景 PNG 文件",
+  "option.ScenePaths.description": "选择要提取角色的 Studio 场景 PNG 文件或包含这些文件的文件夹",
   "option.ExtractSex.label": "提取角色",
   "option.ExtractSex.description": "选择要从场景中提取的角色",
   "option.ExtractSex.case.Female.label": "女性",

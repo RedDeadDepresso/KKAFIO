@@ -265,7 +265,7 @@
   "option.ContentPaths.label": "キャラ／コーディネート／シーンカード",
   "option.ContentPaths.description": "処理対象のキャラカード、コーディネートカード、またはStudioシーンのPNGファイルを選択します",
   "option.ScenePaths.label": "シーンファイル",
-  "option.ScenePaths.description": "キャラクターを抽出するスタジオシーンのPNGファイルを選択",
+  "option.ScenePaths.description": "キャラクターを抽出するスタジオシーンのPNGファイル、またはそれらを含むフォルダを選択",
   "option.ExtractSex.label": "抽出するキャラクター",
   "option.ExtractSex.description": "シーンから抽出するキャラクターを選択",
   "option.ExtractSex.case.Female.label": "女性",

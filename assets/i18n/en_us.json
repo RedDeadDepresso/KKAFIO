@@ -265,7 +265,7 @@
   "option.ContentPaths.label": "Character / Coordinate / Scene Cards",
   "option.ContentPaths.description": "Select character cards, coordinate cards, or Studio scene PNG files to operate on",
   "option.ScenePaths.label": "Scene Files",
-  "option.ScenePaths.description": "Select the Studio scene PNG files to extract characters from",
+  "option.ScenePaths.description": "Select the Studio scene PNG files, or folders containing them, to extract characters from",
   "option.ExtractSex.label": "Extract Characters",
   "option.ExtractSex.description": "Choose which characters to extract from the scenes",
   "option.ExtractSex.case.Female.label": "Female",

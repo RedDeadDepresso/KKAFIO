@@ -265,7 +265,7 @@
   "option.ContentPaths.label": "캐릭터 / 코디 / 씬 카드",
   "option.ContentPaths.description": "작업할 캐릭터 카드, 코디 카드 또는 스튜디오 씬 PNG 파일을 선택합니다",
   "option.ScenePaths.label": "씬 파일",
-  "option.ScenePaths.description": "캐릭터를 추출할 스튜디오 씬 PNG 파일을 선택하세요",
+  "option.ScenePaths.description": "캐릭터를 추출할 스튜디오 씬 PNG 파일 또는 해당 파일이 들어 있는 폴더를 선택하세요",
   "option.ExtractSex.label": "추출할 캐릭터",
   "option.ExtractSex.description": "씬에서 추출할 캐릭터를 선택하세요",
   "option.ExtractSex.case.Female.label": "여성",

@@ -836,7 +836,7 @@ TASK_SPECS: tuple[TaskSpec, ...] = (
         after_run=_pause_if_context_menu,
         options=(
             Value("scenes", key="ScenePaths", ignore_blank=True, nargs="*", metavar="SCENE",
-                  help="Studio scene PNG paths (default: ExtractCharaFromScenes.ScenePaths from config)"),
+                  help="Studio scene PNG files, or folders to scan for them (default: ExtractCharaFromScenes.ScenePaths from config)"),
             Toggle("female", key="Female",
                    help="Extract female characters (default: on)",
                    off_help="Do not extract female characters"),

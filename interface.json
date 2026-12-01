@@ -1020,11 +1020,11 @@
       "default": []
     },
     "ScenePaths": {
-      "type": "file_list",
+      "type": "path_list",
       "name": "scene_paths",
       "label": "$option.ScenePaths.label",
       "description": "$option.ScenePaths.description",
-      "file_filter": "PNG files (*.png)",
+      "file_extensions": ["png"],
       "default": []
     },
     "ExtractSex": {
