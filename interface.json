@@ -132,7 +132,13 @@
       "label": "$option.MissingModsInputPaths.label",
       "description": "$option.MissingModsInputPaths.description",
       "file_extensions": ["png"],
-      "default": []
+      "default": ["$game:charaFemale", "$game:charaMale", "$game:scene", "$game:coordinate"],
+      "game_folders": [
+        { "name": "$game:charaFemale", "label": "$option.ContentDirs.gameFolder.charaFemale" },
+        { "name": "$game:charaMale", "label": "$option.ContentDirs.gameFolder.charaMale" },
+        { "name": "$game:scene", "label": "$option.ContentDirs.gameFolder.scene" },
+        { "name": "$game:coordinate", "label": "$option.ContentDirs.gameFolder.coordinate" }
+      ]
     },
     "KoiCardTexToolPath": {
       "type": "folder",

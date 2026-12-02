@@ -21,7 +21,7 @@ import os
 from pathlib import Path
 from typing import Any
 
-from kkafio.core.game_dirs import ALL_GAME_DIR_TOKENS, GAME_DIRS, game_dir_from_cli
+from kkafio.core.game_dirs import ALL_GAME_DIR_TOKENS, CARD_GAME_DIR_TOKENS, GAME_DIRS, game_dir_from_cli
 from kkafio.registry import Custom, GameFolders, TaskSpec, Toggle, Value
 
 
@@ -307,8 +307,9 @@ TASK_SPECS: tuple[TaskSpec, ...] = (
                   metavar="PATH", default=None,
                   help="Folder to scan for the mods its cards reference, or a single PNG card (character, "
                        "coordinate or Studio scene); repeat for several "
-                       "(default: the game's chara, scene and coordinate folders)"),
-            GameFolders(("InstalledModsDir", "DownloadedModsDir"), lists={"InputPaths": []}),
+                       "(default: InputPaths from config, the game's chara, scene and coordinate "
+                       "folders). A '$game:<name>' value (e.g. '$game:charaFemale') names a game folder"),
+            GameFolders(("InstalledModsDir", "DownloadedModsDir"), lists={"InputPaths": CARD_GAME_DIR_TOKENS}),
             Toggle("use-cache", key="UseCache",
                    help="Use mods and chara cache to skip scanning (default: on)"),
             Value("--on-failed-downloads", key="OnFailedDownloads", default=None, nargs="*",

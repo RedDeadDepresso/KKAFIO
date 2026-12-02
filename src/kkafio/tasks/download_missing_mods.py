@@ -46,6 +46,7 @@ from kkafio.cards.mods.parsing import scan_chara_guids, scan_coord_guids, scan_s
 from kkafio.cards.mods.png_guids import collect_chara_guids, collect_coord_guids, collect_scene_guids
 from kkafio.core import progress
 from kkafio.core.errors import InputError
+from kkafio.core.game_dirs import game_dir_key, resolve_content_dir
 from kkafio.core.i18n import t
 from kkafio.core.logger import logger
 from kkafio.dialogs.progress_dialog import download_progress
@@ -85,12 +86,14 @@ class DownloadMissingMods(BaseTask):
         self.installed_mods_dir_str  : str  = cfg.get("InstalledModsDir",        "")
         self.downloaded_mods_dir_str : str  = cfg.get("DownloadedModsDir",       "")
         # One row per thing to scan for referenced mods: a folder (every chara card, Studio scene and
-        # coordinate card in it, subfolders included) or a single PNG card. Empty = the game's own
-        # chara, scene and coordinate folders.
+        # coordinate card in it, subfolders included), a single PNG card, or a game folder token
+        # ("$game:charaFemale") resolved against the current game path here, so the setting survives
+        # a change of game path. Empty = the game's own chara, scene and coordinate folders.
         paths = cfg.get("InputPaths", [])
         if isinstance(paths, (str, Path)):
             paths = [paths]
-        self.input_paths         : list[str] = [str(p).strip() for p in paths if p and str(p).strip()]
+        self.input_paths         : list[str] = self._resolve_game_folder_rows(
+            [str(p).strip() for p in paths if p and str(p).strip()], self.config.game_path)
         self.use_cache           : bool = cfg.get("UseCache",             True)
         self.on_failed_downloads : list[str] = cfg.get("OnFailedDownloads", ["OpenReport", "CopyToClipboard"])
         self.modpack_mode        : str  = cfg.get("SideloaderModpack",    "OnlyUsed")
@@ -99,6 +102,22 @@ class DownloadMissingMods(BaseTask):
         self.use_telegram_chat_links : bool = cfg.get("UseTelegramChatLinks", True)   # only with Telegram in mod_sources
         self.telegram_chat_links_raw : str = cfg.get("TelegramChatLinks", DEFAULT_TELEGRAM_CHAT_LINKS)
         self.website_urls_raw    : str  = cfg.get("WebsiteUrls", DEFAULT_WEBSITE_URLS)
+
+    @staticmethod
+    def _resolve_game_folder_rows(rows: list[str], game_path) -> list[str]:
+        """Replace each game folder token by the real folder it names. A token whose folder is not
+        available (e.g. the Studio scene folder without Studio) or does not exist is skipped."""
+        out: list[str] = []
+        for row in rows:
+            if game_dir_key(row) is None:
+                out.append(row)
+                continue
+            folder, label = resolve_content_dir(row, game_path)
+            if folder is None or not folder.exists():
+                logger.info("DLMOD", f"{label}: game folder not available - skipping")
+                continue
+            out.append(str(folder))
+        return out
 
     @staticmethod
     def _write_readme(

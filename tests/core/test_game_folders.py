@@ -6,7 +6,7 @@ import pytest
 
 from kkafio import cli
 from kkafio.core.config import _TASK_DEFAULTS
-from kkafio.core.game_dirs import ALL_GAME_DIR_TOKENS
+from kkafio.core.game_dirs import ALL_GAME_DIR_TOKENS, CARD_GAME_DIR_TOKENS
 from kkafio.registry import GameFolders
 from kkafio.task_specs import TASK_SPECS, TASKS_BY_NAME
 
@@ -29,7 +29,7 @@ EXPECTED = {
 }
 
 # List settings: `--game-folders` resets them to the rows naming the game's folders, not to "".
-LIST_DEFAULTS = {"ContentDirs": ALL_GAME_DIR_TOKENS, "InputPaths": []}
+LIST_DEFAULTS = {"ContentDirs": ALL_GAME_DIR_TOKENS, "InputPaths": CARD_GAME_DIR_TOKENS}
 
 
 def _overrides(argv):

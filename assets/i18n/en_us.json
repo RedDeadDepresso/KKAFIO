@@ -37,7 +37,7 @@
   "option.InstallInputPaths.description": "Folders to scan, individual PNG / zipmod files and/or ZIP / RAR / 7z archives to install",
   "option.UninstallInputPaths.description": "Folders to scan and/or individual PNG / zipmod files to uninstall",
   "option.MissingModsInputPaths.label": "Cards to Scan",
-  "option.MissingModsInputPaths.description": "Folders to scan and/or individual PNG cards (characters, coordinates, Studio scenes) for the mods they reference. Leave empty to scan the game's own chara, scene and coordinate folders.",
+  "option.MissingModsInputPaths.description": "Folders to scan and/or individual PNG cards (characters, coordinates, Studio scenes) for the mods they reference. The Game folders menu adds the game's own chara, scene and coordinate folders (all four are listed by default). Leave empty to scan those game folders anyway.",
   "option.KoiCardTexToolPath.label": "KoiCardTexTool Path",
   "option.KoiCardTexToolPath.description": "Folder containing (or where to install) KoiCardTexTool.exe. If the exe isn't found there, KKAFIO downloads and extracts the latest release automatically before running it.",
   "option.CompressMaxSize.label": "Max Size",

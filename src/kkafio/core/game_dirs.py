@@ -48,6 +48,11 @@ def game_dir_token(key: str) -> str:
 ALL_GAME_DIR_TOKENS: list[str] = [game_dir_token(k) for k in GAME_DIRS.values()]
 
 
+# The folders holding cards (chara female / male, Studio scenes, coordinates): what card-scanning
+# tasks such as DownloadMissingMods use by default.
+CARD_GAME_DIR_TOKENS: list[str] = [game_dir_token(k) for k in ("charaFemale", "charaMale", "scene", "coordinate")]
+
+
 def game_dir_key(entry: str) -> str | None:
     """The game_path key a token names, or None if `entry` is a plain path."""
     entry = entry.strip()
