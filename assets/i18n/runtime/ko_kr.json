@@ -53,10 +53,10 @@
   "dialog.info.rename.body": "굵은 파일 이름을 클릭(또는 {rename} 입력)하면 그 자리에서 이름을 바꿀 수 있습니다. Enter로 변경, Esc로 취소합니다. 사이드바의 폴더를 우클릭하면 폴더 이름을 바꿀 수 있습니다. {explorer}는 선택한 카드를 탐색기에서 보여 줍니다.",
   "dialog.info.find.title": "검색과 정렬",
   "dialog.info.find.body": "위쪽 검색창에서 현재 탭의 카드를 걸러 냅니다. 생성일, 수정일, 이름, 파일 이름, 파일 크기 기준으로 오름차순·내림차순 정렬이 가능하고, 크기 슬라이더로 표지 크기를 바꿀 수 있습니다. 검색, 정렬, 선택은 탭마다 기억됩니다.",
-  "dialog.info.marks.title": "삭제 예정과 보관 예정",
-  "dialog.info.marks.body": "카드(선택한 카드 포함)를 우클릭하여 삭제 예정({delete}) 또는 보관 예정({archive})으로 표시합니다. 표시된 카드는 사이드바의 삭제 예정 / 보관 예정에 대기하며 아직 파일에는 아무 일도 일어나지 않습니다. 그곳에서 우클릭하거나 {restore}를 누르면 되돌릴 수 있습니다. 창을 닫으면 삭제 예정 카드는 휴지통으로 보내지고 보관 예정 카드는 보관됩니다. 씬 탭에는 '추출 대기'도 있습니다. 씬을 우클릭해 캐릭터 추출로 표시({extract})하면 창을 닫을 때 캐릭터가 캐릭터 카드로 저장됩니다.",
+  "dialog.info.marks.title": "삭제 예정, 보관 예정, 모드 다운로드 대기",
+  "dialog.info.marks.body": "카드(선택한 카드 포함)를 우클릭하여 삭제 예정({delete}) 또는 보관 예정({archive})으로 표시합니다. 표시된 카드는 사이드바의 삭제 예정 / 보관 예정에 대기하며 아직 파일에는 아무 일도 일어나지 않습니다. 그곳에서 우클릭하거나 {restore}를 누르면 되돌릴 수 있습니다. 창을 닫으면 삭제 예정 카드는 휴지통으로 보내지고 보관 예정 카드는 보관됩니다. 씬 탭에는 '추출 대기'도 있습니다. 씬을 우클릭해 캐릭터 추출로 표시({extract})하면 창을 닫을 때 캐릭터가 캐릭터 카드로 저장됩니다. 카드를 우클릭해 누락된 모드 다운로드({download})로 표시하면 '모드 다운로드 대기'에 들어가며, 창을 닫을 때 해당 카드가 사용하지만 설치되지 않은 모드가 '누락된 모드 다운로드'로 다운로드됩니다.",
   "dialog.info.shortcuts.title": "단축키",
-  "dialog.info.shortcuts.body": "이름 바꾸기: {rename} · 폴더 변경: {folder} · 삭제 예정: {delete} · 보관 예정: {archive} · 복원: {restore} · 추출 대기: {extract} · 탐색기에서 보기: {explorer}. 설정의 단축키에서 변경할 수 있습니다. Esc로 창을 닫습니다.",
+  "dialog.info.shortcuts.body": "이름 바꾸기: {rename} · 폴더 변경: {folder} · 삭제 예정: {delete} · 보관 예정: {archive} · 복원: {restore} · 추출 대기: {extract} · 모드 다운로드 대기: {download} · 탐색기에서 보기: {explorer}. 설정의 단축키에서 변경할 수 있습니다. Esc로 창을 닫습니다.",
   "dialog.settings.title": "설정",
   "dialog.settings.tab_suggestions": "폴더 추천",
   "dialog.settings.suggestions_intro": "폴더 입력란에 글자를 입력할 때 제안할 항목을 카드 종류별로 선택하세요. 변경 사항은 모든 탭에 적용되며 자동으로 저장됩니다.",
@@ -226,5 +226,9 @@
   "dialog.library.to_extract": "추출 대기",
   "dialog.library.menu_to_extract": "캐릭터 추출로 표시",
   "dialog.library.marked_to_extract": "씬 {count}개를 '추출 대기'에 추가했습니다 — 창을 닫으면 캐릭터가 추출됩니다",
-  "dialog.shortcuts.action_extract": "캐릭터 추출 ('추출 대기'에 추가)"
+  "dialog.shortcuts.action_extract": "캐릭터 추출 ('추출 대기'에 추가)",
+  "dialog.library.to_download": "모드 다운로드 대기",
+  "dialog.library.menu_to_download": "누락된 모드 다운로드로 표시",
+  "dialog.library.marked_to_download": "카드 {count}개를 '모드 다운로드 대기'에 추가했습니다 — 창을 닫으면 누락된 모드가 다운로드됩니다",
+  "dialog.shortcuts.action_download": "누락된 모드 다운로드 ('모드 다운로드 대기'에 추가)"
 }

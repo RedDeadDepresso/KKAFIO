@@ -10,7 +10,7 @@ from __future__ import annotations
 
 from kkafio.core.i18n import t
 from kkafio.dialogs.library.shortcuts import (
-    ACTION_ARCHIVE, ACTION_DELETE, ACTION_EXPLORER, ACTION_EXTRACT, ACTION_FOLDER, ACTION_RENAME, ACTION_RESTORE,
+    ACTION_ARCHIVE, ACTION_DELETE, ACTION_DOWNLOAD, ACTION_EXPLORER, ACTION_EXTRACT, ACTION_FOLDER, ACTION_RENAME, ACTION_RESTORE,
     ACTIONS, ShortcutSettings, combo_from_event)
 
 
@@ -20,6 +20,7 @@ def action_labels() -> dict[str, str]:
             ACTION_DELETE: t("dialog.shortcuts.action_delete"),
             ACTION_ARCHIVE: t("dialog.shortcuts.action_archive"),
             ACTION_EXTRACT: t("dialog.shortcuts.action_extract"),
+            ACTION_DOWNLOAD: t("dialog.shortcuts.action_download"),
             ACTION_RESTORE: t("dialog.shortcuts.action_restore"),
             ACTION_EXPLORER: t("dialog.shortcuts.action_explorer")}
 

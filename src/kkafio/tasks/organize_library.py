@@ -29,6 +29,12 @@ under To Delete): when the window closes its scenes are handed to Extract Charac
 their Female and/or Male characters (the Extract Characters from Scenes options) as character cards into
 the Chara Directory, or into the game's female / male chara folders when that is blank.
 
+Cards marked in a library's To Download Mods list (right-click > Mark to download missing mods, F8) are
+left alone until the window closes; then they are handed to Download Missing Mods, which downloads the
+mods they reference that are installed in neither mods folder into the downloaded mods directory (with
+the Download Missing Mods options: Sideloader Modpack, Mod Sources, Telegram chat links, report). Works in
+the Scene, Character and Outfit tabs.
+
 Cards marked in a library's To Delete list are not sent to the Recycle Bin directly: when the window closes
 they are handed to Delete Cards, which also deletes the character's matching coordinates (Include
 Coordinates) and the mods nothing else uses (Check Shared Mods), looking for mods in the downloaded
@@ -37,6 +43,7 @@ mods directory.
 
 from __future__ import annotations
 
+import copy
 import os
 from pathlib import Path
 
@@ -241,6 +248,40 @@ class OrganizeLibrary(BaseTask):
             open_in_default_app(TAG, folder)
 
     # ------------------------------------------------------------------
+    # Downloading the missing mods of the To Download Mods cards
+    # ------------------------------------------------------------------
+
+    def _download_mods_config(self, paths: list[Path]):
+        """A copy of the config whose Download Missing Mods section scans just the cards left in the
+        library's To Download Mods list (single PNG files as Input Paths), looks for mods in the
+        library's installed / downloaded mods folders and downloads into its downloaded one (blank = the
+        game's, like the sidebar), with the library's Use Cache. Everything else (Sideloader Modpack, Mod
+        Sources, Telegram chat links, ...) is the user's Download Missing Mods setting. The real settings are
+        left alone."""
+        section = dict(self.config.download_missing_mods)
+        section.update({
+            "InputPaths"       : [str(p) for p in paths],
+            "InstalledModsDir" : self.installed_mods_dir_str,
+            "DownloadedModsDir": self.downloaded_mods_dir_str,
+            "UseCache"         : self.use_cache,
+        })
+        # "Open Organize Library" would open the library again from inside the library's own close.
+        failed = section.get("OnFailedDownloads", [])
+        section["OnFailedDownloads"] = [a for a in failed if a != "OrganizeLibrary"]
+        config = copy.copy(self.config)
+        config.download_missing_mods = section
+        return config
+
+    def _download_marked(self, paths: list[Path]) -> None:
+        from kkafio.tasks.download_missing_mods import DownloadMissingMods
+        logger.line()
+        logger.info(TAG, f"{len(paths)} card(s) in To Download Mods - handing them to Download Missing Mods")
+        try:
+            DownloadMissingMods(self._download_mods_config(paths), self.file_manager).run()
+        except Exception as e:                       # the other marked lists still run, and the library is done
+            logger.warning(TAG, f"Download Missing Mods failed: {type(e).__name__}: {e}")
+
+    # ------------------------------------------------------------------
     # Extracting the characters of the To Extract scenes
     # ------------------------------------------------------------------
 
@@ -323,6 +364,7 @@ class OrganizeLibrary(BaseTask):
             t("dialog.library.title"), tabs, initial, card_mods,
             on_delete=lambda paths: self._delete_marked(paths, chara_dirs, scene_dir, coord_dir, downloaded_mods_dir),
             on_archive=lambda paths: self._archive_marked(paths, coord_dir, installed_mods_dir, downloaded_mods_dir),
-            on_extract=self._extract_marked)
+            on_extract=self._extract_marked,
+            on_download=self._download_marked)
         logger.line()
         logger.success(TAG, "Done — moved: " + ", ".join(f"{tab.label} {n}" for tab, n in zip(tabs, moved)))

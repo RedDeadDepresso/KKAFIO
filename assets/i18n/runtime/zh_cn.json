@@ -53,10 +53,10 @@
   "dialog.info.rename.body": "点击粗体文件名（或按 {rename}）即可原地重命名文件：Enter 重命名，Esc 取消。在侧边栏中右键点击文件夹可重命名文件夹。{explorer} 会在文件资源管理器中显示所选卡片。",
   "dialog.info.find.title": "搜索与排序",
   "dialog.info.find.body": "在顶部搜索框输入内容可筛选当前标签页的卡片。可按创建日期、修改日期、名称、文件名或文件大小升序 / 降序排序，并可用“大小”滑块调整封面大小。每个标签页都会记住各自的搜索、排序和选择。",
-  "dialog.info.marks.title": "待删除与待归档",
-  "dialog.info.marks.body": "右键点击卡片（已选中的卡片一并处理）可将其标记为待删除（{delete}）或待归档（{archive}）。标记的卡片会放在侧边栏的“待删除”/“待归档”中，此时文件不会有任何变动；在那里右键点击或按 {restore} 可取回。关闭窗口时，待删除的卡片会被送入回收站，待归档的卡片会被归档。 场景标签页还有“待提取”：右键场景可标记为提取角色（{extract}）；关闭窗口时，其中的角色会保存为角色卡。",
+  "dialog.info.marks.title": "待删除、待归档与待下载模组",
+  "dialog.info.marks.body": "右键点击卡片（已选中的卡片一并处理）可将其标记为待删除（{delete}）或待归档（{archive}）。标记的卡片会放在侧边栏的“待删除”/“待归档”中，此时文件不会有任何变动；在那里右键点击或按 {restore} 可取回。关闭窗口时，待删除的卡片会被送入回收站，待归档的卡片会被归档。 场景标签页还有“待提取”：右键场景可标记为提取角色（{extract}）；关闭窗口时，其中的角色会保存为角色卡。 右键卡片可标记为下载缺失模组（{download}），卡片会放入“待下载模组”；关闭窗口时，会用“下载缺失模组”下载它们所用但尚未安装的模组。",
   "dialog.info.shortcuts.title": "快捷键",
-  "dialog.info.shortcuts.body": "重命名：{rename} · 更改文件夹：{folder} · 待删除：{delete} · 待归档：{archive} · 恢复：{restore} · 待提取：{extract} · 在资源管理器中显示：{explorer}。可在设置的“快捷键”中修改。Esc 关闭窗口。",
+  "dialog.info.shortcuts.body": "重命名：{rename} · 更改文件夹：{folder} · 待删除：{delete} · 待归档：{archive} · 恢复：{restore} · 待提取：{extract} · 待下载模组：{download} · 在资源管理器中显示：{explorer}。可在设置的“快捷键”中修改。Esc 关闭窗口。",
   "dialog.settings.title": "设置",
   "dialog.settings.tab_suggestions": "文件夹建议",
   "dialog.settings.suggestions_intro": "为每种卡片选择输入文件夹名称时显示的建议。更改会应用到所有标签页并自动保存。",
@@ -226,5 +226,9 @@
   "dialog.library.to_extract": "待提取",
   "dialog.library.menu_to_extract": "标记为提取角色",
   "dialog.library.marked_to_extract": "已将 {count} 个场景加入“待提取”——关闭窗口时将提取其中的角色",
-  "dialog.shortcuts.action_extract": "提取角色（加入待提取）"
+  "dialog.shortcuts.action_extract": "提取角色（加入待提取）",
+  "dialog.library.to_download": "待下载模组",
+  "dialog.library.menu_to_download": "标记为下载缺失模组",
+  "dialog.library.marked_to_download": "已将 {count} 张卡片加入“待下载模组”——关闭窗口时将下载其缺失的模组",
+  "dialog.shortcuts.action_download": "下载缺失模组（加入待下载模组）"
 }

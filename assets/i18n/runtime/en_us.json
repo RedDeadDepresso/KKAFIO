@@ -53,10 +53,10 @@
   "dialog.info.rename.body": "Click the bold file name (or press {rename}) to rename the file in place: Enter renames it, Esc cancels. Right-click a folder in the sidebar to rename it. {explorer} shows the selected card in the file explorer.",
   "dialog.info.find.title": "Searching and sorting",
   "dialog.info.find.body": "Type in the search box on top to filter the cards of the current tab. Sort by created date, updated date, name, file name or file size, in ascending or descending order, and use the Size slider to change the size of the covers. Each tab remembers its own search, sort and selection.",
-  "dialog.info.marks.title": "To Delete and To Archive",
-  "dialog.info.marks.body": "Right-click a card (the selected cards go along) to mark it to delete ({delete}) or to archive ({archive}). Marked cards wait in the To Delete / To Archive entries of the sidebar and nothing happens to the files yet; right-click there or press {restore} to take them out again. When the window closes, the cards to delete are sent to the Recycle Bin and the cards to archive are archived. In the Scene tab there is also To Extract: right-click a scene to mark it to extract characters ({extract}); when the window closes, its characters are saved as character cards.",
+  "dialog.info.marks.title": "To Delete, To Archive and To Download Mods",
+  "dialog.info.marks.body": "Right-click a card (the selected cards go along) to mark it to delete ({delete}) or to archive ({archive}). Marked cards wait in the To Delete / To Archive entries of the sidebar and nothing happens to the files yet; right-click there or press {restore} to take them out again. When the window closes, the cards to delete are sent to the Recycle Bin and the cards to archive are archived. In the Scene tab there is also To Extract: right-click a scene to mark it to extract characters ({extract}); when the window closes, its characters are saved as character cards. Mark cards to download their missing mods ({download}) to put them in To Download Mods; when the window closes, the mods they use that are not installed are downloaded with Download Missing Mods.",
   "dialog.info.shortcuts.title": "Shortcuts",
-  "dialog.info.shortcuts.body": "Rename: {rename} · Change folder: {folder} · To Delete: {delete} · To Archive: {archive} · Restore: {restore} · To Extract: {extract} · Show in Explorer: {explorer}. Change them in Settings, under Shortcuts. Esc closes the window.",
+  "dialog.info.shortcuts.body": "Rename: {rename} · Change folder: {folder} · To Delete: {delete} · To Archive: {archive} · Restore: {restore} · To Extract: {extract} · To Download Mods: {download} · Show in Explorer: {explorer}. Change them in Settings, under Shortcuts. Esc closes the window.",
   "dialog.settings.title": "Settings",
   "dialog.settings.tab_suggestions": "Folder suggestions",
   "dialog.settings.suggestions_intro": "Choose what the folder box offers while you type, for each kind of card. Changes apply to every tab and are saved automatically.",
@@ -226,5 +226,9 @@
   "dialog.library.to_extract": "To Extract",
   "dialog.library.menu_to_extract": "Mark to extract characters",
   "dialog.library.marked_to_extract": "{count} scene(s) added to To Extract — their characters are extracted when the window closes",
-  "dialog.shortcuts.action_extract": "Extract characters (add to To Extract)"
+  "dialog.shortcuts.action_extract": "Extract characters (add to To Extract)",
+  "dialog.library.to_download": "To Download Mods",
+  "dialog.library.menu_to_download": "Mark to download missing mods",
+  "dialog.library.marked_to_download": "{count} card(s) added to To Download Mods — their missing mods are downloaded when the window closes",
+  "dialog.shortcuts.action_download": "Download missing mods (add to To Download Mods)"
 }

@@ -45,7 +45,7 @@ def test_changes_are_saved_and_read_back(tmp_path):
     s.clear(ACTION_DELETE)
     assert json.loads(path.read_text("utf-8"))["shortcuts"] == {
         ACTION_RENAME: "Ctrl+R", ACTION_FOLDER: "Enter", ACTION_DELETE: "", ACTION_ARCHIVE: "F11",
-        ACTION_RESTORE: "Insert", ACTION_EXPLORER: "F10"}
+        "extract": "F9", "download": "F8", ACTION_RESTORE: "Insert", ACTION_EXPLORER: "F10"}
     again = ShortcutSettings(SessionStore(path, "T"))
     assert again.keys == s.keys and again.action_for("Ctrl+R") == ACTION_RENAME
     again.reset()
@@ -60,7 +60,8 @@ def test_a_damaged_file_falls_back_to_the_defaults(tmp_path):
                     encoding="utf-8")
     s = ShortcutSettings(SessionStore(path, "T"))
     assert s.keys == {ACTION_RENAME: "F12", ACTION_FOLDER: "F3", ACTION_DELETE: "Delete",
-                      ACTION_ARCHIVE: "F11", ACTION_RESTORE: "Insert", ACTION_EXPLORER: "F10"}   # bad / duplicate ones reset
+                      ACTION_ARCHIVE: "F11", "extract": "F9", "download": "F8", ACTION_RESTORE: "Insert",
+                      ACTION_EXPLORER: "F10"}   # bad / duplicate ones reset
 
 
 def test_info_dialog_sections_show_the_current_shortcuts():

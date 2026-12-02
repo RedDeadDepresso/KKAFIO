@@ -130,9 +130,10 @@ def _run(task, tmp_path, counts=(1, 1, 1), dialog=None, chara_error=None):
     log = []
     shown = {}
 
-    def fake_dialog(title, tabs, initial=0, mods=None, on_delete=None, on_archive=None, on_extract=None):
+    def fake_dialog(title, tabs, initial=0, mods=None, on_delete=None, on_archive=None, on_extract=None,
+                    on_download=None):
         shown.update(title=title, labels=[t.label for t in tabs], initial=initial, mods=mods, on_delete=on_delete,
-                     on_archive=on_archive, on_extract=on_extract)
+                     on_archive=on_archive, on_extract=on_extract, on_download=on_download)
         return [0] * len(tabs)
 
     def chara(*a, **k):
@@ -302,3 +303,29 @@ def test_queued_scenes_are_handed_to_extract_characters_from_scenes(tmp_path):
     with mock.patch("kkafio.tasks.extract_chara_from_scenes.ExtractCharaFromScenes", FakeExtract):
         shown["on_extract"]([tmp_path / "a.png"])
     assert "ran" not in seen
+
+
+def test_queued_cards_are_handed_to_download_missing_mods(tmp_path):
+    (tmp_path / "I").mkdir()
+    (tmp_path / "D").mkdir()
+    task = _task(tmp_path, UseCache=False, InstalledModsDir=str(tmp_path / "I"), DownloadedModsDir=str(tmp_path / "D"))
+    task.config.download_missing_mods = {"SideloaderModpack": "Skip", "InputPaths": ["old"],
+                                         "OnFailedDownloads": ["OpenReport", "OrganizeLibrary"]}
+    shown, _ = _run(task, tmp_path)
+    seen = {}
+
+    class FakeDownload:
+        def __init__(self, config, fm):
+            seen["cfg"] = config.download_missing_mods
+
+        def run(self):
+            seen["ran"] = True
+
+    with mock.patch("kkafio.tasks.download_missing_mods.DownloadMissingMods", FakeDownload):
+        shown["on_download"]([tmp_path / "a.png"])
+    cfg = seen["cfg"]
+    assert seen["ran"] and cfg["InputPaths"] == [str(tmp_path / "a.png")]
+    assert cfg["SideloaderModpack"] == "Skip" and cfg["UseCache"] is False
+    assert (cfg["InstalledModsDir"], cfg["DownloadedModsDir"]) == (str(tmp_path / "I"), str(tmp_path / "D"))
+    assert cfg["OnFailedDownloads"] == ["OpenReport"]                    # never re-opens the library
+    assert task.config.download_missing_mods["InputPaths"] == ["old"]    # the real settings are untouched

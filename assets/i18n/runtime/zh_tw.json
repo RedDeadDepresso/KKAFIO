@@ -53,10 +53,10 @@
   "dialog.info.rename.body": "點擊粗體檔名（或按 {rename}）即可原地重新命名檔案：Enter 重新命名，Esc 取消。在邊欄中按右鍵點擊資料夾可重新命名資料夾。{explorer} 會在檔案總管中顯示所選卡片。",
   "dialog.info.find.title": "搜尋與排序",
   "dialog.info.find.body": "在頂部搜尋框輸入內容可篩選目前分頁的卡片。可依建立日期、修改日期、名稱、檔名或檔案大小升序 / 降序排序，並可用「大小」滑桿調整封面大小。每個分頁都會記住各自的搜尋、排序和選取。",
-  "dialog.info.marks.title": "待刪除與待封存",
-  "dialog.info.marks.body": "按右鍵點擊卡片（已選取的卡片一併處理）可將其標記為待刪除（{delete}）或待封存（{archive}）。標記的卡片會放在邊欄的「待刪除」/「待封存」中，此時檔案不會有任何變動；在那裡按右鍵或按 {restore} 可取回。關閉視窗時，待刪除的卡片會被送入資源回收筒，待封存的卡片會被封存。 場景分頁還有「待提取」：右鍵場景可標記為提取角色（{extract}）；關閉視窗時，其中的角色會儲存為角色卡。",
+  "dialog.info.marks.title": "待刪除、待封存與待下載模組",
+  "dialog.info.marks.body": "按右鍵點擊卡片（已選取的卡片一併處理）可將其標記為待刪除（{delete}）或待封存（{archive}）。標記的卡片會放在邊欄的「待刪除」/「待封存」中，此時檔案不會有任何變動；在那裡按右鍵或按 {restore} 可取回。關閉視窗時，待刪除的卡片會被送入資源回收筒，待封存的卡片會被封存。 場景分頁還有「待提取」：右鍵場景可標記為提取角色（{extract}）；關閉視窗時，其中的角色會儲存為角色卡。 按右鍵點擊卡片可標記為下載缺少的模組（{download}），卡片會放入「待下載模組」；關閉視窗時，會用「下載缺少的模組」下載它們所用但尚未安裝的模組。",
   "dialog.info.shortcuts.title": "快速鍵",
-  "dialog.info.shortcuts.body": "重新命名：{rename} · 變更資料夾：{folder} · 待刪除：{delete} · 待封存：{archive} · 還原：{restore} · 待提取：{extract} · 在檔案總管中顯示：{explorer}。可在設定的「快速鍵」中修改。Esc 關閉視窗。",
+  "dialog.info.shortcuts.body": "重新命名：{rename} · 變更資料夾：{folder} · 待刪除：{delete} · 待封存：{archive} · 還原：{restore} · 待提取：{extract} · 待下載模組：{download} · 在檔案總管中顯示：{explorer}。可在設定的「快速鍵」中修改。Esc 關閉視窗。",
   "dialog.settings.title": "設定",
   "dialog.settings.tab_suggestions": "資料夾建議",
   "dialog.settings.suggestions_intro": "為每種卡片選擇輸入資料夾名稱時顯示的建議。變更會套用到所有分頁並自動儲存。",
@@ -226,5 +226,9 @@
   "dialog.library.to_extract": "待提取",
   "dialog.library.menu_to_extract": "標記為提取角色",
   "dialog.library.marked_to_extract": "已將 {count} 個場景加入「待提取」——關閉視窗時將提取其中的角色",
-  "dialog.shortcuts.action_extract": "提取角色（加入待提取）"
+  "dialog.shortcuts.action_extract": "提取角色（加入待提取）",
+  "dialog.library.to_download": "待下載模組",
+  "dialog.library.menu_to_download": "標記為下載缺少的模組",
+  "dialog.library.marked_to_download": "已將 {count} 張卡片加入「待下載模組」——關閉視窗時將下載其缺少的模組",
+  "dialog.shortcuts.action_download": "下載缺少的模組（加入待下載模組）"
 }

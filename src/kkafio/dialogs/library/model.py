@@ -35,6 +35,7 @@ MODS_MISSING = "missing"      # ... only cards with at least one mod missing
 VIEW_TO_DELETE = "to_delete"          # the cards marked for the Recycle Bin (sent there when the window closes)
 VIEW_TO_ARCHIVE = "to_archive"      # the "To Archive" cards (archived by Archive Cards when the window closes)
 VIEW_TO_EXTRACT = "to_extract"      # the "To Extract" scenes (their characters are extracted when the window closes)
+VIEW_TO_DOWNLOAD = "to_download"    # the "To Download Mods" cards (their missing mods are downloaded when the window closes)
 
 
 @dataclass
@@ -56,11 +57,13 @@ class CharaItem:
                                # Archive Cards when the window closes (never in both lists at the same time)
     to_extract: bool = False     # in the Scene tab's To Extract list: hidden everywhere else, handed to
                                # Extract Characters from Scenes when the window closes (in one list only)
+    to_download: bool = False    # in the library's To Download Mods list: hidden everywhere else, handed to
+                               # Download Missing Mods when the window closes (in one list only)
 
     @property
     def held(self) -> bool:
-        """In To Delete, To Archive or To Extract: out of every normal view."""
-        return self.to_delete or self.to_archive or self.to_extract
+        """In To Delete, To Archive, To Extract or To Download Mods: out of every normal view."""
+        return self.to_delete or self.to_archive or self.to_extract or self.to_download
 
 
 class LibraryModel:
@@ -94,6 +97,9 @@ class LibraryModel:
                     continue
             elif self.mode == VIEW_TO_EXTRACT:
                 if not item.to_extract:
+                    continue
+            elif self.mode == VIEW_TO_DOWNLOAD:
+                if not item.to_download:
                     continue
             elif item.held:
                 continue
@@ -130,6 +136,9 @@ class LibraryModel:
     def to_extract_count(self) -> int:
         return sum(1 for i in self.items if i.to_extract)
 
+    def to_download_count(self) -> int:
+        return sum(1 for i in self.items if i.to_download)
+
     def series_list(self, text: str = "") -> list[tuple[str, int]]:
         """(series, number of cards) for every series that has a card, by name; `text` filters
         by a case-insensitive substring. A series written in different cases is one entry."""
@@ -160,6 +169,7 @@ class LibraryModel:
             item.to_delete = True
             item.to_archive = False
             item.to_extract = False
+            item.to_download = False
 
     def mark_to_archive(self, items: Iterable[CharaItem]) -> None:
         """Move the cards into To Archive. Nothing happens to the files here."""
@@ -167,6 +177,7 @@ class LibraryModel:
             item.to_archive = True
             item.to_delete = False
             item.to_extract = False
+            item.to_download = False
 
     def mark_to_extract(self, items: Iterable[CharaItem]) -> None:
         """Move the scenes into To Extract. Nothing happens to the files here."""
@@ -174,14 +185,24 @@ class LibraryModel:
             item.to_extract = True
             item.to_delete = False
             item.to_archive = False
+            item.to_download = False
+
+    def mark_to_download(self, items: Iterable[CharaItem]) -> None:
+        """Move the cards into To Download Mods. Nothing happens to the files here."""
+        for item in items:
+            item.to_download = True
+            item.to_delete = False
+            item.to_archive = False
+            item.to_extract = False
 
     def restore(self, items: Iterable[CharaItem]) -> None:
-        """Take the cards out of To Delete, To Archive or To Extract; each goes back to the folder
-        it is still in."""
+        """Take the cards out of To Delete, To Archive, To Extract or To Download Mods; each goes back
+        to the folder it is still in."""
         for item in items:
             item.to_delete = False
             item.to_archive = False
             item.to_extract = False
+            item.to_download = False
     def series_renamed(self, old: str, new: str, new_paths: Mapping[Path, Path]) -> None:
         """The folder `old` was renamed to `new`: its cards (also the ones in To Delete or
         To Archive) follow. `new_paths` maps each card's old path to its new one."""
@@ -214,13 +235,13 @@ _RESERVED_NAMES = frozenset({"CON", "PRN", "AUX", "NUL", *(f"COM{i}" for i in ra
 
 # The fixed entries at the top of the sidebar, in the order they are drawn; the folders follow.
 # The Scene tab has one more, To Extract, just below To Delete (SIDEBAR_FIXED_EXTRACT).
-SIDEBAR_FIXED = (VIEW_ALL, VIEW_UNTAGGED, VIEW_TO_ARCHIVE, VIEW_TO_DELETE)
+SIDEBAR_FIXED = (VIEW_ALL, VIEW_UNTAGGED, VIEW_TO_ARCHIVE, VIEW_TO_DOWNLOAD, VIEW_TO_DELETE)
 SIDEBAR_FIXED_EXTRACT = SIDEBAR_FIXED + (VIEW_TO_EXTRACT,)
 
 
 def sidebar_entries(series_names: Iterable[str], with_extract: bool = False) -> list[tuple[str, str]]:
     """Every sidebar entry top to bottom as (view, series): All, Unknown series, To Archive, To
-    Delete (and To Extract, in the Scene tab), then the folders as they are listed (so a folder
+    Download Mods, To Delete (and To Extract, in the Scene tab), then the folders as they are listed (so a folder
     filter narrows the walk too)."""
     fixed = SIDEBAR_FIXED_EXTRACT if with_extract else SIDEBAR_FIXED
     return [(view, "") for view in fixed] + [(VIEW_SERIES, name) for name in series_names]

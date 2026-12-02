@@ -20,12 +20,13 @@ The library can hold thousands of cards, and CustomTkinter widgets are heavy (ea
 canvas), so the grid is drawn on one plain Tk canvas and only the tiles in view exist: scrolling
 just draws the tiles that come into view, and covers are decoded on worker threads.
 
-Right-clicking a card offers "Mark to delete" and "Mark to archive" (the selected cards go along). Cards marked to delete
+Right-clicking a card offers "Mark to delete", "Mark to archive" and "Mark to download missing mods" (the selected cards go along). Cards marked to delete
 leave every other view and wait in a To Delete entry of the sidebar, under the unknown-series one;
-cards marked to archive wait in a To Archive entry just above it — every tab has its own of each;
+cards marked to archive wait in a To Archive entry just above it, and cards marked to download their missing mods
+wait in a To Download Mods entry between the two — every tab has its own of each;
 right-click there to restore. In the Scene tab a third entry, To Extract, sits under To Delete: scenes
 marked there (right-click > Mark to extract characters) have their characters extracted when the
-window closes. The files are only sent to the Recycle Bin (or archived, or extracted) when the
+window closes. The files are only sent to the Recycle Bin (or archived, extracted, or their missing mods downloaded) when the
 window closes.
 
 `LibraryModel` (what is shown: view, search, sort) has no GUI dependency; the window is built in
@@ -63,13 +64,13 @@ from kkafio.dialogs.library.popup_menu import open_popup_menu
 from kkafio.dialogs.library.suggestions import SUGGEST_AUTHORS, SUGGEST_EXISTING, SUGGEST_NONE, SuggestionSettings
 from kkafio.dialogs.library.viewstate import LibraryViewState, TabView
 from kkafio.dialogs.library.shortcuts import (
-    ACTION_ARCHIVE, ACTION_DELETE, ACTION_EXPLORER, ACTION_EXTRACT, ACTION_FOLDER, ACTION_RENAME, ACTION_RESTORE,
+    ACTION_ARCHIVE, ACTION_DELETE, ACTION_DOWNLOAD, ACTION_EXPLORER, ACTION_EXTRACT, ACTION_FOLDER, ACTION_RENAME, ACTION_RESTORE,
     ShortcutSettings, combo_from_event,
 )
 from kkafio.dialogs.library.model import (
     COVER_MAX, COVER_RATIO, SORT_CREATED, SORT_FILENAME, SORT_NAME, SORT_SIZE, SORT_UPDATED,
     MODS_ALL, MODS_COMPLETE, MODS_MISSING,
-    VIEW_ALL, VIEW_TO_ARCHIVE, VIEW_TO_EXTRACT, VIEW_SERIES, VIEW_TO_DELETE, VIEW_UNTAGGED, AssignFn, CharaItem,
+    VIEW_ALL, VIEW_TO_ARCHIVE, VIEW_TO_DOWNLOAD, VIEW_TO_EXTRACT, VIEW_SERIES, VIEW_TO_DELETE, VIEW_UNTAGGED, AssignFn, CharaItem,
     DialogText, LibraryModel, FolderNameTaken, LibraryTab, chara_dialog_text, clean_file_stem, rename_card, rename_series_folders,
     sidebar_entries, sidebar_step,
 )
@@ -375,13 +376,14 @@ def manual_dialog(title: str, items: Sequence[CharaItem],
     return library_dialog(title, [tab])[0]
 
 
-HELD_VIEWS = (VIEW_TO_DELETE, VIEW_TO_ARCHIVE, VIEW_TO_EXTRACT)   # the views of cards waiting for the bin / Archive Cards / extraction
+HELD_VIEWS = (VIEW_TO_DELETE, VIEW_TO_ARCHIVE, VIEW_TO_EXTRACT, VIEW_TO_DOWNLOAD)   # the views of cards waiting for the bin / Archive Cards / extraction / mod download
 
 
 def library_dialog(title: str, tabs: Sequence[LibraryTab], initial: int = 0,
                    mods=None, on_delete: Callable[[list[Path]], None] | None = None,
                    on_archive: Callable[[list[Path]], None] | None = None,
-                   on_extract: Callable[[list[Path]], None] | None = None) -> list[int]:
+                   on_extract: Callable[[list[Path]], None] | None = None,
+                   on_download: Callable[[list[Path]], None] | None = None) -> list[int]:
     """Show one window holding a library per tab; returns, per tab, how many cards were moved
     before it was closed. With a single tab there is no tab bar (that is `manual_dialog`).
 
@@ -398,12 +400,16 @@ def library_dialog(title: str, tabs: Sequence[LibraryTab], initial: int = 0,
 
     `on_extract` receives the paths of the scenes left in the Scene tab's To Extract list when the
     window closes normally (Organize Library hands them to Extract Characters from Scenes); None
-    leaves the list alone, nothing is extracted."""
+    leaves the list alone, nothing is extracted.
+
+    `on_download` receives the paths of the cards left in the libraries' To Download Mods lists when the
+    window closes normally (Organize Library hands them to Download Missing Mods); None leaves the list
+    alone, nothing is downloaded."""
     if not tabs:
         raise ValueError("library_dialog needs at least one tab")
     try:
         return _ctk_dialog(title, list(tabs), min(max(initial, 0), len(tabs) - 1), mods, on_delete, on_archive,
-                           on_extract)
+                           on_extract, on_download)
     except ImportError as e:                       # tkinter / customtkinter missing
         raise TaskFailedError(f"The character library needs tkinter and customtkinter: {e}") from e
     finally:
@@ -441,6 +447,7 @@ class _Library:
         self.to_delete_items = lambda: []            # the cards in its To Delete list (for the bin when the window closes)
         self.to_archive_items = lambda: []           # the cards in its To Archive list (for Archive Cards then)
         self.to_extract_items = lambda: []           # the scenes in its To Extract list (for the character extraction then)
+        self.to_download_items = lambda: []          # the cards in its To Download Mods list (for Download Missing Mods then)
         self.search_text = lambda: ""              # the search text this library is showing
         self.on_search_key = lambda: None          # the shared search input changed
         self.on_show = lambda: None                # its tab was opened
@@ -453,7 +460,8 @@ class _Library:
 def _ctk_dialog(title: str, tabs: list[LibraryTab], initial: int, mods=None,
                 on_delete: Callable[[list[Path]], None] | None = None,
                 on_archive: Callable[[list[Path]], None] | None = None,
-                on_extract: Callable[[list[Path]], None] | None = None) -> list[int]:
+                on_extract: Callable[[list[Path]], None] | None = None,
+                on_download: Callable[[list[Path]], None] | None = None) -> list[int]:
     import customtkinter as ctk
 
     root = new_window(title, topmost=False)       # sorting a library takes a while
@@ -569,10 +577,13 @@ def _ctk_dialog(title: str, tabs: list[LibraryTab], initial: int, mods=None,
     to_delete = [item for g in libraries for item in g.to_delete_items()]          # only a window that closed normally
     to_archive = [item for g in libraries for item in g.to_archive_items()]
     to_extract = [item for g in libraries for item in g.to_extract_items()]
+    to_download = [item for g in libraries for item in g.to_download_items()]
     if to_archive and on_archive is not None:                # first: archiving only reads the cards
         on_archive([item.path for item in to_archive])
     if to_extract and on_extract is not None:                # extracting only reads the scenes too
         on_extract([item.path for item in to_extract])
+    if to_download and on_download is not None:              # reads the cards only, and downloads mods nothing here uses
+        on_download([item.path for item in to_download])
     if on_delete is None:
         _send_to_bin(to_delete)
     elif to_delete:
@@ -757,7 +768,7 @@ def _build_library(root, parent, tab: LibraryTab, txt: DialogText, search_entry,
     side = ctk.CTkFrame(body, fg_color=pair("side"), corner_radius=8, width=230)
     side.grid(row=0, column=0, sticky="ns", padx=(0, 10))
     side.grid_propagate(False)
-    side.grid_rowconfigure(7, weight=1)
+    side.grid_rowconfigure(8, weight=1)
     side.grid_columnconfigure(0, weight=1)
 
     def side_button(row: int, command) -> ctk.CTkButton:
@@ -769,15 +780,16 @@ def _build_library(root, parent, tab: LibraryTab, txt: DialogText, search_entry,
     all_btn = side_button(0, lambda: pick_side_view(VIEW_ALL))
     untagged_btn = side_button(1, lambda: pick_side_view(VIEW_UNTAGGED))
     to_archive_btn = side_button(2, lambda: pick_side_view(VIEW_TO_ARCHIVE))   # under the unknown-series entry,
-    to_delete_btn = side_button(3, lambda: pick_side_view(VIEW_TO_DELETE))       # just above To Delete
+    to_download_btn = side_button(3, lambda: pick_side_view(VIEW_TO_DOWNLOAD))  # To Download Mods, just above To Delete
+    to_delete_btn = side_button(4, lambda: pick_side_view(VIEW_TO_DELETE))
     # the Scene tab only: To Extract, the row under To Delete (the other tabs never grid it)
-    to_extract_btn = side_button(4, lambda: pick_side_view(VIEW_TO_EXTRACT)) if tab.can_extract else None
+    to_extract_btn = side_button(5, lambda: pick_side_view(VIEW_TO_EXTRACT)) if tab.can_extract else None
     ctk.CTkLabel(side, text=txt.series_header, anchor="w", text_color=pair("muted"),
-                 font=ctk.CTkFont(size=11, weight="bold")).grid(row=5, column=0, padx=14, pady=(14, 2), sticky="ew")
+                 font=ctk.CTkFont(size=11, weight="bold")).grid(row=6, column=0, padx=14, pady=(14, 2), sticky="ew")
     series_filter_entry = ctk.CTkEntry(side, placeholder_text=txt.filter_series, height=30)
-    series_filter_entry.grid(row=6, column=0, padx=8, pady=(0, 6), sticky="ew")
+    series_filter_entry.grid(row=7, column=0, padx=8, pady=(0, 6), sticky="ew")
     list_frame = tk.Frame(side, bg=pal["side"])
-    list_frame.grid(row=7, column=0, padx=(8, 4), pady=(0, 8), sticky="nsew")
+    list_frame.grid(row=8, column=0, padx=(8, 4), pady=(0, 8), sticky="nsew")
     list_frame.grid_columnconfigure(0, weight=1)
     list_frame.grid_rowconfigure(0, weight=1)
     # the list looks like the buttons above it: their font, height, corner radius and gap
@@ -1099,6 +1111,8 @@ def _build_library(root, parent, tab: LibraryTab, txt: DialogText, search_entry,
         untagged_btn.configure(fg_color=pair("sel") if model.mode == VIEW_UNTAGGED else "transparent")
         to_archive_btn.configure(text=f"{t('dialog.library.to_archive')}   {model.to_archive_count():,}",
                               fg_color=pair("sel") if model.mode == VIEW_TO_ARCHIVE else "transparent")
+        to_download_btn.configure(text=f"{t('dialog.library.to_download')}   {model.to_download_count():,}",
+                                  fg_color=pair("sel") if model.mode == VIEW_TO_DOWNLOAD else "transparent")
         to_delete_btn.configure(text=f"{t('dialog.library.to_delete')}   {model.to_delete_count():,}",
                             fg_color=pair("sel") if model.mode == VIEW_TO_DELETE else "transparent")
         if to_extract_btn is not None:
@@ -1205,7 +1219,8 @@ def _build_library(root, parent, tab: LibraryTab, txt: DialogText, search_entry,
     # -----------------------------------------------------------------------
     side_nav: dict = {"target": None}                      # the entry a walk is heading for, while it is pending
     side_view_buttons = {VIEW_ALL: all_btn, VIEW_UNTAGGED: untagged_btn,
-                         VIEW_TO_ARCHIVE: to_archive_btn, VIEW_TO_DELETE: to_delete_btn}
+                         VIEW_TO_ARCHIVE: to_archive_btn, VIEW_TO_DOWNLOAD: to_download_btn,
+                         VIEW_TO_DELETE: to_delete_btn}
     if to_extract_btn is not None:
         side_view_buttons[VIEW_TO_EXTRACT] = to_extract_btn
 
@@ -1613,7 +1628,8 @@ def _build_library(root, parent, tab: LibraryTab, txt: DialogText, search_entry,
         if ((model.mode == VIEW_SERIES and model.series_count(model.series_filter) == 0)
                 or (model.mode == VIEW_TO_DELETE and model.to_delete_count() == 0)
                 or (model.mode == VIEW_TO_ARCHIVE and model.to_archive_count() == 0)
-                or (model.mode == VIEW_TO_EXTRACT and model.to_extract_count() == 0)):
+                or (model.mode == VIEW_TO_EXTRACT and model.to_extract_count() == 0)
+                or (model.mode == VIEW_TO_DOWNLOAD and model.to_download_count() == 0)):
             model.set_view(VIEW_ALL)
             refresh_sidebar()
         relayout(keep_scroll=True)
@@ -1665,6 +1681,12 @@ def _build_library(root, parent, tab: LibraryTab, txt: DialogText, search_entry,
         finish_assignment(first_idx)
         status.configure(text=t("dialog.library.marked_to_archive", count=len(targets)))
 
+    def mark_to_download_cards(targets: list) -> None:
+        first_idx = min((i for i in (index_of(item) for item in targets) if i is not None), default=0)
+        model.mark_to_download(targets)
+        finish_assignment(first_idx)
+        status.configure(text=t("dialog.library.marked_to_download", count=len(targets)))
+
     def mark_to_extract_cards(targets: list) -> None:
         first_idx = min((i for i in (index_of(item) for item in targets) if i is not None), default=0)
         model.mark_to_extract(targets)
@@ -1712,6 +1734,8 @@ def _build_library(root, parent, tab: LibraryTab, txt: DialogText, search_entry,
             entries = [explorer_entry,
                        (t("dialog.library.menu_to_archive") + suffix, shortcuts.combo(ACTION_ARCHIVE),
                         lambda: mark_to_archive_cards(targets)),
+                       (t("dialog.library.menu_to_download") + suffix, shortcuts.combo(ACTION_DOWNLOAD),
+                        lambda: mark_to_download_cards(targets)),
                        (t("dialog.library.menu_to_delete") + suffix, shortcuts.combo(ACTION_DELETE),
                         lambda: mark_to_delete_cards(targets))]
             if tab.can_extract:                                 # scenes only: their characters can be extracted
@@ -1769,6 +1793,15 @@ def _build_library(root, parent, tab: LibraryTab, txt: DialogText, search_entry,
         if targets:
             mark_to_archive_cards(targets)
 
+    def download_shortcut() -> None:
+        """The "download mods" shortcut: the selected cards go to To Download Mods (nothing in the To
+        Delete, To Archive, To Extract and To Download Mods views)."""
+        if model.mode in HELD_VIEWS:
+            return
+        targets = picked_in_order() or ([sel["item"]] if sel["item"] is not None else [])
+        if targets:
+            mark_to_download_cards(targets)
+
     def extract_shortcut() -> None:
         """The "extract" shortcut: the selected scenes go to To Extract (the Scene tab only; nothing in
         the To Delete, To Archive and To Extract views)."""
@@ -1794,7 +1827,8 @@ def _build_library(root, parent, tab: LibraryTab, txt: DialogText, search_entry,
 
     shortcut_actions = {ACTION_RENAME: rename_card_shortcut, ACTION_FOLDER: change_folder,
                         ACTION_DELETE: delete_shortcut, ACTION_ARCHIVE: archive_shortcut,
-                        ACTION_EXTRACT: extract_shortcut, ACTION_RESTORE: restore_shortcut, ACTION_EXPLORER: explorer_shortcut}
+                        ACTION_EXTRACT: extract_shortcut, ACTION_DOWNLOAD: download_shortcut,
+                        ACTION_RESTORE: restore_shortcut, ACTION_EXPLORER: explorer_shortcut}
 
     def on_key(event) -> str | None:
         """Any key the library has no binding of its own for: the user's shortcuts (the settings
@@ -2135,4 +2169,5 @@ def _build_library(root, parent, tab: LibraryTab, txt: DialogText, search_entry,
     handle.to_delete_items = lambda: [i for i in model.items if i.to_delete]
     handle.to_archive_items = lambda: [i for i in model.items if i.to_archive]
     handle.to_extract_items = lambda: [i for i in model.items if i.to_extract]
+    handle.to_download_items = lambda: [i for i in model.items if i.to_download]
     return handle
