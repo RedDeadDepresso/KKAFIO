@@ -11,6 +11,11 @@ from kkafio.core.i18n import t
 from kkafio.core.logger import logger
 from kkafio.services.mod_sources.telegram.links import parse_tme_link
 from kkafio.services.mod_sources.telegram.qr_login import sign_in_with_qr
+from kkafio.services.mod_sources.telegram.remote_manifest import (
+    ManifestError,
+    ManifestInfo,
+    probe_message_manifest,
+)
 
 
 async def _retry_flood_wait(coro_fn, *args, context: str, max_wait: int = 300, **kwargs):
@@ -49,25 +54,38 @@ async def _retry_flood_wait(coro_fn, *args, context: str, max_wait: int = 300, *
         return await coro_fn(*args, **kwargs)
 
 
-async def _search_chat_for_zipmod(client, chat: str | int, topic_id: int | None, guid: str) -> list:
+def _message_file_name(message) -> str | None:
+    """File name of the document attached to a Telethon message, if it has one."""
+    for attr in message.document.attributes:
+        fn = getattr(attr, "file_name", None)
+        if fn:
+            return fn
+    return None
+
+
+def _is_zipmod_name(file_name: str | None) -> bool:
+    """A mod archive by name: ".zipmod", or a plain ".zip" (some mods are shared without ever
+    being renamed). Whether a ".zip" is a mod at all is decided by its manifest.xml."""
+    return bool(file_name) and file_name.lower().endswith((".zipmod", ".zip"))
+
+
+async def _search_chat_for_zipmod(client, chat: str | int, topic_id: int | None, guid: str) -> tuple[object | None, list]:
     """Search a Telegram chat (channel, group, or forum topic) for
-    documents matching `guid`, using Telegram's server-side search — this is
-    the same raw API call Telegram Desktop itself sends, so it works
+    documents matching `guid`, using Telegram's server-side search — this
+    is the same raw API call Telegram Desktop itself sends, so it works
     instantly without downloading/scanning message history client-side.
 
-    Returns every matching Telethon Message (in the order Telegram's search
-    returned them) whose attached document's filename ends with
-    '.zipmod' or '.zip' (some mods are shared without ever being renamed
-    to '.zipmod' — the downloaded file's manifest.xml is what actually
-    gets verified afterward, this filter just narrows the candidates), or
-    an empty list if nothing matched (including if the chat can't be
-    resolved / searched at all, e.g. not a member).
+    Returns (peer, messages): the resolved input peer (needed later to read
+    manifests / refresh file references) and every matching Telethon Message
+    (in the order Telegram's search returned them) whose attached document's
+    filename ends with '.zipmod' or '.zip'. (None, []) if nothing matched
+    (including if the chat can't be resolved / searched at all, e.g. not a
+    member).
 
     A text search for a GUID can turn up several results in the same chat
     (re-uploads, unrelated files that happen to mention the GUID in a
-    caption, etc.), so the caller tries them in order — downloading one,
-    checking its actual in-zip GUID, and moving on to the next candidate if
-    it turns out to be a mismatch — rather than trusting the first hit.
+    caption, etc.), so the caller checks each candidate's manifest.xml
+    (read remotely, see remote_manifest.py) before downloading anything.
     """
     from telethon.tl.functions.messages import SearchRequest
     from telethon.tl.types import InputMessagesFilterDocument
@@ -77,7 +95,7 @@ async def _search_chat_for_zipmod(client, chat: str | int, topic_id: int | None,
             client.get_input_entity, chat, context=f"resolving chat {chat}")
     except Exception as e:
         logger.warning("DLMOD", f"    Could not resolve chat {chat}: {e}")
-        return []
+        return None, []
 
     try:
         result = await _retry_flood_wait(
@@ -98,23 +116,42 @@ async def _search_chat_for_zipmod(client, chat: str | int, topic_id: int | None,
             context=f"searching {chat} for {guid}")
     except Exception as e:
         logger.warning("DLMOD", f"    Search failed in {chat}: {e}")
-        return []
+        return None, []
 
     matches = []
     for message in getattr(result, "messages", []):
         doc = getattr(message, "document", None)
-        if not doc:
-            continue
-        file_name = None
-        for attr in doc.attributes:
-            fn = getattr(attr, "file_name", None)
-            if fn:
-                file_name = fn
-                break
-        if file_name and file_name.lower().endswith(".zipmod"):
+        if doc and _is_zipmod_name(_message_file_name(message)):
             matches.append(message)
 
-    return matches
+    return peer, matches
+
+
+# GUID of a Telegram document, read once per run: {document id: ManifestInfo | ManifestError}.
+# The same file is often a candidate for several GUIDs (and posted in several chats), and the
+# answer never changes, so it is read only once.
+_manifest_memo: dict[int, "ManifestInfo | ManifestError"] = {}
+
+
+async def _probe_candidate(client, peer, message, where: str) -> "ManifestInfo | ManifestError":
+    """Read a candidate's manifest.xml remotely (a few small requests, not the whole file).
+
+    Returns the ManifestInfo, or the ManifestError describing why it couldn't be read.
+    """
+    doc_id = message.document.id
+    cached = _manifest_memo.get(doc_id)
+    if cached is not None:
+        return cached
+    try:
+        result: "ManifestInfo | ManifestError" = await probe_message_manifest(
+            client, peer, message, _retry_flood_wait)
+    except ManifestError as e:
+        result = e
+    except Exception as e:
+        logger.debug("DLMOD", f"    Could not read the manifest of message {message.id} in {where}: {e}")
+        return ManifestError(str(e))   # not memoised: may work next time
+    _manifest_memo[doc_id] = result
+    return result
 
 
 async def search_chat_links_and_download(
@@ -128,40 +165,41 @@ async def search_chat_links_and_download(
     rel_path: str | None = None,
 ) -> tuple[bool, bool | str]:
     """Search each configured Telegram Chat Links entry, in order, for a
-    .zipmod attachment matching `guid`. Moves on to the next chat if the
-    current one has no match (not a member, chat doesn't exist, or nothing
-    found).
+    .zipmod or .zip attachment containing the mod `guid`. Moves on to the
+    next chat if the current one has no match (not a member, chat doesn't
+    exist, or nothing found).
 
-    A chat's server-side text search can return several .zipmod candidates
-    for one GUID (re-uploads, unrelated files whose caption happens to
-    mention the GUID, GUID collisions in filenames, etc). Every candidate
-    is downloaded and its *actual* in-zip GUID (from manifest.xml) is
-    checked against the one we're looking for — the search result's
-    filename/caption match is not trusted on its own. A mismatch is
-    deleted immediately and the next candidate is tried, first within the
-    same chat, then in the next configured chat link, until a verified
-    match is downloaded or every candidate in every chat has been
-    exhausted. At most 5 candidates are actually downloaded per chat (per
-    GUID) — a chat search can return up to 100 hits, and downloading every
-    one of them just to check a manifest is unnecessary MTProto traffic
-    once a chat's real match is very unlikely to be candidate #6+; the
-    remaining candidates in that chat are skipped and the next chat link
-    (if any) is tried instead. Files already on disk that verify by GUID
-    (the `dest.exists()` check above) don't count against this cap, since
-    no download happens for those.
+    A chat's server-side text search can return several candidates for one
+    GUID (re-uploads, unrelated files whose caption happens to mention the
+    GUID, GUID collisions in filenames, plain .zip files that aren't mods,
+    etc). The search result's filename/caption match is not trusted: before
+    a candidate is downloaded, its manifest.xml is read straight from
+    Telegram (the zip's tail and manifest.xml only — a few small requests,
+    the same way kk-mod-scraper indexes chats) and its GUID compared with
+    the one we're looking for. Only a candidate whose manifest GUID matches
+    is downloaded; the others cost no download at all.
+
+    A candidate whose manifest can't be read remotely (not a mod, ZIP64, an
+    unusual compression method, network trouble) is skipped, never
+    downloaded. A file downloaded after a remote match is still verified
+    locally and deleted on a mismatch.
+
+    At most 5 candidates are actually downloaded per chat (per GUID), and
+    at most 25 are probed — a chat search can return up to 100 hits, and
+    reading every one of them is unnecessary MTProto traffic once a chat's
+    real match is very unlikely to be candidate #26+; the remaining
+    candidates in that chat are skipped and the next chat link (if any) is
+    tried instead. Files already on disk that verify by GUID (the
+    `dest.exists()` check below) don't count against the cap, since no
+    download happens for those.
 
     `client` is a single already-connected TelegramClient shared across
-    every GUID in this DownloadMissingMods run (see the caller) — this
-    used to open and disconnect a brand new TelegramClient on every single
-    call (i.e. once per GUID that reaches chat-link search), which for a
-    Chat Links list with several entries meant a fresh MTProto
-    connect/auth handshake per chat per GUID.
+    every GUID in this DownloadMissingMods run (see the caller).
 
     Returns (found_source, result):
-      found_source — True if any chat had at least one candidate .zipmod
-                     (matching by filename search), regardless of whether
-                     any of them turned out to have the right GUID or
-                     downloaded successfully
+      found_source — True if any chat had at least one candidate (.zipmod
+                     or .zip) by search, regardless of whether any of them
+                     turned out to have the right GUID or downloaded
       result       — True (downloaded and GUID-verified), "skipped"
                      (already present with the correct GUID), or False (no
                      chat had a verified match, or every download failed)
@@ -170,32 +208,52 @@ async def search_chat_links_and_download(
         return False, False
 
     MAX_DOWNLOADS_PER_CHAT = 5
+    MAX_PROBES_PER_CHAT = 25
     found_source = False
 
     for chat, topic_id in chat_links:
         where = f"{chat}" + (f" (topic {topic_id})" if topic_id else "")
         logger.info("DLMOD", f"    Searching {where} for {guid}...")
 
-        messages = await _search_chat_for_zipmod(client, chat, topic_id, guid)
+        peer, messages = await _search_chat_for_zipmod(client, chat, topic_id, guid)
         if not messages:
             continue  # no candidates here — try the next chat link
 
         found_source = True
         downloads_this_chat = 0
+        probes_this_chat = 0
 
         for message in messages:
-            file_name = None
-            for attr in message.document.attributes:
-                fn = getattr(attr, "file_name", None)
-                if fn:
-                    file_name = fn
-                    break
-            if not file_name:
-                file_name = f"{guid}.zipmod"
+            file_name = _message_file_name(message) or f"{guid}.zipmod"
+            file_size = message.document.size
+
+            # 1. Read the manifest remotely and compare the GUID *before* downloading.
+            if probes_this_chat >= MAX_PROBES_PER_CHAT:
+                logger.warning("DLMOD",
+                    f"    Checked {MAX_PROBES_PER_CHAT} candidates in {where} for {guid} "
+                    f"— skipping the rest of this chat.")
+                break  # move on to the next configured chat link
+            probes_this_chat += 1
+
+            probe = await _probe_candidate(client, peer, message, where)
+            verified_remotely = isinstance(probe, ManifestInfo)
+            if verified_remotely:
+                if probe.guid != guid:
+                    logger.info("DLMOD",
+                        f"    {file_name}: manifest GUID is {probe.guid!r}, not {guid} — skipping (not downloaded)")
+                    continue
+                logger.info("DLMOD",
+                    f"    {file_name}: manifest GUID matches" +
+                    (f" (v{probe.version})" if probe.version else ""))
+            else:
+                # Not a usable zipmod, or its manifest couldn't be read remotely (ZIP64,
+                # unusual compression, network trouble): never downloaded just to find out.
+                logger.warning("DLMOD",
+                    f"    {file_name}: manifest couldn't be verified ({probe}) — skipping (not downloaded)")
+                continue
 
             dest = (mods_dir / Path(rel_path).parent / file_name) if rel_path else (mods_dir / file_name)
             dest.parent.mkdir(parents=True, exist_ok=True)
-            file_size = message.document.size
 
             if dest.exists() and dest.stat().st_size == file_size:
                 # A same-size file is already here (e.g. from a previous
@@ -227,7 +285,7 @@ async def search_chat_links_and_download(
                     entity = await _retry_flood_wait(
                         client.get_entity, chat, context=f"resolving entity for {chat}")
                     # See the [FIX-2026-09-29-ENTITY-MARK] note in
-                    # download_via_teleget above — teleget9527 needs
+                    # download_via_teleget below — teleget9527 needs
                     # Telethon's marked peer-ID form, not the bare
                     # Channel.id, or a bare-int lookup on the daemon's
                     # copy of the session raises "Could not find the
@@ -280,11 +338,8 @@ async def search_chat_links_and_download(
                 dest.unlink(missing_ok=True)
                 continue  # try the next candidate
 
-            # Verify the downloaded zipmod's actual GUID (from manifest.xml)
-            # matches the one we asked for. Telegram search is text-based —
-            # a filename or caption can mention a GUID without the archive
-            # actually containing that mod — so don't trust the match until
-            # this checks out.
+            # Safety net: verify the downloaded file's actual GUID locally too (should
+            # always pass, the candidate was verified remotely).
             downloaded_guid = await asyncio.to_thread(guid_from_zipmod, dest)
             if downloaded_guid != guid:
                 logger.warning("DLMOD",
