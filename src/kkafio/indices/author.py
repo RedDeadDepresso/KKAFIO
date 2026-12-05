@@ -1,7 +1,7 @@
 """author.py — The known scene authors, for Group Scenes' Manual mode.
 
 The index is published by https://github.com/RedDeadDepresso/kk-author-scraper as a list,
-[{"name": "...", "alias": ["...", ...]}, ...]: the name is the folder an author's scenes are grouped
+[{"name": "...", "aliases": ["...", ...]}, ...]: the name is the folder an author's scenes are grouped
 under, the aliases are other names the author goes by (a handle, a romanisation ...). Typing an alias
 suggests, and resolves to, the name.
 A copy is kept in CONFIG_DIR/indices/author.json; the server is asked at most once an hour,
@@ -49,7 +49,7 @@ def normalize_index(raw: list) -> list[Author]:
     for entry in raw if isinstance(raw, list) else []:
         if not isinstance(entry, dict) or not isinstance(entry.get("name"), str) or not entry["name"].strip():
             continue
-        aliases = entry.get("alias") or []
+        aliases = entry.get("aliases") or []
         authors.append(Author(entry["name"].strip(),
                               tuple(a.strip() for a in aliases if isinstance(a, str) and a.strip())
                               if isinstance(aliases, list) else ()))

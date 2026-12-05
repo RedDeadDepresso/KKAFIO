@@ -43,8 +43,8 @@ class _Client:
 
 
 def test_authors_are_downloaded_and_cached(tmp_path):
-    raw = [{"name": " X ", "alias": [" y ", "", 5]}, {"name": ""}, {"alias": ["z"]}, "junk",
-           {"name": "W", "alias": "oops"}, {"name": "V"}]
+    raw = [{"name": " X ", "aliases": [" y ", "", 5]}, {"name": ""}, {"aliases": ["z"]}, "junk",
+           {"name": "W", "aliases": "oops"}, {"name": "V"}]
     client = _Client(_Response(raw))
     assert sa.load_authors(client, tmp_path) == [Author("X", ("y",)), Author("W"), Author("V")]
     assert client.urls == [sa.AUTHOR_INDEX_URL]
