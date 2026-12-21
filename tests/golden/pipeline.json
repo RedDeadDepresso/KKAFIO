@@ -407,11 +407,11 @@
       "keep": "Oldest",
       "use_cache": true
      },
-     "class": "FilterDuplicateContents",
+     "class": "DeleteDuplicateContents",
      "enabled": true,
      "kind": "task",
      "run_kwargs": {},
-     "task": "FilterDuplicateContents"
+     "task": "DeleteDuplicateContents"
     },
     {
      "attrs": {
@@ -1039,11 +1039,11 @@
       "keep": "Oldest",
       "use_cache": true
      },
-     "class": "FilterDuplicateContents",
+     "class": "DeleteDuplicateContents",
      "enabled": true,
      "kind": "task",
      "run_kwargs": {},
-     "task": "FilterDuplicateContents"
+     "task": "DeleteDuplicateContents"
     },
     {
      "attrs": {

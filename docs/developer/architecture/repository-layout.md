@@ -51,7 +51,7 @@ KKAFIO-dev/
 │   │   ├── export_mods.py
 │   │   ├── export_favorite_authors.py
 │   │   ├── filter_convert_kks.py
-│   │   ├── filter_duplicate_contents.py
+│   │   ├── delete_duplicate_contents.py
 │   │   ├── group_chara.py
 │   │   ├── group_coordinates.py
 │   │   ├── group_scenes.py

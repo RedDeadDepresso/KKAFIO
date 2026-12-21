@@ -2,17 +2,21 @@
 
 ## Unreleased
 
+### Changed
+
+- **Filter Duplicate Contents** is renamed to **Delete Duplicate Contents** (CLI: `delete-duplicate-contents`; config key: `DeleteDuplicateContents`). Saved settings for this task need to be set again, and the context-menu entries registered again.
+
 ### Removed
 
-- **Filter Duplicate Contents**: the **Duplicate Action** option (CLI: `--action`). Duplicates are now always sent to the Recycle Bin.
-- **Filter Duplicate Contents**: the **None** keep strategy, and the skipping of `_duplicates_` folders (also in Review Similar Characters).
+- **Delete Duplicate Contents**: the **Duplicate Action** option (CLI: `--action`). Duplicates are now always sent to the Recycle Bin.
+- **Delete Duplicate Contents**: the **None** keep strategy, and the skipping of `_duplicates_` folders (also in Review Similar Characters).
 
 ### Added
 
 - **Compress Card Textures** — the single input folder is replaced by **Input Paths**, a list of folders and/or single PNG files (CLI: `--input PATH`, repeatable). Folders are compressed with KoiCardTexTool's `batch` command as before; a single file is compressed with `compress <in> <out> [max_size] [mode]` into `<name>[zip].png` next to it. Existing configs need the list set again.
 - **Organize Library** — the Character tab's series suggestions now come from a new, much smaller series index (`agv_series.json`, downloaded and cached like the other indices) that also lists the gacha games. It no longer downloads the full anime, games, vtubers character index.
 - **Export Favorite Authors** — a new task that exports the users you follow on pixiv and the creators you favorited on pawchive.pw as `kkafio_favorite_authors.json`, a list of profile links to drop into [kk-authors](https://reddeaddepresso.github.io/kk-authors/) so those authors are marked as favorites there. It reuses the pixiv `PHPSESSID` and pawchive `session` cookies that Download Contents stores. Options: **Favorites Output Folder**, **Sources** (Pixiv, Pawchive) and **Private Pixiv Follows**; CLI: `export-favorite-authors [--output DIR] [--sources ...] [--private-follows | --no-private-follows]`.
-- **`--game-folders`** for the folder tasks (`download-missing-mods`, `export-mods`, `delete-unused-mods`, `filter-duplicate-contents`, `rename-chara`, `group-chara`, `group-scenes`, `group-coordinates`, `organize-library`, `review-similar-chara`, `delete-cards`): use the game's own folders for that run instead of the folders saved in the config. A folder given by another option still wins, and nothing is written to the config. The **Organize Library (Game Folders)** context-menu entry now passes it, so it really uses the game's folders; run the context-menu registration again to pick this up.
+- **`--game-folders`** for the folder tasks (`download-missing-mods`, `export-mods`, `delete-unused-mods`, `delete-duplicate-contents`, `rename-chara`, `group-chara`, `group-scenes`, `group-coordinates`, `organize-library`, `review-similar-chara`, `delete-cards`): use the game's own folders for that run instead of the folders saved in the config. A folder given by another option still wins, and nothing is written to the config. The **Organize Library (Game Folders)** context-menu entry now passes it, so it really uses the game's folders; run the context-menu registration again to pick this up.
 - **Download Contents** — catbox.moe support: file links (`files.catbox.moe/<name>`, and Litterbox's `litter.catbox.moe/<name>`) and album links (`catbox.moe/c/<id>`, every file of the album is downloaded). No login needed. catbox.moe links found in a pixiv artwork's description or in a pawchive post's text are downloaded too, like the mega / gofile / Google Drive ones.
 - **Organize Library** — the sidebar can be walked with the keyboard: click an entry (All, Unknown series, To Archive, To Delete or a folder) and press **Up/Down** or **W/S** to move through them; the sidebar gets a highlighted border while it has the keys. **Right**, **D**, **Tab** or a click on the cards hands the keys back to the card grid. The cards switch once you stop pressing. From the card grid, **Tab** (from any card) or **Left/A** on a first-column card moves the keys to the sidebar; **Tab** is no longer assignable as a shortcut.
 - **Organize Library** — new **Open Archive Folder** case in **Archive Options** (on by default; CLI: `--archive-open-folder` / `--no-archive-open-folder`): after the queued cards are archived, the Archive Output Directory is opened in the file manager.

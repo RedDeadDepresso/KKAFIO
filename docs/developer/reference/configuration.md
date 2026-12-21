@@ -226,8 +226,8 @@ regenerates itself if the folder's contents don't match what's cached.
 | `kkafio_coord_mod_cache.json` | the coordinate directory | Group Coordinates | each coordinate card's head mods |
 | `kkafio_chara_outfit_cache.json` | each scanned chara directory (one file per folder) | Group Coordinates | per chara card: outfit digests and signatures, hair items and head mods |
 | `kkafio_chara_info_cache.json` | each scanned chara directory (one file per folder) | Group Characters, Rename Characters | each card's raw identity fields (names, personality, hair RGB, birthday); the key is built from them |
-| `kkafio_duplicate_png_cache.json` | the scanned folder | Filter Duplicate Contents | XXH3 hash and category of every PNG |
-| `kkafio_duplicate_mods_cache.json` | the scanned folder | Filter Duplicate Contents | XXH3 hash of every zipmod |
+| `kkafio_duplicate_png_cache.json` | the scanned folder | Delete Duplicate Contents | XXH3 hash and category of every PNG |
+| `kkafio_duplicate_mods_cache.json` | the scanned folder | Delete Duplicate Contents | XXH3 hash of every zipmod |
 | `kkafio_similar_chara_cache.json` | each scanned chara directory | Review Similar Characters | what the similarity scan computed per card |
 | `kkafio_rename_cache.json` | the Rename Chara input folder | [Rename Chara](../../tasks/rename-characters.md) | which cards have already been renamed, and to what |
 

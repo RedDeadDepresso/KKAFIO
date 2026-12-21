@@ -15,7 +15,7 @@ from kkafio.dialogs.similar_chara import (
     ReviewGroup, ReviewState, fit_image, is_plain_key, reveal_command,
 )
 from kkafio.tasks import review_similar_chara as rsc
-from kkafio.tasks.filter_duplicate_contents import (
+from kkafio.tasks.delete_duplicate_contents import (
     KEEP_FIRST_LEX, KEEP_LAST_LEX, KEEP_NEWEST, KEEP_OLDEST,
 )
 

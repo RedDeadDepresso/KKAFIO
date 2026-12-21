@@ -37,7 +37,7 @@ from kkafio.core.i18n import t
 from kkafio.core.logger import logger
 from kkafio.dialogs.similar_chara import ReviewGroup
 from kkafio.tasks.base_task import BaseTask, resolve_chara_dirs
-from kkafio.tasks.filter_duplicate_contents import (
+from kkafio.tasks.delete_duplicate_contents import (
     KEEP_FIRST_LEX, KEEP_LAST_LEX, KEEP_NEWEST, KEEP_OLDEST,
     PNG_CACHE_FILE, _load_duplic_cache, _save_duplic_cache, _select_keep, _tiebreak,
 )
@@ -54,7 +54,7 @@ MODE_FILENAME = "Similar filename"
 MODES = (MODE_COVER, MODE_NAME, MODE_FILENAME)
 
 # ---------------------------------------------------------------------------
-# Keep strategies for the dialog's Auto-select: the ones Filter Duplicate
+# Keep strategies for the dialog's Auto-select: the ones Delete Duplicate
 # Contents has, plus the two file-size ones (removed there, wanted here).
 # ---------------------------------------------------------------------------
 
@@ -148,7 +148,7 @@ class _Scanner:
     What it learns about a file (is it a chara card, its cover hash, its name) is
     cached in CACHE_FILE in the scanned folder, keyed by the file's mtime + size, so
     a repeat scan only looks at new or changed files. Whether a PNG is a chara card
-    is first looked up in Filter Duplicate Contents' PNG cache, which already knows.
+    is first looked up in Delete Duplicate Contents' PNG cache, which already knows.
     """
 
     def __init__(self, mode: str, use_cache: bool):

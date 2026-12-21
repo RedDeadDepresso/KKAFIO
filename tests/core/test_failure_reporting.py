@@ -14,7 +14,7 @@ def _traceback_path():
     (["ungroup-cards"], "UngroupCards"),
     (["create-backup"], "CreateBackup"),
     (["install-contents"], "InstallContents"),
-    (["filter-duplicate-contents"], "FilterDuplicateContents"),
+    (["delete-duplicate-contents"], "DeleteDuplicateContents"),
 ])
 def test_failure_writes_traceback_and_exits_1(argv, task, tmp_path):
     _traceback_path().unlink(missing_ok=True)

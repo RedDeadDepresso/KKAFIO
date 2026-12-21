@@ -1,4 +1,4 @@
-# Filter Duplicate Contents
+# Delete Duplicate Contents
 
 - Scans recursively for duplicate `.png` cards and `.zipmod` files in the game's content folders — or in the folders you point it at.
 - **Content Types** — pick which of Chara / Mods / Coords / Scenes / Overlays to check (all selected by default), the same as in Install Contents. Only duplicates of the selected types are touched.

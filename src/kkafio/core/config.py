@@ -146,7 +146,7 @@ _TASK_KEY = {
     "DownloadContents": "DownloadContents",
     "ExportFavoriteAuthors": "ExportFavoriteAuthors",
     "FilterConvertKKS": "FilterConvertKKS",
-    "FilterDuplicateContents": "FilterDuplicateContents",
+    "DeleteDuplicateContents": "DeleteDuplicateContents",
     "DownloadMissingMods": "DownloadMissingMods",
     "CompressCardTextures": "CompressCardTextures",
     "InstallContents": "InstallContents",
@@ -170,7 +170,7 @@ _TASK_DEFAULTS = {
     "DownloadContents": {"Enable": False, "OutputDir": "C:/KKAFIO/Downloads", "Links": "", "SkipDownloaded": True, "OnFailedDownloads": ["OpenReport", "CopyToClipboard"]},
     "ExportFavoriteAuthors": {"Enable": False, "OutputPath": "C:/KKAFIO/Favorite Authors", "Sources": ["Pixiv", "Pawchive"], "IncludePrivateFollows": True},
     "FilterConvertKKS": {"Enable": False, "InputPaths": ["C:/KKAFIO/Downloads"], "Convert": False, "KKAction": "Keep", "KKSAction": "Keep", "ExtractArchive": True, "Password": "Request"},
-    "FilterDuplicateContents": {"Enable": False, "ContentDirs": ["$game:charaFemale", "$game:charaMale", "$game:scene", "$game:coordinate", "$game:mods", "$game:Overlays"], "Keep": "Oldest", "UseCache": True},
+    "DeleteDuplicateContents": {"Enable": False, "ContentDirs": ["$game:charaFemale", "$game:charaMale", "$game:scene", "$game:coordinate", "$game:mods", "$game:Overlays"], "Keep": "Oldest", "UseCache": True},
     "DownloadMissingMods": {"Enable": False, "InputPaths": ["$game:charaFemale", "$game:charaMale", "$game:scene", "$game:coordinate"], "SideloaderModpack": "OnlyUsed", "ModSources": ["Drive", "Mega", "Telegram", "Gofile", "Catbox", "MediaFire", "Pixeldrain", "Dropbox"], "UseTelegramChatLinks": True, "TelegramChatLinks": "# private - need to join it\n# invite link: https://t.me/+td__jctzxic0NGVi\nhttps://t.me/c/2549022984\n\n# public - no need to join them\nhttps://t.me/KK_archive_modlibrary\nhttps://t.me/KKDOC\nhttps://t.me/koikatu_card_download\nhttps://t.me/kknowcc", "OnFailedDownloads": ["OpenReport", "CopyToClipboard"], "WebsiteUrls": "https://web.telegram.org/k/#-2549022984\nhttps://kknow.cc/threads/illusion-koikatu-mod-search-thread.1854/post-31659", "UseCache": True, "InstalledModsDir": "", "DownloadedModsDir": ""},
     "CompressCardTextures": {"Enable": False, "InputPaths": ["C:/KKAFIO/Downloads"], "KoiCardTexToolPath": "C:/KoiCardTexTool", "Mode": "auto", "MaxSize": 1024, "DeleteOriginalCards": True},
     "InstallContents": {"Enable": False, "InputPaths": ["C:/KKAFIO/Downloads"], "Scenes": True, "Chara": True, "Coords": True, "Mods": True, "Overlays": True, "FileConflicts": "Rename", "ExtractArchive": True, "Password": "Request"},
@@ -232,7 +232,7 @@ def _build_task_config(task_name: str, enabled: bool, opt_values: dict) -> dict:
         _set("ExtractArchive", "ExtractArchive")
         _set("Password", "ArchivePassword")
 
-    elif task_name == "FilterDuplicateContents":
+    elif task_name == "DeleteDuplicateContents":
         _set("ContentDirs", "ContentDirs")
         _set("Keep", "KeepStrategy")
         _set("UseCache", "UseCache")
@@ -656,7 +656,7 @@ class Config:
         self.download_contents         = self.config_data["DownloadContents"]
         self.export_favorite_authors   = self.config_data["ExportFavoriteAuthors"]
         self.filter_convert_kks        = self.config_data["FilterConvertKKS"]
-        self.filter_duplicate_contents = self.config_data["FilterDuplicateContents"]
+        self.delete_duplicate_contents = self.config_data["DeleteDuplicateContents"]
         self.download_missing_mods     = self.config_data["DownloadMissingMods"]
         self.compress_card_textures    = self.config_data["CompressCardTextures"]
         self.install_contents          = self.config_data["InstallContents"]

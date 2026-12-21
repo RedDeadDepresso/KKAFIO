@@ -29,7 +29,7 @@ See [Installation](https://reddeaddepresso.github.io/KKAFIO/getting-started/inst
 | | |
 |---|---|
 | [Create Backup](https://reddeaddepresso.github.io/KKAFIO/tasks/create-backup/) | [Download Contents](https://reddeaddepresso.github.io/KKAFIO/tasks/download-contents/) |
-| [Filter & Convert KKS Cards](https://reddeaddepresso.github.io/KKAFIO/tasks/filter-convert-kks-cards/) | [Filter Duplicate Contents](https://reddeaddepresso.github.io/KKAFIO/tasks/filter-duplicate-contents/) |
+| [Filter & Convert KKS Cards](https://reddeaddepresso.github.io/KKAFIO/tasks/filter-convert-kks-cards/) | [Delete Duplicate Contents](https://reddeaddepresso.github.io/KKAFIO/tasks/delete-duplicate-contents/) |
 | [Download Missing Mods](https://reddeaddepresso.github.io/KKAFIO/tasks/download-missing-mods/) | [Compress Card Textures](https://reddeaddepresso.github.io/KKAFIO/tasks/compress-card-textures/) |
 | [Install Contents](https://reddeaddepresso.github.io/KKAFIO/tasks/install-contents/) | [Uninstall Contents](https://reddeaddepresso.github.io/KKAFIO/tasks/uninstall-contents/) |
 | [Group Characters](https://reddeaddepresso.github.io/KKAFIO/tasks/group-characters/) | [Ungroup Cards](https://reddeaddepresso.github.io/KKAFIO/tasks/ungroup-cards/) |

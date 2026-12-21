@@ -121,7 +121,7 @@ def _organize_library_prepare(args: argparse.Namespace, overrides: dict[str, Any
         overrides["DownloadedModsDir"] = downloaded_dir
 
 
-def _filter_duplicates_prepare(args: argparse.Namespace, overrides: dict[str, Any]) -> None:
+def _delete_duplicates_prepare(args: argparse.Namespace, overrides: dict[str, Any]) -> None:
     # --input is a shorthand: scan this one folder, unless --content-dir / --game-dir
     # also name folders (those win).
     if args.input:
@@ -785,7 +785,7 @@ TASK_SPECS: tuple[TaskSpec, ...] = (
     ),
 
     TaskSpec(
-        name="FilterDuplicateContents", command="filter-duplicate-contents",
+        name="DeleteDuplicateContents", command="delete-duplicate-contents",
         help="Find and handle duplicate PNG cards and zipmod files",
         description=(
             "Scans each content directory (the game's chara, scene, coordinate, mods and overlays "
@@ -795,8 +795,8 @@ TASK_SPECS: tuple[TaskSpec, ...] = (
             "Duplicates are identified by content (not filename). "
             "Duplicates are sent to the recycle bin."
         ),
-        target="kkafio.tasks.filter_duplicate_contents:FilterDuplicateContents",
-        prepare=_filter_duplicates_prepare,
+        target="kkafio.tasks.delete_duplicate_contents:DeleteDuplicateContents",
+        prepare=_delete_duplicates_prepare,
         options=(
             # Shorthand used by the context menu: scan DIR.
             Value("--input", "-i", metavar="DIR", default=None,

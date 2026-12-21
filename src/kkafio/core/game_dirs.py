@@ -1,7 +1,7 @@
 """
 game_dirs.py — the game's own folders, as constant strings.
 
-A list option such as FilterDuplicateContents.ContentDirs holds, per row, either a
+A list option such as DeleteDuplicateContents.ContentDirs holds, per row, either a
 real folder path or a *game folder token* like ``$game:charaFemale``. A token is
 resolved against the current game path only when a task runs, so a saved
 setting keeps working after the user moves or switches the game installation.

@@ -28,7 +28,7 @@ nav = [
     "tasks/download-contents.md",
     "tasks/export-favorite-authors.md",
     "tasks/filter-convert-kks-cards.md",
-    "tasks/filter-duplicate-contents.md",
+    "tasks/delete-duplicate-contents.md",
     "tasks/download-missing-mods.md",
     "tasks/compress-card-textures.md",
     "tasks/install-contents.md",

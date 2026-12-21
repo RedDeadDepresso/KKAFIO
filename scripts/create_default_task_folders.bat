@@ -3,7 +3,7 @@
 ::   Create Backup           -> C:\KKAFIO\Backups
 ::   Download Contents       -> C:\KKAFIO\Downloads
 ::   Filter & Convert KKS,
-::   Filter Duplicate Contents,
+::   Delete Duplicate Contents,
 ::   Install Contents,
 ::   Uninstall Contents      -> C:\KKAFIO\Downloads
 ::   Archive Cards           -> C:\KKAFIO\Archived Cards

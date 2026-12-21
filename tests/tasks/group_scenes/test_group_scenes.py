@@ -9,7 +9,7 @@ import card_factory as cf
 from index_cache import age, read_meta
 from kkafio.indices import scene as si
 from kkafio.tasks import group_scenes as gs
-from kkafio.tasks.filter_duplicate_contents import PNG_CACHE_FILE, _get_png_payload, _xxh
+from kkafio.tasks.delete_duplicate_contents import PNG_CACHE_FILE, _get_png_payload, _xxh
 
 
 def _digest(data: bytes) -> str:
@@ -134,7 +134,7 @@ def test_scenes_in_index_move_to_author_folder(tmp_path):
     assert (tmp_path / "unknown.png").exists() and (tmp_path / "chara.png").exists()
     assert (tmp_path / "deep" / "s3.png").exists()
 
-    # moved files keep a valid entry in the shared duplicate-filter hash cache
+    # moved files keep a valid entry in the shared duplicate-deletion hash cache
     cache = json.loads((tmp_path / PNG_CACHE_FILE).read_text())["files"]
     assert str(tmp_path / "Alice" / "s1.png") in cache and str(tmp_path / "s1.png") not in cache
     assert cache[str(tmp_path / "Alice" / "s1.png")]["xxh"] == _digest(a)

@@ -3,7 +3,7 @@ scenes.py — The Scene tab of Organize Library: Studio scenes sorted into autho
 
 The user names an author for a scene and the card is moved into <scene folder>/<author>/ at once.
 The suggestions are the known authors (indices/author.py) and the folders that exist. The scenes
-are hashed with the PNG hash cache that group_scenes.py and Filter Duplicate Contents share, and
+are hashed with the PNG hash cache that group_scenes.py and Delete Duplicate Contents share, and
 the cache is brought along with every moved scene.
 """
 

@@ -4,7 +4,7 @@ Presets are one-click bundles that check a fixed set of tasks and preconfigure t
 
 ## 📥 Download, Filter & Install
 
-Checks Download Contents → Filter & Convert KKS Cards → Filter Duplicate Contents → Download Missing Mods → Compress Card Textures → Install Contents. The full download-to-install pipeline: pull down new cards, convert any KKS ones and remove duplicates, grab whatever mods they need, shrink their textures, then install everything into the game.
+Checks Download Contents → Filter & Convert KKS Cards → Delete Duplicate Contents → Download Missing Mods → Compress Card Textures → Install Contents. The full download-to-install pipeline: pull down new cards, convert any KKS ones and remove duplicates, grab whatever mods they need, shrink their textures, then install everything into the game.
 
 This is the fastest end-to-end workflow for adding a large batch of new cards. All work happens in a temporary staging folder; the game directories are only touched at the final Install step.
 
@@ -29,7 +29,7 @@ The preset enables **Filter & Convert KKS Cards** with the staging folder as inp
 
 ### Step 3 — Deduplicate _(optional)_
 
-The preset enables **Filter Duplicate Contents** with the staging folder as input, which sends duplicates to the recycle bin.
+The preset enables **Delete Duplicate Contents** with the staging folder as input, which sends duplicates to the recycle bin.
 
 ### Step 4 — Download missing mods _(optional)_
 
@@ -68,11 +68,11 @@ Once you're happy with what got installed, that same folder component dropdown a
 
 ## 🗂️ Organize Installed Contents
 
-Checks Filter Duplicate Contents → Group Characters → Rename Characters. Delete Cards and Download Missing Mods are left unchecked. For tidying up cards you already have installed: clear out duplicates, sort characters into folders, and rename them.
+Checks Delete Duplicate Contents → Group Characters → Rename Characters. Delete Cards and Download Missing Mods are left unchecked. For tidying up cards you already have installed: clear out duplicates, sort characters into folders, and rename them.
 
 ### Step 1 — Deduplicate _(optional)_
 
-The preset enables **Filter Duplicate Contents** with every custom directory left blank, so it checks your game's own chara, scene, coordinate, mods and overlays folders.
+The preset enables **Delete Duplicate Contents** with every custom directory left blank, so it checks your game's own chara, scene, coordinate, mods and overlays folders.
 
 **Tip — limiting what gets checked:** untick any of **Content Types** (Chara / Mods / Coords / Scenes / Overlays) to leave that part of your game alone, or set a custom directory to check somewhere else instead.
 

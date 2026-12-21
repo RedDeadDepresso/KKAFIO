@@ -1356,11 +1356,11 @@
       ]
     },
     {
-      "name": "FilterDuplicateContents",
-      "label": "$task.FilterDuplicateContents.label",
-      "entry": "FilterDuplicateContents",
+      "name": "DeleteDuplicateContents",
+      "label": "$task.DeleteDuplicateContents.label",
+      "entry": "DeleteDuplicateContents",
       "default_check": false,
-      "description": "$task.FilterDuplicateContents.description",
+      "description": "$task.DeleteDuplicateContents.description",
       "group": ["content-management"],
       "option": [
         "ContentDirs",
@@ -1645,7 +1645,7 @@
           "name": "FilterConvertKKS"
         },
         {
-          "name": "FilterDuplicateContents",
+          "name": "DeleteDuplicateContents",
           "option": {
             "ContentDirs": ["C:/KKAFIO/Downloads"]
           }
@@ -1686,7 +1686,7 @@
           "enabled": false
         },
         {
-          "name": "FilterDuplicateContents",
+          "name": "DeleteDuplicateContents",
           "enabled": false
         },
         {
@@ -1749,7 +1749,7 @@
           "enabled": false
         },
         {
-          "name": "FilterDuplicateContents",
+          "name": "DeleteDuplicateContents",
           "enabled": false
         },
         {

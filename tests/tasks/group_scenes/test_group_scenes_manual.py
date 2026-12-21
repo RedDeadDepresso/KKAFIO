@@ -15,7 +15,7 @@ from kkafio.dialogs.library.common import dialog_text
 from kkafio.indices import author as sa
 from kkafio.indices.author import Author
 from kkafio.tasks import group_scenes as gs
-from kkafio.tasks.filter_duplicate_contents import PNG_CACHE_FILE
+from kkafio.tasks.delete_duplicate_contents import PNG_CACHE_FILE
 
 AUTHORS = [Author("Alice", ("Al", "wonder")), Author("Bob"), Author("Alucid", ("lucy",)), Author("Carl950")]
 

@@ -3890,9 +3890,9 @@
   },
   "world": "configured"
  },
- "configured: filter-duplicate-contents": {
+ "configured: delete-duplicate-contents": {
   "argv": [
-   "filter-duplicate-contents"
+   "delete-duplicate-contents"
   ],
   "result": {
    "events": [
@@ -3906,11 +3906,11 @@
       "keep": "Newest",
       "use_cache": false
      },
-     "class": "FilterDuplicateContents",
+     "class": "DeleteDuplicateContents",
      "enabled": true,
      "kind": "task",
      "run_kwargs": {},
-     "task": "FilterDuplicateContents"
+     "task": "DeleteDuplicateContents"
     }
    ],
    "outcome": {
@@ -3920,9 +3920,9 @@
   },
   "world": "configured"
  },
- "configured: filter-duplicate-contents --content-dir=<blank>": {
+ "configured: delete-duplicate-contents --content-dir=<blank>": {
   "argv": [
-   "filter-duplicate-contents",
+   "delete-duplicate-contents",
    "--content-dir",
    ""
   ],
@@ -3934,11 +3934,11 @@
       "keep": "Newest",
       "use_cache": false
      },
-     "class": "FilterDuplicateContents",
+     "class": "DeleteDuplicateContents",
      "enabled": true,
      "kind": "task",
      "run_kwargs": {},
-     "task": "FilterDuplicateContents"
+     "task": "DeleteDuplicateContents"
     }
    ],
    "outcome": {
@@ -3948,9 +3948,9 @@
   },
   "world": "configured"
  },
- "configured: filter-duplicate-contents --game-dir=<blank>": {
+ "configured: delete-duplicate-contents --game-dir=<blank>": {
   "argv": [
-   "filter-duplicate-contents",
+   "delete-duplicate-contents",
    "--game-dir",
    ""
   ],
@@ -3963,9 +3963,9 @@
   },
   "world": "configured"
  },
- "configured: filter-duplicate-contents --input=<blank>": {
+ "configured: delete-duplicate-contents --input=<blank>": {
   "argv": [
-   "filter-duplicate-contents",
+   "delete-duplicate-contents",
    "--input",
    ""
   ],
@@ -3981,11 +3981,11 @@
       "keep": "Newest",
       "use_cache": false
      },
-     "class": "FilterDuplicateContents",
+     "class": "DeleteDuplicateContents",
      "enabled": true,
      "kind": "task",
      "run_kwargs": {},
-     "task": "FilterDuplicateContents"
+     "task": "DeleteDuplicateContents"
     }
    ],
    "outcome": {
@@ -3995,9 +3995,9 @@
   },
   "world": "configured"
  },
- "configured: filter-duplicate-contents [all-first]": {
+ "configured: delete-duplicate-contents [all-first]": {
   "argv": [
-   "filter-duplicate-contents",
+   "delete-duplicate-contents",
    "--input",
    "S_input",
    "--content-dir",
@@ -4017,11 +4017,11 @@
       "keep": "Newest",
       "use_cache": true
      },
-     "class": "FilterDuplicateContents",
+     "class": "DeleteDuplicateContents",
      "enabled": true,
      "kind": "task",
      "run_kwargs": {},
-     "task": "FilterDuplicateContents"
+     "task": "DeleteDuplicateContents"
     }
    ],
    "outcome": {
@@ -4031,9 +4031,9 @@
   },
   "world": "configured"
  },
- "configured: filter-duplicate-contents [all-last]": {
+ "configured: delete-duplicate-contents [all-last]": {
   "argv": [
-   "filter-duplicate-contents",
+   "delete-duplicate-contents",
    "--input",
    "S_input",
    "--game-dir",
@@ -12585,9 +12585,9 @@
   },
   "world": "default"
  },
- "filter-duplicate-contents": {
+ "delete-duplicate-contents": {
   "argv": [
-   "filter-duplicate-contents"
+   "delete-duplicate-contents"
   ],
   "result": {
    "events": [
@@ -12604,11 +12604,11 @@
       "keep": "Oldest",
       "use_cache": true
      },
-     "class": "FilterDuplicateContents",
+     "class": "DeleteDuplicateContents",
      "enabled": true,
      "kind": "task",
      "run_kwargs": {},
-     "task": "FilterDuplicateContents"
+     "task": "DeleteDuplicateContents"
     }
    ],
    "outcome": {
@@ -12618,9 +12618,9 @@
   },
   "world": "default"
  },
- "filter-duplicate-contents --content-dir=<blank>": {
+ "delete-duplicate-contents --content-dir=<blank>": {
   "argv": [
-   "filter-duplicate-contents",
+   "delete-duplicate-contents",
    "--content-dir",
    ""
   ],
@@ -12632,11 +12632,11 @@
       "keep": "Oldest",
       "use_cache": true
      },
-     "class": "FilterDuplicateContents",
+     "class": "DeleteDuplicateContents",
      "enabled": true,
      "kind": "task",
      "run_kwargs": {},
-     "task": "FilterDuplicateContents"
+     "task": "DeleteDuplicateContents"
     }
    ],
    "outcome": {
@@ -12646,9 +12646,9 @@
   },
   "world": "default"
  },
- "filter-duplicate-contents --content-dir=S_content_dirs": {
+ "delete-duplicate-contents --content-dir=S_content_dirs": {
   "argv": [
-   "filter-duplicate-contents",
+   "delete-duplicate-contents",
    "--content-dir",
    "S_content_dirs"
   ],
@@ -12662,11 +12662,11 @@
       "keep": "Oldest",
       "use_cache": true
      },
-     "class": "FilterDuplicateContents",
+     "class": "DeleteDuplicateContents",
      "enabled": true,
      "kind": "task",
      "run_kwargs": {},
-     "task": "FilterDuplicateContents"
+     "task": "DeleteDuplicateContents"
     }
    ],
    "outcome": {
@@ -12676,9 +12676,9 @@
   },
   "world": "default"
  },
- "filter-duplicate-contents --game-dir=<blank>": {
+ "delete-duplicate-contents --game-dir=<blank>": {
   "argv": [
-   "filter-duplicate-contents",
+   "delete-duplicate-contents",
    "--game-dir",
    ""
   ],
@@ -12691,9 +12691,9 @@
   },
   "world": "default"
  },
- "filter-duplicate-contents --game-dir=S_content_dirs": {
+ "delete-duplicate-contents --game-dir=S_content_dirs": {
   "argv": [
-   "filter-duplicate-contents",
+   "delete-duplicate-contents",
    "--game-dir",
    "S_content_dirs"
   ],
@@ -12706,9 +12706,9 @@
   },
   "world": "default"
  },
- "filter-duplicate-contents --game-folders": {
+ "delete-duplicate-contents --game-folders": {
   "argv": [
-   "filter-duplicate-contents",
+   "delete-duplicate-contents",
    "--game-folders"
   ],
   "result": {
@@ -12726,11 +12726,11 @@
       "keep": "Oldest",
       "use_cache": true
      },
-     "class": "FilterDuplicateContents",
+     "class": "DeleteDuplicateContents",
      "enabled": true,
      "kind": "task",
      "run_kwargs": {},
-     "task": "FilterDuplicateContents"
+     "task": "DeleteDuplicateContents"
     }
    ],
    "outcome": {
@@ -12740,9 +12740,9 @@
   },
   "world": "default"
  },
- "filter-duplicate-contents --input=<blank>": {
+ "delete-duplicate-contents --input=<blank>": {
   "argv": [
-   "filter-duplicate-contents",
+   "delete-duplicate-contents",
    "--input",
    ""
   ],
@@ -12761,11 +12761,11 @@
       "keep": "Oldest",
       "use_cache": true
      },
-     "class": "FilterDuplicateContents",
+     "class": "DeleteDuplicateContents",
      "enabled": true,
      "kind": "task",
      "run_kwargs": {},
-     "task": "FilterDuplicateContents"
+     "task": "DeleteDuplicateContents"
     }
    ],
    "outcome": {
@@ -12775,9 +12775,9 @@
   },
   "world": "default"
  },
- "filter-duplicate-contents --input=S_input": {
+ "delete-duplicate-contents --input=S_input": {
   "argv": [
-   "filter-duplicate-contents",
+   "delete-duplicate-contents",
    "--input",
    "S_input"
   ],
@@ -12791,11 +12791,11 @@
       "keep": "Oldest",
       "use_cache": true
      },
-     "class": "FilterDuplicateContents",
+     "class": "DeleteDuplicateContents",
      "enabled": true,
      "kind": "task",
      "run_kwargs": {},
-     "task": "FilterDuplicateContents"
+     "task": "DeleteDuplicateContents"
     }
    ],
    "outcome": {
@@ -12805,9 +12805,9 @@
   },
   "world": "default"
  },
- "filter-duplicate-contents --keep=First alphabetically": {
+ "delete-duplicate-contents --keep=First alphabetically": {
   "argv": [
-   "filter-duplicate-contents",
+   "delete-duplicate-contents",
    "--keep",
    "First alphabetically"
   ],
@@ -12826,11 +12826,11 @@
       "keep": "First alphabetically",
       "use_cache": true
      },
-     "class": "FilterDuplicateContents",
+     "class": "DeleteDuplicateContents",
      "enabled": true,
      "kind": "task",
      "run_kwargs": {},
-     "task": "FilterDuplicateContents"
+     "task": "DeleteDuplicateContents"
     }
    ],
    "outcome": {
@@ -12840,9 +12840,9 @@
   },
   "world": "default"
  },
- "filter-duplicate-contents --keep=Last alphabetically": {
+ "delete-duplicate-contents --keep=Last alphabetically": {
   "argv": [
-   "filter-duplicate-contents",
+   "delete-duplicate-contents",
    "--keep",
    "Last alphabetically"
   ],
@@ -12861,11 +12861,11 @@
       "keep": "Last alphabetically",
       "use_cache": true
      },
-     "class": "FilterDuplicateContents",
+     "class": "DeleteDuplicateContents",
      "enabled": true,
      "kind": "task",
      "run_kwargs": {},
-     "task": "FilterDuplicateContents"
+     "task": "DeleteDuplicateContents"
     }
    ],
    "outcome": {
@@ -12875,9 +12875,9 @@
   },
   "world": "default"
  },
- "filter-duplicate-contents --keep=Newest": {
+ "delete-duplicate-contents --keep=Newest": {
   "argv": [
-   "filter-duplicate-contents",
+   "delete-duplicate-contents",
    "--keep",
    "Newest"
   ],
@@ -12896,11 +12896,11 @@
       "keep": "Newest",
       "use_cache": true
      },
-     "class": "FilterDuplicateContents",
+     "class": "DeleteDuplicateContents",
      "enabled": true,
      "kind": "task",
      "run_kwargs": {},
-     "task": "FilterDuplicateContents"
+     "task": "DeleteDuplicateContents"
     }
    ],
    "outcome": {
@@ -12910,9 +12910,9 @@
   },
   "world": "default"
  },
- "filter-duplicate-contents --keep=Oldest": {
+ "delete-duplicate-contents --keep=Oldest": {
   "argv": [
-   "filter-duplicate-contents",
+   "delete-duplicate-contents",
    "--keep",
    "Oldest"
   ],
@@ -12931,11 +12931,11 @@
       "keep": "Oldest",
       "use_cache": true
      },
-     "class": "FilterDuplicateContents",
+     "class": "DeleteDuplicateContents",
      "enabled": true,
      "kind": "task",
      "run_kwargs": {},
-     "task": "FilterDuplicateContents"
+     "task": "DeleteDuplicateContents"
     }
    ],
    "outcome": {
@@ -12945,9 +12945,9 @@
   },
   "world": "default"
  },
- "filter-duplicate-contents --no-use-cache": {
+ "delete-duplicate-contents --no-use-cache": {
   "argv": [
-   "filter-duplicate-contents",
+   "delete-duplicate-contents",
    "--no-use-cache"
   ],
   "result": {
@@ -12965,11 +12965,11 @@
       "keep": "Oldest",
       "use_cache": false
      },
-     "class": "FilterDuplicateContents",
+     "class": "DeleteDuplicateContents",
      "enabled": true,
      "kind": "task",
      "run_kwargs": {},
-     "task": "FilterDuplicateContents"
+     "task": "DeleteDuplicateContents"
     }
    ],
    "outcome": {
@@ -12979,9 +12979,9 @@
   },
   "world": "default"
  },
- "filter-duplicate-contents --use-cache": {
+ "delete-duplicate-contents --use-cache": {
   "argv": [
-   "filter-duplicate-contents",
+   "delete-duplicate-contents",
    "--use-cache"
   ],
   "result": {
@@ -12999,11 +12999,11 @@
       "keep": "Oldest",
       "use_cache": true
      },
-     "class": "FilterDuplicateContents",
+     "class": "DeleteDuplicateContents",
      "enabled": true,
      "kind": "task",
      "run_kwargs": {},
-     "task": "FilterDuplicateContents"
+     "task": "DeleteDuplicateContents"
     }
    ],
    "outcome": {
@@ -13013,9 +13013,9 @@
   },
   "world": "default"
  },
- "filter-duplicate-contents -i=S_input": {
+ "delete-duplicate-contents -i=S_input": {
   "argv": [
-   "filter-duplicate-contents",
+   "delete-duplicate-contents",
    "-i",
    "S_input"
   ],
@@ -13029,11 +13029,11 @@
       "keep": "Oldest",
       "use_cache": true
      },
-     "class": "FilterDuplicateContents",
+     "class": "DeleteDuplicateContents",
      "enabled": true,
      "kind": "task",
      "run_kwargs": {},
-     "task": "FilterDuplicateContents"
+     "task": "DeleteDuplicateContents"
     }
    ],
    "outcome": {
@@ -13043,9 +13043,9 @@
   },
   "world": "default"
  },
- "filter-duplicate-contents [all-first]": {
+ "delete-duplicate-contents [all-first]": {
   "argv": [
-   "filter-duplicate-contents",
+   "delete-duplicate-contents",
    "--input",
    "S_input",
    "--content-dir",
@@ -13065,11 +13065,11 @@
       "keep": "Newest",
       "use_cache": true
      },
-     "class": "FilterDuplicateContents",
+     "class": "DeleteDuplicateContents",
      "enabled": true,
      "kind": "task",
      "run_kwargs": {},
-     "task": "FilterDuplicateContents"
+     "task": "DeleteDuplicateContents"
     }
    ],
    "outcome": {
@@ -13079,9 +13079,9 @@
   },
   "world": "default"
  },
- "filter-duplicate-contents [all-last]": {
+ "delete-duplicate-contents [all-last]": {
   "argv": [
-   "filter-duplicate-contents",
+   "delete-duplicate-contents",
    "--input",
    "S_input",
    "--game-dir",
