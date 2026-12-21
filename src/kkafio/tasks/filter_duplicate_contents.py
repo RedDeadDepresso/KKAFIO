@@ -1,6 +1,5 @@
 import json as _json
 import os
-import shutil
 import struct
 from collections import defaultdict
 from pathlib import Path
@@ -22,21 +21,12 @@ from kkafio.core.logger import logger
 # Keep strategy constants — must match OptionsConfigItem values exactly
 # ---------------------------------------------------------------------------
 
-KEEP_NONE      = "None"   # move all copies; matches interface.json's KeepStrategy case name
 KEEP_NEWEST    = "Newest"
 KEEP_OLDEST    = "Oldest"
 KEEP_LAST_LEX  = "Last alphabetically"
 KEEP_FIRST_LEX = "First alphabetically"
 
-KEEP_STRATEGIES = (KEEP_NONE, KEEP_NEWEST, KEEP_OLDEST, KEEP_LAST_LEX, KEEP_FIRST_LEX)
-
-# ---------------------------------------------------------------------------
-# Duplicate action constants — must match OptionsConfigItem case names exactly
-# ---------------------------------------------------------------------------
-
-ACTION_MOVE_RENAME = "Move & Rename"
-ACTION_MOVE        = "Move"
-ACTION_DELETE      = "Delete"
+KEEP_STRATEGIES = (KEEP_NEWEST, KEEP_OLDEST, KEEP_LAST_LEX, KEEP_FIRST_LEX)
 
 Category = Literal["chara", "coordinate", "mods", "overlays", "scene"]
 
@@ -148,9 +138,7 @@ def _tiebreak(paths: list[Path]) -> Path:
     return max(paths, key=lambda p: p.name)
 
 
-def _select_keep(paths: list[Path], keep: str) -> Path | None:
-    if keep == KEEP_NONE:
-        return None
+def _select_keep(paths: list[Path], keep: str) -> Path:
     if keep == KEEP_NEWEST:
         best = max(p.stat().st_mtime for p in paths)
         return _tiebreak([p for p in paths if p.stat().st_mtime == best])
@@ -178,59 +166,11 @@ def _send_to_bin(path: Path) -> bool:
         return False
 
 
-def _move_to_folder(path: Path, dest_folder: Path, dest_name: str | None = None) -> bool:
-    dest_folder.mkdir(parents=True, exist_ok=True)
-    name = dest_name if dest_name else path.name
-    dest = dest_folder / name
-    if dest.exists():
-        stem, suffix = Path(name).stem, Path(name).suffix
-        counter = 1
-        while dest.exists():
-            dest = dest_folder / f"{stem}_{counter}{suffix}"
-            counter += 1
-    try:
-        shutil.move(str(path), str(dest))
-        return True
-    except Exception as e:
-        logger.error("DUPLIC", f"Could not move {path.name} - {e}")
-        return False
-
-
-def _build_rename_map(to_handle: list[Path], keep_path: Path | None) -> dict[Path, str]:
-    """Work out the target filename for each duplicate about to be moved.
-
-    - keep_path is not None (a copy is being kept in the source): every
-      moved duplicate is renamed to the kept file's name + a number,
-      e.g. keep "foo.png" -> duplicates "foo_1.png", "foo_2.png", ...
-    - keep_path is None (all copies are being moved, none kept): the first
-      duplicate found keeps its own name unchanged, and the rest are
-      renamed after it with a number, e.g. "bar.png", "bar_1.png",
-      "bar_2.png", ...
-    """
-    rename_map: dict[Path, str] = {}
-    if not to_handle:
-        return rename_map
-
-    if keep_path is not None:
-        base_stem = keep_path.stem
-        for i, p in enumerate(to_handle, start=1):
-            rename_map[p] = f"{base_stem}_{i}{p.suffix}"
-    else:
-        base_stem = to_handle[0].stem
-        rename_map[to_handle[0]] = f"{base_stem}{to_handle[0].suffix}"
-        for i, p in enumerate(to_handle[1:], start=1):
-            rename_map[p] = f"{base_stem}_{i}{p.suffix}"
-
-    return rename_map
-
-
 # ---------------------------------------------------------------------------
 # Main module class
 # ---------------------------------------------------------------------------
 
 class FilterDuplicateContents:
-    DUPLICATES_DIR = "_duplicates_"
-
     def __init__(self, config: Config, file_manager: FileManager):
         self.config       = config
         self.file_manager = file_manager
@@ -243,7 +183,6 @@ class FilterDuplicateContents:
             logger.warning("DUPLIC",
                 f"Keep strategy '{self.keep}' is no longer available - using '{KEEP_OLDEST}'")
             self.keep = KEEP_OLDEST
-        self.duplicate_action : str = cfg.get("DuplicateAction", ACTION_MOVE_RENAME)
         self.use_cache   : bool = cfg.get("UseCache",   True)
 
         # One row per folder to scan. A row is a real path or a game folder
@@ -288,12 +227,10 @@ class FilterDuplicateContents:
     def _process_folder(self, folder_path: Path) -> None:
         # Every kind of content is looked at in every folder: a card's kind
         # follows from the file itself, not from where it is.
-        duplicates_root = folder_path / self.DUPLICATES_DIR
 
         logger.line()
         logger.info("DUPLIC", f"Scanning        : {folder_path}")
         logger.info("DUPLIC", f"Keep strategy   : {self.keep}")
-        logger.info("DUPLIC", f"Duplicate action: {self.duplicate_action}")
         logger.info("DUPLIC", f"Use cache       : {self.use_cache}")
 
         # ------------------------------------------------------------------
@@ -304,10 +241,6 @@ class FilterDuplicateContents:
 
         for p in folder_path.rglob("*"):
             if not p.is_file():
-                continue
-            # Skip _duplicates_/ folders - this folder's own, and the ones an
-            # earlier pass left inside a subfolder that is also listed.
-            if self.DUPLICATES_DIR in p.relative_to(folder_path).parts:
                 continue
             suffix = p.suffix.lower()
             if suffix == ".png":
@@ -466,35 +399,17 @@ class FilterDuplicateContents:
             keep_path = _select_keep(group_paths, self.keep)
             to_handle = [p for p in group_paths if p != keep_path]
 
-            if keep_path:
-                logger.info("DUPLIC", f"Keeping : {keep_path.name}")
-
-            rename_map: dict[Path, str] = {}
-            if self.duplicate_action == ACTION_MOVE_RENAME:
-                rename_map = _build_rename_map(to_handle, keep_path)
+            logger.info("DUPLIC", f"Keeping : {keep_path.name}")
 
             for path in to_handle:
-                if self.duplicate_action == ACTION_DELETE:
-                    if _send_to_bin(path):
-                        logger.removed("DUPLIC", path.name)
-                        counts[category] += 1
-                else:
-                    dest = duplicates_root / category
-                    dest_name = rename_map.get(path)
-                    if _move_to_folder(path, dest, dest_name=dest_name):
-                        if dest_name and dest_name != path.name:
-                            logger.success("DUPLIC",
-                                f"Moved to _duplicates_/{category}/: {path.name} -> {dest_name}")
-                        else:
-                            logger.success("DUPLIC",
-                                f"Moved to _duplicates_/{category}/: {path.name}")
-                        counts[category] += 1
+                if _send_to_bin(path):
+                    logger.removed("DUPLIC", path.name)
+                    counts[category] += 1
 
         logger.line()
-        action = "Deleted" if self.duplicate_action == ACTION_DELETE else "Moved"
         logger.success(
             "DUPLIC",
-            f"{action} - chara: {counts['chara']}, "
+            f"Sent to the Recycle Bin - chara: {counts['chara']}, "
             f"coordinate: {counts['coordinate']}, "
             f"scene: {counts['scene']}, "
             f"overlays: {counts['overlays']}, "

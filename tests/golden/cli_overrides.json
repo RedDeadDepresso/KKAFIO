@@ -3903,7 +3903,6 @@
        "$game:coordinate",
        "/cfg/mods"
       ],
-      "duplicate_action": "Delete",
       "keep": "Newest",
       "use_cache": false
      },
@@ -3932,7 +3931,6 @@
     {
      "attrs": {
       "content_dirs": [],
-      "duplicate_action": "Delete",
       "keep": "Newest",
       "use_cache": false
      },
@@ -3980,7 +3978,6 @@
        "$game:coordinate",
        "/cfg/mods"
       ],
-      "duplicate_action": "Delete",
       "keep": "Newest",
       "use_cache": false
      },
@@ -4007,9 +4004,7 @@
    "S_content_dirs",
    "--game-folders",
    "--keep",
-   "None",
-   "--action",
-   "move-rename",
+   "Newest",
    "--use-cache"
   ],
   "result": {
@@ -4019,8 +4014,7 @@
       "content_dirs": [
        "S_content_dirs"
       ],
-      "duplicate_action": "Move & Rename",
-      "keep": "None",
+      "keep": "Newest",
       "use_cache": true
      },
      "class": "FilterDuplicateContents",
@@ -4047,8 +4041,6 @@
    "--game-folders",
    "--keep",
    "First alphabetically",
-   "--action",
-   "delete",
    "--no-use-cache"
   ],
   "result": {
@@ -12609,115 +12601,6 @@
        "$game:mods",
        "$game:Overlays"
       ],
-      "duplicate_action": "Delete",
-      "keep": "Oldest",
-      "use_cache": true
-     },
-     "class": "FilterDuplicateContents",
-     "enabled": true,
-     "kind": "task",
-     "run_kwargs": {},
-     "task": "FilterDuplicateContents"
-    }
-   ],
-   "outcome": {
-    "error": null,
-    "exit": null
-   }
-  },
-  "world": "default"
- },
- "filter-duplicate-contents --action=delete": {
-  "argv": [
-   "filter-duplicate-contents",
-   "--action",
-   "delete"
-  ],
-  "result": {
-   "events": [
-    {
-     "attrs": {
-      "content_dirs": [
-       "$game:charaFemale",
-       "$game:charaMale",
-       "$game:scene",
-       "$game:coordinate",
-       "$game:mods",
-       "$game:Overlays"
-      ],
-      "duplicate_action": "Delete",
-      "keep": "Oldest",
-      "use_cache": true
-     },
-     "class": "FilterDuplicateContents",
-     "enabled": true,
-     "kind": "task",
-     "run_kwargs": {},
-     "task": "FilterDuplicateContents"
-    }
-   ],
-   "outcome": {
-    "error": null,
-    "exit": null
-   }
-  },
-  "world": "default"
- },
- "filter-duplicate-contents --action=move": {
-  "argv": [
-   "filter-duplicate-contents",
-   "--action",
-   "move"
-  ],
-  "result": {
-   "events": [
-    {
-     "attrs": {
-      "content_dirs": [
-       "$game:charaFemale",
-       "$game:charaMale",
-       "$game:scene",
-       "$game:coordinate",
-       "$game:mods",
-       "$game:Overlays"
-      ],
-      "duplicate_action": "Move",
-      "keep": "Oldest",
-      "use_cache": true
-     },
-     "class": "FilterDuplicateContents",
-     "enabled": true,
-     "kind": "task",
-     "run_kwargs": {},
-     "task": "FilterDuplicateContents"
-    }
-   ],
-   "outcome": {
-    "error": null,
-    "exit": null
-   }
-  },
-  "world": "default"
- },
- "filter-duplicate-contents --action=move-rename": {
-  "argv": [
-   "filter-duplicate-contents",
-   "--action",
-   "move-rename"
-  ],
-  "result": {
-   "events": [
-    {
-     "attrs": {
-      "content_dirs": [
-       "$game:charaFemale",
-       "$game:charaMale",
-       "$game:scene",
-       "$game:coordinate",
-       "$game:mods",
-       "$game:Overlays"
-      ],
-      "duplicate_action": "Move & Rename",
       "keep": "Oldest",
       "use_cache": true
      },
@@ -12746,7 +12629,6 @@
     {
      "attrs": {
       "content_dirs": [],
-      "duplicate_action": "Delete",
       "keep": "Oldest",
       "use_cache": true
      },
@@ -12777,7 +12659,6 @@
       "content_dirs": [
        "S_content_dirs"
       ],
-      "duplicate_action": "Delete",
       "keep": "Oldest",
       "use_cache": true
      },
@@ -12842,7 +12723,6 @@
        "$game:mods",
        "$game:Overlays"
       ],
-      "duplicate_action": "Delete",
       "keep": "Oldest",
       "use_cache": true
      },
@@ -12878,7 +12758,6 @@
        "$game:mods",
        "$game:Overlays"
       ],
-      "duplicate_action": "Delete",
       "keep": "Oldest",
       "use_cache": true
      },
@@ -12909,7 +12788,6 @@
       "content_dirs": [
        "S_input"
       ],
-      "duplicate_action": "Delete",
       "keep": "Oldest",
       "use_cache": true
      },
@@ -12945,7 +12823,6 @@
        "$game:mods",
        "$game:Overlays"
       ],
-      "duplicate_action": "Delete",
       "keep": "First alphabetically",
       "use_cache": true
      },
@@ -12981,7 +12858,6 @@
        "$game:mods",
        "$game:Overlays"
       ],
-      "duplicate_action": "Delete",
       "keep": "Last alphabetically",
       "use_cache": true
      },
@@ -13017,44 +12893,7 @@
        "$game:mods",
        "$game:Overlays"
       ],
-      "duplicate_action": "Delete",
       "keep": "Newest",
-      "use_cache": true
-     },
-     "class": "FilterDuplicateContents",
-     "enabled": true,
-     "kind": "task",
-     "run_kwargs": {},
-     "task": "FilterDuplicateContents"
-    }
-   ],
-   "outcome": {
-    "error": null,
-    "exit": null
-   }
-  },
-  "world": "default"
- },
- "filter-duplicate-contents --keep=None": {
-  "argv": [
-   "filter-duplicate-contents",
-   "--keep",
-   "None"
-  ],
-  "result": {
-   "events": [
-    {
-     "attrs": {
-      "content_dirs": [
-       "$game:charaFemale",
-       "$game:charaMale",
-       "$game:scene",
-       "$game:coordinate",
-       "$game:mods",
-       "$game:Overlays"
-      ],
-      "duplicate_action": "Delete",
-      "keep": "None",
       "use_cache": true
      },
      "class": "FilterDuplicateContents",
@@ -13089,7 +12928,6 @@
        "$game:mods",
        "$game:Overlays"
       ],
-      "duplicate_action": "Delete",
       "keep": "Oldest",
       "use_cache": true
      },
@@ -13124,7 +12962,6 @@
        "$game:mods",
        "$game:Overlays"
       ],
-      "duplicate_action": "Delete",
       "keep": "Oldest",
       "use_cache": false
      },
@@ -13159,7 +12996,6 @@
        "$game:mods",
        "$game:Overlays"
       ],
-      "duplicate_action": "Delete",
       "keep": "Oldest",
       "use_cache": true
      },
@@ -13190,7 +13026,6 @@
       "content_dirs": [
        "S_input"
       ],
-      "duplicate_action": "Delete",
       "keep": "Oldest",
       "use_cache": true
      },
@@ -13217,9 +13052,7 @@
    "S_content_dirs",
    "--game-folders",
    "--keep",
-   "None",
-   "--action",
-   "move-rename",
+   "Newest",
    "--use-cache"
   ],
   "result": {
@@ -13229,8 +13062,7 @@
       "content_dirs": [
        "S_content_dirs"
       ],
-      "duplicate_action": "Move & Rename",
-      "keep": "None",
+      "keep": "Newest",
       "use_cache": true
      },
      "class": "FilterDuplicateContents",
@@ -13257,8 +13089,6 @@
    "--game-folders",
    "--keep",
    "First alphabetically",
-   "--action",
-   "delete",
    "--no-use-cache"
   ],
   "result": {

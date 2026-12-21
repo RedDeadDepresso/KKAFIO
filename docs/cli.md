@@ -48,7 +48,6 @@ kkafio_cli filter-duplicate-contents [--input DIR]
                              [--chara-dir DIR] [--scene-dir DIR] [--coord-dir DIR]
                              [--mods-dir DIR] [--overlays-dir DIR] [--game-folders]
                              [--keep STRATEGY]
-                             [--action move-rename|move|delete]
                              [--use-cache | --no-use-cache]
 
 kkafio_cli install-contents   [--input PATH ...]

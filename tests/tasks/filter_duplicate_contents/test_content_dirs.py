@@ -13,7 +13,7 @@ from kkafio.tasks.filter_duplicate_contents import FilterDuplicateContents
 def _task(tmp_path, dirs, game=None):
     cfg = SimpleNamespace(
         game_path=game or {},
-        filter_duplicate_contents={"ContentDirs": dirs, "Keep": "Oldest", "DuplicateAction": "Move",
+        filter_duplicate_contents={"ContentDirs": dirs, "Keep": "Oldest",
                                    "UseCache": False},
     )
     return FilterDuplicateContents(cfg, None)
@@ -24,6 +24,20 @@ def _mod(folder: Path, name: str, data: bytes = b"same mod") -> Path:
     p = folder / name
     p.write_bytes(data)
     return p
+
+
+@pytest.fixture(autouse=True)
+def binned(monkeypatch):
+    """Stand in for the Recycle Bin: remember what was sent there."""
+    sent = []
+
+    def fake(path):
+        sent.append(path)
+        path.unlink()
+        return True
+
+    monkeypatch.setattr("kkafio.tasks.filter_duplicate_contents._send_to_bin", fake)
+    return sent
 
 
 def test_tokens_resolve_against_the_current_game_path(tmp_path):
@@ -45,23 +59,22 @@ def test_a_file_shared_by_two_folders_is_not_a_duplicate(tmp_path):
     a, b = _mod(one, "a.zipmod"), _mod(two, "b.zipmod")
     _task(tmp_path, [str(one), str(two)]).run()
     assert a.exists() and b.exists()
-    assert not (one / "_duplicates_").exists() and not (two / "_duplicates_").exists()
 
 
-def test_duplicates_inside_one_folder_stay_in_that_folder(tmp_path):
+def test_only_duplicates_inside_one_folder_are_binned(tmp_path, binned):
     one, two = tmp_path / "one", tmp_path / "two"
     _mod(one, "a.zipmod"); _mod(one, "a2.zipmod"); _mod(two, "b.zipmod")
     _task(tmp_path, [str(one), str(two)]).run()
-    assert len(list((one / "_duplicates_" / "mods").glob("*.zipmod"))) == 1
-    assert (two / "b.zipmod").exists() and not (two / "_duplicates_").exists()
+    assert len(binned) == 1 and binned[0].parent == one
+    assert (two / "b.zipmod").exists()
 
 
-def test_game_folder_rows_and_missing_folders(tmp_path):
+def test_game_folder_rows_and_missing_folders(tmp_path, binned):
     mods = tmp_path / "game" / "mods"
     _mod(mods, "a.zipmod"); _mod(mods, "a2.zipmod")
     # the missing Studio folder is skipped, not an error
     _task(tmp_path, ["$game:scene", "$game:mods"], {"mods": mods}).run()
-    assert (mods / "_duplicates_" / "mods").is_dir()
+    assert len(binned) == 1
     with pytest.raises(InputError):
         _task(tmp_path, [str(tmp_path / "nope")]).run()
     with pytest.raises(InputError):

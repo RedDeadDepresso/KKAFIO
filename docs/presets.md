@@ -29,7 +29,7 @@ The preset enables **Filter & Convert KKS Cards** with the staging folder as inp
 
 ### Step 3 — Deduplicate _(optional)_
 
-The preset enables **Filter Duplicate Contents** with the staging folder as input, and already turns on **Delete Duplicates**, sending duplicates straight to the recycle bin instead of moving them to `_duplicates_/`.
+The preset enables **Filter Duplicate Contents** with the staging folder as input, which sends duplicates to the recycle bin.
 
 ### Step 4 — Download missing mods _(optional)_
 

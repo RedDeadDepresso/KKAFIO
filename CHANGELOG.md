@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Removed
+
+- **Filter Duplicate Contents**: the **Duplicate Action** option (CLI: `--action`). Duplicates are now always sent to the Recycle Bin.
+- **Filter Duplicate Contents**: the **None** keep strategy, and the skipping of `_duplicates_` folders (also in Review Similar Characters).
+
 ### Added
 
 - **Compress Card Textures** — the single input folder is replaced by **Input Paths**, a list of folders and/or single PNG files (CLI: `--input PATH`, repeatable). Folders are compressed with KoiCardTexTool's `batch` command as before; a single file is compressed with `compress <in> <out> [max_size] [mode]` into `<name>[zip].png` next to it. Existing configs need the list set again.

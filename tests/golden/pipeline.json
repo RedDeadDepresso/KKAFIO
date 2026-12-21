@@ -404,7 +404,6 @@
        "$game:mods",
        "$game:Overlays"
       ],
-      "duplicate_action": "Delete",
       "keep": "Oldest",
       "use_cache": true
      },
@@ -1037,7 +1036,6 @@
        "$game:mods",
        "$game:Overlays"
       ],
-      "duplicate_action": "Delete",
       "keep": "Oldest",
       "use_cache": true
      },

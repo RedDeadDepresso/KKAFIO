@@ -38,7 +38,7 @@ from kkafio.core.logger import logger
 from kkafio.dialogs.similar_chara import ReviewGroup
 from kkafio.tasks.base_task import BaseTask, resolve_chara_dirs
 from kkafio.tasks.filter_duplicate_contents import (
-    KEEP_FIRST_LEX, KEEP_LAST_LEX, KEEP_NEWEST, KEEP_NONE, KEEP_OLDEST,
+    KEEP_FIRST_LEX, KEEP_LAST_LEX, KEEP_NEWEST, KEEP_OLDEST,
     PNG_CACHE_FILE, _load_duplic_cache, _save_duplic_cache, _select_keep, _tiebreak,
 )
 
@@ -58,6 +58,7 @@ MODES = (MODE_COVER, MODE_NAME, MODE_FILENAME)
 # Contents has, plus the two file-size ones (removed there, wanted here).
 # ---------------------------------------------------------------------------
 
+KEEP_NONE     = "None"                # select every card in the group
 KEEP_BIGGEST  = "Biggest file size"
 KEEP_SMALLEST = "Smallest file size"
 
@@ -77,6 +78,8 @@ def keep_choices() -> tuple[tuple[str, str], ...]:
 
 def select_keep(paths: list[Path], keep: str) -> Path | None:
     """The card to keep out of `paths` under strategy `keep`, or None to keep none."""
+    if keep == KEEP_NONE:
+        return None
     if keep in (KEEP_BIGGEST, KEEP_SMALLEST):
         sizes = {p: p.stat().st_size for p in paths}
         best = (max if keep == KEEP_BIGGEST else min)(sizes.values())
@@ -115,7 +118,6 @@ def _norm(text: str) -> str:
 # ---------------------------------------------------------------------------
 
 CACHE_FILE = "kkafio_similar_chara_cache.json"   # per scanned folder
-_SKIP_DIR = "_duplicates_"                        # where Filter Duplicate Contents puts copies
 
 
 @dataclass
@@ -128,7 +130,7 @@ class _Card:
 
 def _iter_pngs(root: Path):
     for dirpath, dirnames, filenames in os.walk(root):
-        dirnames[:] = sorted(d for d in dirnames if d != _SKIP_DIR)
+        dirnames[:] = sorted(dirnames)
         for name in sorted(filenames):
             if name.lower().endswith(".png"):
                 yield Path(dirpath, name)

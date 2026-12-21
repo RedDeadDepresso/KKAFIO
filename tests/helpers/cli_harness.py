@@ -420,7 +420,7 @@ def configured_tasks() -> list[dict]:
           KKSAction=opt_select("Delete"), ExtractArchive=sw(False)),
         t("FilterDuplicateContents",
           ContentDirs=opt_folder_list("/cfg/chara", "$game:coordinate", "/cfg/mods"), UseCache=sw(False),
-          KeepStrategy=opt_select("Newest"), DuplicateAction=opt_select("Delete")),
+          KeepStrategy=opt_select("Newest")),
         t("DownloadMissingMods", MissingModsInputPaths=opt_path_list("/cfg/chara", "/cfg/one.png"), SideloaderModpack=opt_select("All"),
           ModSources=opt_ordered_checkbox(["Telegram", "Mega", "Drive"], ["Mega", "Telegram"]),
           UseTelegramChatLinks=sw(False), TelegramChatLinks=opt_text("cfg-chat"), UseCache=sw(False), OnFailedModDownloads=opt_checkbox("CopyToClipboard"),

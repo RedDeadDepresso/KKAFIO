@@ -297,10 +297,6 @@
       "default_case": "Oldest",
       "cases": [
         {
-          "name": "None",
-          "label": "$option.KeepStrategy.case.None.label"
-        },
-        {
           "name": "Newest",
           "label": "$option.KeepStrategy.case.Newest.label"
         },
@@ -315,26 +311,6 @@
         {
           "name": "First alphabetically",
           "label": "$option.KeepStrategy.case.First alphabetically.label"
-        }
-      ]
-    },
-    "DuplicateAction": {
-      "type": "select",
-      "label": "$option.DuplicateAction.label",
-      "description": "$option.DuplicateAction.description",
-      "default_case": "Delete",
-      "cases": [
-        {
-          "name": "Move",
-          "label": "$option.DuplicateAction.case.Move.label"
-        },
-        {
-          "name": "Move & Rename",
-          "label": "$option.DuplicateAction.case.Move & Rename.label"
-        },
-        {
-          "name": "Delete",
-          "label": "$option.DuplicateAction.case.Delete.label"
         }
       ]
     },
@@ -1389,7 +1365,6 @@
       "option": [
         "ContentDirs",
         "KeepStrategy",
-        "DuplicateAction",
         "UseCache"
       ]
     },

@@ -182,8 +182,6 @@ def _create_backup_folders_override(args: argparse.Namespace) -> dict[str, Any]:
     return out
 
 
-_DUPLICATE_ACTIONS = {"move-rename": "Move & Rename", "move": "Move", "delete": "Delete"}
-
 _SIMILARITY_MODES = {"cover": "Similar cover", "name": "Same name", "filename": "Similar filename"}
 
 
@@ -795,8 +793,7 @@ TASK_SPECS: tuple[TaskSpec, ...] = (
             "Every directory is scanned on its own: a card that exists in two of them is not "
             "treated as a duplicate. "
             "Duplicates are identified by content (not filename). "
-            "By default they are moved to a _duplicates_/ subfolder and renamed. "
-            "With --action delete they are sent to the recycle bin instead."
+            "Duplicates are sent to the recycle bin."
         ),
         target="kkafio.tasks.filter_duplicate_contents:FilterDuplicateContents",
         prepare=_filter_duplicates_prepare,
@@ -816,15 +813,8 @@ TASK_SPECS: tuple[TaskSpec, ...] = (
                        + ", ".join(GAME_DIRS) + ". Repeat for several; can be mixed with --content-dir"),
             GameFolders((), lists={"ContentDirs": ALL_GAME_DIR_TOKENS}),
             Value("--keep", key="Keep", metavar="STRATEGY", default=None,
-                  choices=['None', 'Newest', 'Oldest', 'Last alphabetically', 'First alphabetically'],
+                  choices=['Newest', 'Oldest', 'Last alphabetically', 'First alphabetically'],
                   help="Which copy to keep as the original (overrides config)"),
-            Value("--action", key="DuplicateAction", transform=_DUPLICATE_ACTIONS.__getitem__,
-                  choices=["move-rename", "move", "delete"], default=None,
-                  help="What to do with duplicates (overrides config). 'move-rename' (default) "
-                       "moves duplicates to _duplicates_/ and renames them after the kept copy "
-                       "(or the first duplicate found, if --keep is 'None'), "
-                       "with a number suffix. 'move' moves them to _duplicates_/ keeping their "
-                       "original filenames. 'delete' sends them straight to the recycle bin."),
             Toggle("use-cache", key="UseCache",
                    help="Cache file hashes to speed up repeat scans (overrides config)",
                    off_help="Disable cache and re-hash every file (overrides config)"),

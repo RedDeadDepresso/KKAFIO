@@ -16,7 +16,7 @@ from kkafio.dialogs.similar_chara import (
 )
 from kkafio.tasks import review_similar_chara as rsc
 from kkafio.tasks.filter_duplicate_contents import (
-    KEEP_FIRST_LEX, KEEP_LAST_LEX, KEEP_NEWEST, KEEP_NONE, KEEP_OLDEST,
+    KEEP_FIRST_LEX, KEEP_LAST_LEX, KEEP_NEWEST, KEEP_OLDEST,
 )
 
 
@@ -119,11 +119,10 @@ def test_cover_groups_use_perceptual_hash(tmp_path):
     assert [_names(g) for g in groups] == [["a.png", "a_resaved.png"]]
 
 
-def test_scanner_only_returns_chara_cards_and_skips_duplicates_folder(tmp_path):
+def test_scanner_only_returns_chara_cards(tmp_path):
     _card(tmp_path / "chara.png")
     (tmp_path / "scene.png").write_bytes(_png("h") + b"\x00KStudio\x00" + "【KoiKatuChara】".encode())
     (tmp_path / "plain.png").write_bytes(_png("h"))
-    _card(tmp_path / "_duplicates_" / "chara" / "old.png")
     cards = rsc._Scanner(rsc.MODE_FILENAME, use_cache=False).scan([tmp_path])
     assert [c.path.name for c in cards] == ["chara.png"]
 
@@ -166,7 +165,7 @@ def test_select_keep_covers_every_strategy(tmp_path):
     assert rsc.select_keep(paths, KEEP_OLDEST) == big
     assert rsc.select_keep(paths, KEEP_LAST_LEX) == big
     assert rsc.select_keep(paths, KEEP_FIRST_LEX) == mid
-    assert rsc.select_keep(paths, KEEP_NONE) is None
+    assert rsc.select_keep(paths, rsc.KEEP_NONE) is None
 
 
 def test_select_keep_ties_resolve_to_last_name(tmp_path):
@@ -257,7 +256,7 @@ def test_undo_steps_back_one_auto_select_at_a_time(tmp_path):
     state, _ = _state(tmp_path)
     state.apply_keep(rsc.KEEP_BIGGEST)
     first = [list(row) for row in state.selected]
-    state.apply_keep(KEEP_NONE)                          # replaces the first result
+    state.apply_keep(rsc.KEEP_NONE)                          # replaces the first result
     assert state.selected_count() == 5
     state.undo_auto()
     assert state.selected == first                       # back to the first auto-select
@@ -282,7 +281,7 @@ def test_auto_select_that_changes_nothing_is_not_undoable(tmp_path):
 
 def test_keep_none_selects_every_card_and_is_reported_as_full_groups(tmp_path):
     state, _ = _state(tmp_path)
-    state.apply_keep(KEEP_NONE)
+    state.apply_keep(rsc.KEEP_NONE)
     assert state.selected_count() == 5 and state.fully_selected_groups() == [0, 1]
     state.set_selected(0, 0, False)
     assert state.fully_selected_groups() == [1]
