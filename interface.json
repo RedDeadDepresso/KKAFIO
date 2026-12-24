@@ -203,11 +203,15 @@
       ]
     },
     "Convert": {
-      "type": "switch",
+      "type": "select",
       "label": "$option.Convert.label",
       "description": "$option.Convert.description",
-      "default_case": "No",
+      "default_case": "Auto",
       "cases": [
+        {
+          "name": "Auto",
+          "label": "$option.Convert.case.Auto.label"
+        },
         {
           "name": "Yes",
           "label": "$option.Convert.case.Yes.label"
@@ -222,8 +226,12 @@
       "type": "select",
       "label": "$option.KKAction.label",
       "description": "$option.KKAction.description",
-      "default_case": "Keep",
+      "default_case": "Auto",
       "cases": [
+        {
+          "name": "Auto",
+          "label": "$option.KKAction.case.Auto.label"
+        },
         {
           "name": "Keep",
           "label": "$option.KKAction.case.Keep.label"
@@ -242,8 +250,12 @@
       "type": "select",
       "label": "$option.KKSAction.label",
       "description": "$option.KKSAction.description",
-      "default_case": "Keep",
+      "default_case": "Auto",
       "cases": [
+        {
+          "name": "Auto",
+          "label": "$option.KKSAction.case.Auto.label"
+        },
         {
           "name": "Keep",
           "label": "$option.KKSAction.case.Keep.label"

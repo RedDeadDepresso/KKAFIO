@@ -6,8 +6,8 @@ Task commands (arguments override config; omit to use config value):
     kkafio_cli run
     kkafio_cli install-contents [--input DIR]
     kkafio_cli uninstall-contents  [--input DIR]
-    kkafio_cli filter-convert-kks        [--input PATH ...] [--convert | --no-convert]
-                             [--kk-action {Keep,Move,Delete}] [--kks-action {Keep,Move,Delete}]
+    kkafio_cli filter-convert-kks        [--input PATH ...] [--convert [Auto|Yes|No] | --no-convert]
+                             [--kk-action {Auto,Keep,Move,Delete}] [--kks-action {Auto,Keep,Move,Delete}]
     kkafio_cli create-backup [--output DIR] [--filename NAME]
                              [--mods | --no-mods]
                              [--userdata | --no-userdata]

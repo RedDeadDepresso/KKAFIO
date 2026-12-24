@@ -39,7 +39,8 @@ kkafio_cli create-backup  [--output DIR] [--filename NAME]
 
 kkafio_cli filter-convert-kks [--input PATH ...]
                                 [--filter | --no-filter]
-                                [--convert | --no-convert]
+                                [--convert [Auto|Yes|No] | --no-convert]
+                                [--kk-action {Auto,Keep,Move,Delete}] [--kks-action {Auto,Keep,Move,Delete}]
                                 [--extract-archive | --no-extract-archive]
 
 kkafio_cli delete-duplicate-contents [--input DIR]

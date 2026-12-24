@@ -22,12 +22,29 @@ Convert    — produce a KK-compatible copy of each KKS card / scene. The copy
 
 KKAction   — what to do with every KK/KKSP card / KK scene found (including
             any KKS card or scene just converted to KK by the option above):
-              • Keep   — do nothing, leave it where it is (default)
+              • Keep   — do nothing, leave it where it is
               • Move   — move it into _KK_card_/
               • Delete — send it to the Recycle Bin
 
 KKSAction  — the same three choices, applied to the original KKS cards and
             scenes (never to their converted copies, which KKAction covers).
+
+Auto       — each of the three options also has an Auto case (the default),
+            which depends on the Game Type:
+
+                        Koikatsu / Koikatsu Party        Koikatsu Sunshine
+              Convert   convert KKS cards that have no   off
+                        KK copy, and every KKS scene
+              KKAction  keep                             delete KK/KKSP cards
+                                                         that have a KKS copy
+              KKSAction delete                           keep
+
+            "Copy" means the same character saved by the other game (see
+            kkafio.cards.chara.copies), looked for among every card of the run
+            plus the ones already sorted into _KK_card_ / _KKS_card_. So that
+            Auto never removes the only version of something, KKAction keeps a
+            card whose KKS copy is itself being deleted, and KKSAction keeps a
+            card or scene that failed to convert.
 
 InputPaths — the list of what to process. Each row is either a folder (scanned
             recursively, archives extracted), one PNG file (processed as it
@@ -44,6 +61,7 @@ from pathlib import Path
 
 from send2trash import send2trash
 
+from kkafio.cards.chara.copies import CopyIndex, copy_signature
 from kkafio.cards.classifier import CardType, get_card_type, is_mod_archive
 from kkafio.cards.scenes.kks_scene import convert_kks_scene
 from kkafio.cards.scenes.scene_version import (
@@ -52,7 +70,7 @@ from kkafio.cards.scenes.scene_version import (
     read_scene_version,
     SceneNotKKSError,
 )
-from kkafio.core.config import Config
+from kkafio.core.config import Config, GameType
 from kkafio.core.errors import InputError
 from kkafio.core.file_manager import FileManager
 from kkafio.core.logger import logger
@@ -64,6 +82,9 @@ ACTION_KEEP   = "Keep"
 ACTION_MOVE   = "Move"
 
 ACTION_DELETE = "Delete"
+
+# The extra case of Convert, KKAction and KKSAction: decide by Game Type.
+AUTO = "Auto"
 
 
 # Output folders this task creates. Excluded from the next run's scan so
@@ -83,9 +104,9 @@ class FilterConvertKKS:
     def __init__(self, config: Config, file_manager: FileManager):
         self.config          = config
         self.file_manager    = file_manager
-        self.convert          = self.config.filter_convert_kks.get("Convert", False)
-        self.kk_action        = self.config.filter_convert_kks.get("KKAction", ACTION_KEEP)
-        self.kks_action       = self.config.filter_convert_kks.get("KKSAction", ACTION_KEEP)
+        core = getattr(self.config, "config_data", {}).get("Core", {})
+        self.is_sunshine      = core.get("GameType") == GameType.KOIKATSU_SUNSHINE.value
+        self._resolve_options()
         self.extract_archive  = self.config.filter_convert_kks.get("ExtractArchive", True)
         # One row per thing to process: a folder or a single PNG file.
         paths = self.config.filter_convert_kks.get("InputPaths", [])
@@ -93,6 +114,31 @@ class FilterConvertKKS:
             paths = [paths]
         self.input_paths: list[str] = [str(p).strip() for p in paths if p and str(p).strip()]
         self._reset_totals()
+
+    def _resolve_options(self) -> None:
+        """Read Convert / KKAction / KKSAction and settle what Auto means for this
+        game type. Only "delete KK cards that have a KKS copy" can't be settled
+        up front: kk_action stays AUTO for it."""
+        cfg = self.config.filter_convert_kks
+        convert = cfg.get("Convert", AUTO)
+        if isinstance(convert, bool):  # saved while Convert was still a switch
+            convert = "Yes" if convert else "No"
+        self.convert_missing_only = convert == AUTO
+        self.convert = convert == "Yes" or (convert == AUTO and not self.is_sunshine)
+
+        self.kk_action = cfg.get("KKAction", AUTO)
+        if self.kk_action == AUTO and not self.is_sunshine:
+            self.kk_action = ACTION_KEEP
+
+        kks_action = cfg.get("KKSAction", AUTO)
+        self.kks_auto = kks_action == AUTO
+        if self.kks_auto:
+            kks_action = ACTION_KEEP if self.is_sunshine else ACTION_DELETE
+        self.kks_action = kks_action
+
+    @property
+    def _needs_copy_matching(self) -> bool:
+        return (self.convert and self.convert_missing_only) or self.kk_action == AUTO
 
     # ------------------------------------------------------------------
     # Card-type helpers
@@ -191,14 +237,21 @@ class FilterConvertKKS:
             return None
 
     # Category labels, in the order the final summary lists them.
-    _CATEGORIES = ("KKS card", "KK/KKSP card", "KKS scene", "converted KK scene")
+    _CATEGORIES = ("KKS card", "KK/KKSP card", "KK/KKSP card with a KKS copy",
+                   "KKS scene", "converted KK scene")
 
     def _reset_totals(self) -> None:
         """Clear the counters accumulated across the recursion."""
+        # In a run that matches copies, batches wait here until every card has
+        # been seen; None means "process each batch as soon as it is found".
+        self._pending: list[tuple[list[Path], Path]] | None = None
+        self._kk_copies = CopyIndex()
+        self._kks_copies = CopyIndex()
         self._totals: dict = {
             "folders": 0, "files": 0,
             "converted_cards": 0, "failed_cards": 0,
             "converted_scenes": 0, "failed_scenes": 0,
+            "has_kk_copy": 0,
             # label -> {"found": n, "ok": n, "action": str, "dest": str}
             "categories": {},
         }
@@ -263,6 +316,9 @@ class FilterConvertKKS:
         if t["files"]:
             logger.info("TOTAL", f"{t['files']} file(s) processed")
         if self.convert:
+            if t["has_kk_copy"]:
+                logger.info("TOTAL", f"{t['has_kk_copy']} KKS card(s) already had a KK copy "
+                                     "(not converted)")
             if t["converted_cards"] or t["failed_cards"]:
                 logger.success("TOTAL", f"[{t['converted_cards']}] KKS card(s) converted to KK"
                                + (f"  ({t['failed_cards']} failed)" if t["failed_cards"] else ""))
@@ -399,12 +455,23 @@ class FilterConvertKKS:
             logger.info("SCRIPT", "KK: Koikatsu / KKSP: Koikatsu Special / KKS: Koikatsu Sunshine "
                                   "(scenes are handled by version: KKS scene = 1.1.0.0+)")
 
+        if self.convert_missing_only or self.kk_action == AUTO or self.kks_auto:
+            game = "Koikatsu Sunshine" if self.is_sunshine else "Koikatsu"
+            logger.info("SCRIPT", f"Auto ({game}): Convert {'on' if self.convert else 'off'}, "
+                        f"KK cards: {'delete those with a KKS copy' if self.kk_action == AUTO else self.kk_action}, "
+                        f"KKS cards: {self.kks_action}")
+        if self._needs_copy_matching:
+            self._pending = []
+
         for folder in folders:
             self._run_folder(folder, base_path=folder, top_level=True)
         for archive in archives:
             self._run_archive(archive)
         if files and not nothing_to_filter:
             self._run_files(files)
+
+        if self._pending is not None:
+            self._process_pending()
 
         # Once the whole list is done, log the totals across all of it.
         if not nothing_to_filter:
@@ -480,9 +547,63 @@ class FilterConvertKKS:
             return
         self._process_pngs(png_list, base_path)
 
+    def _process_pending(self) -> None:
+        """Index every card of the run by signature, then process the batches.
+        A KK card and its KKS copy may sit in different folders or rows, so
+        nothing can be decided until all of them have been listed."""
+        batches, self._pending = self._pending, None
+        # The same file can be listed twice (a row inside another row).
+        seen: set[str] = set()
+        unique: list[tuple[list[Path], Path]] = []
+        for png_list, base_path in batches:
+            kept = []
+            for png in png_list:
+                key = os.path.normcase(os.path.abspath(png))
+                if key not in seen:
+                    seen.add(key)
+                    kept.append(png)
+            if kept:
+                unique.append((kept, base_path))
+
+        logger.line()
+        logger.info("SCRIPT", "Matching KK and KKS copies of each character")
+        # Cards an earlier run already sorted count as copies, but are not touched.
+        for base_path in dict.fromkeys(base for _, base in batches):
+            for name in sorted(_OUTPUT_FOLDER_NAMES):
+                for png in (base_path / name).rglob("*.png"):
+                    self._index_card(png, include_kks=True)
+        # A KKS card that is about to be deleted doesn't justify deleting its KK copy.
+        for png_list, _ in unique:
+            for png in png_list:
+                self._index_card(png, include_kks=self.kks_action != ACTION_DELETE)
+
+        for png_list, base_path in unique:
+            logger.line()
+            logger.info("FOLDER", f"{len(png_list)} PNG file(s) under {base_path.name}")
+            self._process_pngs(png_list, base_path)
+
+    def _index_card(self, png: Path, include_kks: bool) -> None:
+        try:
+            data = png.read_bytes()
+        except OSError:
+            return  # reported when the batch is processed
+        card_type = get_card_type(data)
+        if card_type in (CardType.KK, CardType.KKSP):
+            # Only Convert looks KK copies up.
+            if self.convert:
+                self._kk_copies.add(copy_signature(data, png.name))
+        elif card_type == CardType.KKS:
+            # Only KKAction looks KKS copies up.
+            if include_kks and self.kk_action == AUTO:
+                self._kks_copies.add(copy_signature(data, png.name))
+
     def _process_pngs(self, png_list: list[Path], base_path: Path) -> None:
         """Classify, convert and sort `png_list`; `base_path` is where the
         _KK_card_ / _KKS_card_ folders are created."""
+        if self._pending is not None:
+            self._pending.append((png_list, base_path))
+            return
+
         kks_cards: list[Path] = []   # KKS character cards
         kk_cards:  list[Path] = []   # KK / KKSP character cards
         kks_scenes: list[Path] = []  # KKS Studio scenes
@@ -510,25 +631,38 @@ class FilterConvertKKS:
         # 2. Convert KKS -> KK, if enabled. Each converted copy is written
         # next to its source and joins kk_cards, so KKAction below applies
         # to it exactly like any other KK card.
+        failed_cards: list[Path] = []
         if self.convert and kks_cards:
-            converted = 0
+            converted = skipped = 0
             for card in kks_cards:
+                signature = None
+                if self.convert_missing_only:
+                    signature = copy_signature(card.read_bytes(), card.name)
+                    if self._kk_copies.has_copy(signature):
+                        logger.info("SCRIPT", f"{card.name}: already has a KK copy, not converted")
+                        skipped += 1
+                        continue
                 new_card = self._patch_kks_to_kk(card)
                 if new_card is not None:
                     if new_card not in kk_cards:  # a previous run's copy is already listed
                         kk_cards.append(new_card)
                     converted += 1
+                    self._kk_copies.add(signature)  # a second identical KKS card needs none
+                else:
+                    failed_cards.append(card)
             self._totals["converted_cards"] += converted
-            self._totals["failed_cards"] += len(kks_cards) - converted
+            self._totals["failed_cards"] += len(failed_cards)
+            self._totals["has_kk_copy"] += skipped
             logger.success("SCRIPT", f"[{converted}] KKS card(s) converted to KK")
-            if converted < len(kks_cards):
+            if failed_cards:
                 logger.warning("SCRIPT",
-                    f"[{len(kks_cards) - converted}] KKS card(s) could not be converted")
+                    f"[{len(failed_cards)}] KKS card(s) could not be converted")
 
         # 2b. Same for KKS scenes: the converted copy is a KK scene, so it
         # joins kk_scenes and is handled by KKAction; the original KKS scene
         # is handled by KKSAction.
         kk_scenes: list[Path] = []
+        failed_scenes: list[Path] = []
         if self.convert and kks_scenes:
             converted = 0
             for scene in kks_scenes:
@@ -536,6 +670,8 @@ class FilterConvertKKS:
                 if new_scene is not None:
                     kk_scenes.append(new_scene)
                     converted += 1
+                else:
+                    failed_scenes.append(scene)
             self._totals["converted_scenes"] += converted
             self._totals["failed_scenes"] += len(kks_scenes) - converted
             logger.success("SCRIPT", f"[{converted}] KKS scene(s) converted to KK")
@@ -543,10 +679,32 @@ class FilterConvertKKS:
                 logger.warning("SCRIPT",
                     f"[{len(kks_scenes) - converted}] KKS scene(s) could not be converted")
 
-        # 3. Run KKSAction / KKAction, unless left at Keep.
+        # 3. Run KKSAction / KKAction, unless left at Keep. Auto never deletes
+        # a KKS original whose conversion failed: it is the only version.
+        if self.kks_auto and self.kks_action == ACTION_DELETE:
+            for path in failed_cards + failed_scenes:
+                logger.warning("SCRIPT", f"{path.name}: kept, because it was not converted")
+            kks_cards = [c for c in kks_cards if c not in failed_cards]
+            kks_scenes = [s for s in kks_scenes if s not in failed_scenes]
         self._apply_action(kks_cards, self.kks_action, base_path, "_KKS_card_", "KKS card")
-        self._apply_action(kk_cards,  self.kk_action,  base_path, "_KK_card_",  "KK/KKSP card")
+        self._apply_kk_action(kk_cards, base_path)
         if kks_scenes:
             self._apply_action(kks_scenes, self.kks_action, base_path, "_KKS_card_", "KKS scene")
         if kk_scenes:
-            self._apply_action(kk_scenes,  self.kk_action,  base_path, "_KK_card_",  "converted KK scene")
+            # Auto's deletion is about character cards only.
+            action = ACTION_KEEP if self.kk_action == AUTO else self.kk_action
+            self._apply_action(kk_scenes, action, base_path, "_KK_card_", "converted KK scene")
+
+    def _apply_kk_action(self, kk_cards: list[Path], base_path: Path) -> None:
+        if self.kk_action != AUTO:
+            self._apply_action(kk_cards, self.kk_action, base_path, "_KK_card_", "KK/KKSP card")
+            return
+        duplicates, others = [], []
+        for card in kk_cards:
+            signature = copy_signature(card.read_bytes(), card.name)
+            (duplicates if self._kks_copies.has_copy(signature) else others).append(card)
+        if duplicates:
+            self._apply_action(duplicates, ACTION_DELETE, base_path, "_KK_card_",
+                               "KK/KKSP card with a KKS copy")
+        if others or not duplicates:
+            self._apply_action(others, ACTION_KEEP, base_path, "_KK_card_", "KK/KKSP card")

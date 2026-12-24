@@ -253,13 +253,17 @@ TASK_SPECS: tuple[TaskSpec, ...] = (
                   metavar="PATH", default=None,
                   help="Folder to scan, a single PNG file, or a .zip/.rar/.7z archive to extract and scan; "
                        "repeat for several (default: InputPaths from config)"),
-            Toggle("convert", key="Convert",
-                   help="Produce a KK-compatible copy of each KKS card and scene, saved next to its original "
-                        "(then sorted/kept by --kk-action, not --kks-action)"),
-            Value("--kk-action", key="KKAction", choices=["Keep", "Move", "Delete"], default=None,
-                  help="What to do with KK/KKSP cards found (including converted KKS card/scene copies). Default: Keep"),
-            Value("--kks-action", key="KKSAction", choices=["Keep", "Move", "Delete"], default=None,
-                  help="What to do with the original KKS cards and scenes found. Default: Keep"),
+            Value("--convert", key="Convert", nargs="?", const="Yes", choices=["Auto", "Yes", "No"],
+                  default=None,
+                  help="Produce a KK-compatible copy of each KKS card and scene, saved next to its original "
+                       "(then sorted/kept by --kk-action, not --kks-action). Auto: off for Koikatsu Sunshine; "
+                       "otherwise only cards without a KK copy, and all scenes. No value means Yes"),
+            Value("--no-convert", key="Convert", dest="convert", action="store_const", const="No",
+                  help="Same as --convert No"),
+            Value("--kk-action", key="KKAction", choices=["Auto", "Keep", "Move", "Delete"], default=None,
+                  help="What to do with KK/KKSP cards found (including converted KKS card/scene copies). Auto: keep for Koikatsu; for Sunshine delete cards that have a KKS copy. Default: Auto"),
+            Value("--kks-action", key="KKSAction", choices=["Auto", "Keep", "Move", "Delete"], default=None,
+                  help="What to do with the original KKS cards and scenes found. Auto: delete for Koikatsu, keep for Sunshine. Default: Auto"),
             Toggle("extract-archive", key="ExtractArchive"),
         ),
     ),
