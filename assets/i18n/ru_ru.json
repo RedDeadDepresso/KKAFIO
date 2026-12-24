@@ -356,12 +356,12 @@
   "task.ExtractCharaFromScenes.description": "Сохраняет персонажей из сцен Studio как карточки. Карточки сохраняются в пользовательскую папку персонажей, а если она пуста — в папки female/male игры",
   "task.DeleteUnusedMods.label": "✂️ Удалить неиспользуемые моды",
   "task.DeleteUnusedMods.description": "Отправить в корзину zipmod, которые не используются ни одной карточкой персонажа, сцены или наряда (моды Sideloader Modpack и записи списка исключений сохраняются)",
-  "preset.DownloadFilterAndInstall.label": "📥 Загрузка, фильтрация и установка",
+  "preset.DownloadFilterAndInstall.label": "📥 Установка нового контента",
   "preset.DownloadFilterAndInstall.description": "Скачать новый контент, отфильтровать и конвертировать карточки KKS, убрать дубликаты, скачать недостающие моды, сжать текстуры и установить всё за один проход",
   "preset.OrganizeInstalledContents.label": "🗂️ Организация установленного контента",
   "preset.OrganizeInstalledContents.description": "Убрать дубликаты контента, сгруппировать и переименовать установленных персонажей и скачать недостающие для них моды",
   "preset.ExportInstalledContents.label": "📤 Экспорт установленного контента",
   "preset.ExportInstalledContents.description": "Заархивировать карточки вместе с их модами и экспортировать дополнительные моды по GUID — чтобы поделиться установленным контентом с другими игроками",
-  "preset.ContextMenuTasks.label": "🖱️ Задачи контекстного меню",
+  "preset.ContextMenuTasks.label": "🖱️ Настройка контекстного меню",
   "preset.ContextMenuTasks.description": "Содержит все задачи контекстного меню проводника. Полезно для его настройки"
 }

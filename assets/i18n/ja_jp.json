@@ -356,12 +356,12 @@
   "task.ExtractCharaFromScenes.description": "スタジオシーン内のキャラクターをキャラカードとして保存します。保存先はカスタムキャラディレクトリ。空の場合はゲームの女/男キャラフォルダに保存します",
   "task.DeleteUnusedMods.label": "✂️ 未使用MODを削除",
   "task.DeleteUnusedMods.description": "キャラ・シーン・コーディネートのいずれのカードにも使われていないzipmodをごみ箱に送る（Sideloader Modpackのmodと例外リストの項目は保持）",
-  "preset.DownloadFilterAndInstall.label": "📥 ダウンロード・フィルター・インストール",
+  "preset.DownloadFilterAndInstall.label": "📥 新しいコンテンツをインストール",
   "preset.DownloadFilterAndInstall.description": "新規コンテンツのダウンロード、KKSカードのフィルター・変換、重複の削除、不足MODの取得、テクスチャ圧縮、インストールを一度にまとめて実行する",
   "preset.OrganizeInstalledContents.label": "🗂️ インストール済みコンテンツを整理",
   "preset.OrganizeInstalledContents.description": "重複コンテンツを除外し、インストール済みキャラクターのグループ化・リネームを行い、不足しているMODをダウンロードする",
   "preset.ExportInstalledContents.label": "📤 インストール済みコンテンツをエクスポート",
   "preset.ExportInstalledContents.description": "MODを同梱してカードをアーカイブし、さらに追加のMODをGUIDでエクスポートして、インストール済みコンテンツを他のユーザーと共有できるようにする",
-  "preset.ContextMenuTasks.label": "🖱️ コンテキストメニューのタスク",
+  "preset.ContextMenuTasks.label": "🖱️ コンテキストメニューの設定",
   "preset.ContextMenuTasks.description": "エクスプローラーのコンテキストメニューにあるすべてのタスクを含みます。メニューの設定に便利です"
 }

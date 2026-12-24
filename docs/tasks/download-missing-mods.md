@@ -2,7 +2,7 @@
 
 Finds all mods referenced by installed character cards, Studio scenes, and/or coordinate cards that are not present in the installed or downloaded mods directory, then downloads them into the downloaded mods directory automatically.
 
-See the **📥 Download, Filter & Install** preset for the staging-folder configuration, or the **🗂️ Organize Installed Contents** preset for checking mods on cards you already have installed.
+See the **📥 Install New Content** preset for the staging-folder configuration, or the **🗂️ Organize Installed Content** preset for checking mods on cards you already have installed.
 
 - **Step 1 — Mods cache:** Scans the installed mods directory and the downloaded mods directory (once, if they are the same folder) and builds a cache of all installed mod GUIDs in each.
 - **Step 2 — Content scan:** Scans every folder in **Cards to Scan** recursively (and every PNG file listed on its own) for characters, Studio scenes and coordinate cards, collecting every mod GUID they reference. Each type's results are cached separately for subsequent runs. A PNG that is none of these is skipped.

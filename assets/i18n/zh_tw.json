@@ -356,12 +356,12 @@
   "task.ExtractCharaFromScenes.description": "將 Studio 場景中的角色儲存為角色卡。儲存到自訂角色目錄；若為空則儲存到遊戲的女/男角色資料夾",
   "task.DeleteUnusedMods.label": "✂️ 刪除未使用的模組",
   "task.DeleteUnusedMods.description": "將沒有被任何角色卡、場景或衣裝卡使用的 zipmod 傳送到資源回收筒（Sideloader Modpack 模組和例外清單中的項目會保留）",
-  "preset.DownloadFilterAndInstall.label": "📥 下載、篩選並安裝",
+  "preset.DownloadFilterAndInstall.label": "📥 安裝新內容",
   "preset.DownloadFilterAndInstall.description": "下載新內容、篩選並轉換 KKS 卡片、去除重複項、取得缺少的模組、壓縮紋理，並一次完成安裝",
   "preset.OrganizeInstalledContents.label": "🗂️ 整理已安裝內容",
   "preset.OrganizeInstalledContents.description": "篩除重複內容，將已安裝的角色分組、重新命名，並下載它們仍缺少的模組",
   "preset.ExportInstalledContents.label": "📤 匯出已安裝內容",
   "preset.ExportInstalledContents.description": "將卡片與其內建的模組一起封裝成壓縮檔，並依 GUID 匯出其他模組，方便將已安裝內容分享給其他玩家",
-  "preset.ContextMenuTasks.label": "🖱️ 右鍵選單任務",
+  "preset.ContextMenuTasks.label": "🖱️ 右鍵選單設定",
   "preset.ContextMenuTasks.description": "包含右鍵選單中的所有任務，便於設定右鍵選單"
 }

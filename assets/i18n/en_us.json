@@ -356,12 +356,12 @@
   "task.ExtractCharaFromScenes.description": "Save the characters in Studio scenes as character cards. Cards go to the Custom Chara Directory, or to the game's female/male chara folders if it is empty",
   "task.DeleteUnusedMods.label": "✂️ Delete Unused Mods",
   "task.DeleteUnusedMods.description": "Send zipmods that no character, scene or coordinate card uses to Recycle Bin (Sideloader Modpack mods and exception-list entries are kept)",
-  "preset.DownloadFilterAndInstall.label": "📥 Download, Filter & Install",
+  "preset.DownloadFilterAndInstall.label": "📥 Install New Content",
   "preset.DownloadFilterAndInstall.description": "Download new content, filter and convert KKS cards, remove duplicates, grab missing mods, compress textures, and install everything in one pass",
-  "preset.OrganizeInstalledContents.label": "🗂️ Organize Installed Contents",
+  "preset.OrganizeInstalledContents.label": "🗂️ Organize Installed Content",
   "preset.OrganizeInstalledContents.description": "Filter out duplicate content, group and rename installed characters, and download any mods they're still missing",
-  "preset.ExportInstalledContents.label": "📤 Export Installed Contents",
+  "preset.ExportInstalledContents.label": "📤 Export Installed Content",
   "preset.ExportInstalledContents.description": "Archive cards with their mods bundled in and export additional mods by GUID, ready to share your installed content with other players",
-  "preset.ContextMenuTasks.label": "🖱️ Context Menu Tasks",
+  "preset.ContextMenuTasks.label": "🖱️ Context Menu Setup",
   "preset.ContextMenuTasks.description": "Contains every task of the Explorer context menu — useful for setting it up"
 }

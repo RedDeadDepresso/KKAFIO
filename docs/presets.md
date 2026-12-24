@@ -2,7 +2,7 @@
 
 Presets are one-click bundles that check a fixed set of tasks and preconfigure their settings for you — pick one from the preset dropdown instead of ticking tasks and filling in each one's options by hand. Every task, checked or not, keeps whatever settings the preset put in it, so you can still enable, disable, or edit any of them afterward; a preset only sets the starting point.
 
-## 📥 Download, Filter & Install
+## 📥 Install New Content
 
 Checks Download Contents → Filter & Convert KKS Cards → Delete Duplicate Contents → Download Missing Mods → Compress Card Textures → Install Contents. The full download-to-install pipeline: pull down new cards, convert any KKS ones and remove duplicates, grab whatever mods they need, shrink their textures, then install everything into the game.
 
@@ -66,7 +66,7 @@ To get to either folder quickly — the game folder for Delete Cards via the con
 
 Once you're happy with what got installed, that same folder component dropdown also has a **Clear Contents** option — pick it on the staging folder's Directory field to send everything left in the staging folder to the recycle bin, ready for the next batch.
 
-## 🗂️ Organize Installed Contents
+## 🗂️ Organize Installed Content
 
 Checks Delete Duplicate Contents → Group Characters → Rename Characters. Download Missing Mods is left unchecked. For tidying up cards you already have installed: clear out duplicates, sort characters into folders, and rename them.
 
@@ -95,14 +95,12 @@ All **Mod Sources** (Google Drive, Mega, Telegram, Gofile, Catbox, MediaFire, Pi
 
 KKAFIO scans your installed chara cards, scenes, and coordinates, finds any missing mod GUIDs, downloads missing Sideloader Modpack mods from BetterRepack, and (if any **Mod Sources** are checked) downloads any remaining mods from Google Drive, Mega or Telegram.
 
-## 📤 Export Installed Contents
+## 📤 Export Installed Content
 
 Archive Cards and Export Mods are both left unchecked — they serve different purposes, so enable whichever one matches what you're doing rather than running both: Archive Cards bundles selected cards together with their required mods, while Export Mods pulls any additional mods out by GUID. Use this preset for packaging up your installed content to share with someone else.
 
-## ⚡ All Tasks
+## 🖱️ Context Menu Setup
 
-Doesn't check everything for you to run in one go — it's mostly used to quickly set up every task's settings on a tab in the GUI, most commonly so they're all configured and ready before [registering the context menu](getting-started/context-menu.md). Most workflows above are a better fit for everyday use.
+Use this preset to configure the settings used by the [context menu](getting-started/context-menu.md). It adds the tasks in one tab, all unchecked, so you can set their options in one pass rather than run them as a batch.
 
-If you're setting this up for the context menu, right-click its tab in the GUI and choose **Use in Explorer Context Menu** — this makes the tab easier to keep track of, and means the context menu reads settings from that tab specifically rather than falling back to whichever tab happens to be first.
-
-If you're only setting this up for the context menu, you can remove **Create Backup**, **Download Contents**, **Export Mods**, and **Delete Unused Mods** — none of the four appear in the [context menu](getting-started/context-menu.md), so there's nothing there that reads their settings.
+When KKAFIO first creates the preset tabs, this one is automatically marked for the Explorer context menu. To mark it yourself, or to use another tab, right-click the tab in the GUI and choose **Use in Explorer Context Menu**.

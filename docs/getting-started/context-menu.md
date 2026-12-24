@@ -35,4 +35,4 @@ It first removes any existing KKAFIO menu entries, then asks you to pick a langu
 
 Run `kkafio_setup.bat` and choose **Unregister context menu** to remove all entries without registering new ones.
 
-**Tip:** the **⚡ All Tasks** [preset](../presets.md) is an easy way to get every task showing up in the GUI at once, so you can configure all of them on your marked tab in one pass before registering the context menu.
+**Tip:** the **🖱️ Context Menu Setup** [preset](../presets.md#context-menu-setup) adds the tasks whose settings the context menu reads, so you can configure them on one tab before registering it.

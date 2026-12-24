@@ -356,12 +356,12 @@
   "task.ExtractCharaFromScenes.description": "스튜디오 씬의 캐릭터를 캐릭터 카드로 저장합니다. 사용자 지정 캐릭터 디렉터리에 저장되며, 비어 있으면 게임의 여성/남성 캐릭터 폴더에 저장됩니다",
   "task.DeleteUnusedMods.label": "✂️ 미사용 모드 삭제",
   "task.DeleteUnusedMods.description": "어떤 캐릭터, 씬, 코디 카드에서도 사용하지 않는 zipmod를 휴지통으로 보냅니다 (Sideloader Modpack 모드와 예외 목록 항목은 유지)",
-  "preset.DownloadFilterAndInstall.label": "📥 다운로드·필터링·설치",
+  "preset.DownloadFilterAndInstall.label": "📥 새 콘텐츠 설치",
   "preset.DownloadFilterAndInstall.description": "새 콘텐츠 다운로드, KKS 카드 필터링·변환, 중복 제거, 누락된 모드 가져오기, 텍스처 압축, 설치까지 한 번에 실행합니다",
   "preset.OrganizeInstalledContents.label": "🗂️ 설치된 콘텐츠 정리",
   "preset.OrganizeInstalledContents.description": "중복 콘텐츠를 제거하고, 설치된 캐릭터를 그룹화·이름 변경하고, 아직 누락된 모드를 다운로드합니다",
   "preset.ExportInstalledContents.label": "📤 설치된 콘텐츠 내보내기",
   "preset.ExportInstalledContents.description": "모드가 포함된 카드를 압축 보관하고, 추가 모드를 GUID로 내보내어 설치된 콘텐츠를 다른 사용자와 공유할 수 있도록 합니다",
-  "preset.ContextMenuTasks.label": "🖱️ 컨텍스트 메뉴 작업",
+  "preset.ContextMenuTasks.label": "🖱️ 컨텍스트 메뉴 설정",
   "preset.ContextMenuTasks.description": "탐색기 컨텍스트 메뉴의 모든 작업을 포함합니다. 메뉴를 설정할 때 유용합니다"
 }

@@ -4,6 +4,7 @@
 
 ### Changed
 
+- Presets are renamed to **Install New Content**, **Organize Installed Content**, **Export Installed Content** and **Context Menu Setup**.
 - **Filter Duplicate Contents** is renamed to **Delete Duplicate Contents** (CLI: `delete-duplicate-contents`; config key: `DeleteDuplicateContents`). Saved settings for this task need to be set again, and the context-menu entries registered again.
 
 ### Removed
