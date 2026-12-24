@@ -25,6 +25,7 @@ EXPECTED = {
     "RenameChara": {"CharaDir"},
     "GroupScenes": {"SceneDir"},
     "GroupChara": {"CharaDir"},
+    "ExtractCharaFromScenes": {"CharaDir"},
     "DeleteDuplicateContent": {"ContentDirs"},
 }
 

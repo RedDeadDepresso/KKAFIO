@@ -100,8 +100,12 @@ def test_every_byte_flip_and_truncation_is_caught_or_harmless(tmp_path, monkeypa
             continue
         assert got == (full or []), f"byte {i - png_end} flipped"
     assert refused > 50                          # structure bytes really are detected
+    no_tail = good.rfind(b"\x04KKEx")            # ends at the scene mark: a valid scene without plugin data
     for cut in range(png_end + 1, len(good), 3):
         p.write_bytes(good[:cut])
+        if cut == no_tail:
+            assert parsing.walk_scene(p).guids == parsing._scan_scene_full(p)
+            continue
         with pytest.raises(Exception):
             parsing.walk_scene(p)
 

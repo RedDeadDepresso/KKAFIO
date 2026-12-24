@@ -96,14 +96,16 @@
  "no content (archive)": {
   "exit": 1,
   "output": [
-   "ERROR    | ARCHV    | No character cards, coordinates, or scenes specified"
+   "ERROR    | ARCHV    | Not found: C:/KKAFIO/Downloads",
+   "ERROR    | ARCHV    | No character cards, coordinates, scenes, or folders specified"
   ],
   "traceback": null
  },
  "no content (delete) logs and returns": {
   "exit": 0,
   "output": [
-   "ERROR    | DELETE   | No character cards, coordinates, or scenes specified"
+   "ERROR    | DELETE   | Not found: C:/KKAFIO/Downloads",
+   "ERROR    | DELETE   | No character cards, coordinates, scenes, or folders specified"
   ],
   "traceback": null
  },
@@ -111,7 +113,7 @@
   "exit": 1,
   "output": [
    "ERROR    | ARCHV    | Not found: <ROOT>/x.png",
-   "ERROR    | ARCHV    | No files to archive"
+   "ERROR    | ARCHV    | No character cards, coordinates, scenes, or folders specified"
   ],
   "traceback": null
  },

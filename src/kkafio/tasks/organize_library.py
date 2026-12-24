@@ -166,7 +166,7 @@ class OrganizeLibrary(BaseTask):
                 dirs.append(str(d))
         return {
             "Enable": True,
-            "ContentPaths": [str(p) for p in paths],
+            "InputPaths": [str(p) for p in paths],
             "CheckSharedMods": self.check_shared_mods,
             "IncludeCoordinates": self.include_coordinates,
             "UseCache": self.use_cache,
@@ -212,7 +212,7 @@ class OrganizeLibrary(BaseTask):
         output_dir = self._archive_output_dir()
         return {
             "Enable": True,
-            "ContentPaths": [str(p) for p in paths],
+            "InputPaths": [str(p) for p in paths],
             "OutputPath": str(output_dir) if output_dir is not None else "",
             "Format": self.archive_format,
             "CombinedArchive": self.archive_combined,

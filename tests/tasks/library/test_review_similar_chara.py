@@ -360,7 +360,7 @@ def test_selected_cards_are_handed_to_delete_cards_with_this_tasks_options(tmp_p
 
     assert seen["groups"] == [["Rin.png", "Rin_1.png", "Rin_2.png"]]
     settings = delete_cards.call_args.kwargs["settings"]
-    assert settings["ContentPaths"] == [str(tmp_path / "Rin_1.png"), str(tmp_path / "Rin_2.png")]
+    assert settings["InputPaths"] == [str(tmp_path / "Rin_1.png"), str(tmp_path / "Rin_2.png")]
     assert (settings["CheckSharedMods"], settings["IncludeCoordinates"], settings["AutoResolve"],
             settings["ModsDir"]) == (True, False, False, "/my/mods")
     delete_cards.return_value.run.assert_called_once_with()
@@ -415,8 +415,8 @@ def test_unknown_mode_is_a_config_error(tmp_path):
 def test_delete_cards_accepts_explicit_settings():
     from kkafio.tasks.delete_cards import DeleteCards
     cfg = mock.Mock()
-    cfg.delete_cards = {"ContentPaths": ["from-config.png"], "CheckSharedMods": True}
-    own = DeleteCards(cfg, None, settings={"ContentPaths": ["mine.png"], "CheckSharedMods": False})
+    cfg.delete_cards = {"InputPaths": ["from-config.png"], "CheckSharedMods": True}
+    own = DeleteCards(cfg, None, settings={"InputPaths": ["mine.png"], "CheckSharedMods": False})
     assert own.content_paths == ["mine.png"] and own.check_shared_mods is False
     assert DeleteCards(cfg, None).content_paths == ["from-config.png"]
 

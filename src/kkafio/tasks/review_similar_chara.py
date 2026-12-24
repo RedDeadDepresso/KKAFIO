@@ -308,7 +308,7 @@ class ReviewSimilarChara(BaseTask):
     def _delete_cards_settings(self, selected: list[Path]) -> dict:
         settings = {k: self.cfg[k] for k in _DELETE_CARDS_KEYS if k in self.cfg}
         settings["Enable"] = True
-        settings["ContentPaths"] = [str(p) for p in selected]
+        settings["InputPaths"] = [str(p) for p in selected]
         # The shared-mod check must see every card that could still use a mod: the folders
         # reviewed here AND the game's own chara folders. Passing only CharaDir would make a
         # review of one subfolder (e.g. from the context menu) blind to cards elsewhere.

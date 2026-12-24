@@ -72,6 +72,9 @@ def _is_dialog_text_key(node: ast.JoinedStr) -> bool:
             and parts[2].value.id == "name")
 
 
+from kkafio.dialogs.library.info_dialog import SECTIONS
+
+
 def _expand_fstring(node: ast.JoinedStr, dialog_keys: set[str]) -> set[str]:
     """Every key a t(f"...{x.dialog_key}...") call can name, or dialog_text()'s t(f"{prefix}.{name}").
     Any other interpolation is refused, so a new dynamic key has to be taught here instead of
@@ -85,6 +88,9 @@ def _expand_fstring(node: ast.JoinedStr, dialog_keys: set[str]) -> set[str]:
         elif (isinstance(part, ast.FormattedValue)
               and isinstance(part.value, ast.Attribute) and part.value.attr == "dialog_key"):
             out = {o + k for o in out for k in dialog_keys}
+        elif (isinstance(part, ast.FormattedValue) and isinstance(part.value, ast.Name)
+              and part.value.id == "name" and out == {"dialog.info."}):
+            out = {o + section for o in out for section in SECTIONS}
         else:
             raise AssertionError(f"t() called with an f-string key this test can't resolve: {ast.unparse(node)}")
     return out

@@ -51,7 +51,8 @@ def _task(tmp_path, files, calls, **cfg):
     t = uc.UninstallContent.__new__(uc.UninstallContent)
     t.file_manager = FakeFM(files, calls)
     t.game_path = {"mods": str(tmp_path / "game" / "mods")}
-    t.input_path = tmp_path / "in"
+    (tmp_path / "in").mkdir(exist_ok=True)
+    t.input_paths = [str(tmp_path / "in")]
     t.do_chara = t.do_mods = t.do_coords = t.do_scenes = t.do_overlays = True
     t.check_shared_mods = cfg.get("check", True)
     t.use_cache = cfg.get("use_cache", True)

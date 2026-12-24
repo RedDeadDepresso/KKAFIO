@@ -36,7 +36,7 @@ class ArchiveCards(BaseTask):
         over to this one (Organize Library archives its queue this way)."""
         super().__init__(config, file_manager)
         cfg = settings if settings is not None else self.config.archive_cards
-        self.content_paths      : list[str] = cfg.get("ContentPaths", [])
+        self.content_paths      : list[str] = cfg.get("InputPaths", [])
         self.format             : str       = cfg.get("Format", "7z")
         self.auto_resolve       : bool      = cfg.get("AutoResolve", True)
         self.use_cache          : bool      = cfg.get("UseCache", True)

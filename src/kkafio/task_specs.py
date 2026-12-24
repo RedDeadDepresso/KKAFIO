@@ -41,12 +41,12 @@ def _content_type_toggles(*flags: str) -> tuple[Toggle, ...]:
 
 
 def _coalesce_context_menu(command: str, args: argparse.Namespace, overrides: dict[str, Any],
-                           *, default_output_dir: bool = False, key: str = "ContentPaths") -> bool:
+                           *, default_output_dir: bool = False, key: str = "InputPaths") -> bool:
     """Explorer runs the context-menu entry once per selected file; merge those
     simultaneous invocations into a single combined run.
 
     Returns ``False`` for every invocation but the one that owns the batch
-    (those must not run anything); for the owner, replaces ``ContentPaths`` with
+    (those must not run anything); for the owner, replaces ``InputPaths`` with
     the whole batch. With ``default_output_dir``, an unset output folder becomes
     the common parent of the selection (the cards are being combined into one
     archive, so each card's own folder is the wrong default).
@@ -430,9 +430,9 @@ TASK_SPECS: tuple[TaskSpec, ...] = (
         prepare=lambda args, ov: _coalesce_context_menu("delete-cards", args, ov),
         after_run=_pause_if_context_menu,
         options=(
-            Value("content", key="ContentPaths", ignore_blank=True, nargs="*", metavar="CONTENT",
+            Value("content", key="InputPaths", ignore_blank=True, nargs="*", metavar="CONTENT",
                   help="Character/coordinate/scene PNG files, or folders to scan for them "
-                       "(default: DeleteCards.ContentPaths from config)"),
+                       "(default: DeleteCards.InputPaths from config)"),
             Toggle("check-shared-mods", key="CheckSharedMods",
                    help="Before deleting a zipmod, verify no other installed character/scene/coordinate "
                         "still uses it (default: on)",
@@ -515,9 +515,9 @@ TASK_SPECS: tuple[TaskSpec, ...] = (
         prepare=lambda args, ov: _coalesce_context_menu("archive-cards", args, ov, default_output_dir=True),
         after_run=_pause_if_context_menu,
         options=(
-            Value("content", key="ContentPaths", ignore_blank=True, nargs="*", metavar="CONTENT",
+            Value("content", key="InputPaths", ignore_blank=True, nargs="*", metavar="CONTENT",
                   help="Character/coordinate/scene PNG files, or folders to scan for them "
-                       "(default: ArchiveCards.ContentPaths from config)"),
+                       "(default: ArchiveCards.InputPaths from config)"),
             Value("--format", key="Format", choices=["7z", "zip", "copy"], default=None,
                   help="Archive format, or 'copy' to copy the files flat into "
                        "a destination folder instead of archiving them "

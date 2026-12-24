@@ -319,7 +319,7 @@ def test_run_always_runs_the_llm_workflow(tmp_path):
         with mock.patch.object(group_chara, "resolve_chara_dirs", return_value=[tmp_path]), \
              mock.patch.object(group_chara.hint_language, "resolve", return_value="en_us"), \
              mock.patch.object(group_chara.GroupChara, "_run_llm",
-                               lambda self, f, h: calls.append("llm") or True):
+                               lambda self, f, h, p=None: calls.append("llm") or True):
             _task(tmp_path, **cfg).run()
     assert calls == ["llm", "llm"]
 

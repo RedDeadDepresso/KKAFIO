@@ -195,7 +195,7 @@ def test_trashed_cards_are_handed_to_delete_cards_with_the_downloaded_mods_dir(t
     with mock.patch("kkafio.tasks.delete_cards.DeleteCards", FakeDelete):
         shown["on_delete"]([tmp_path / "a.png", tmp_path / "b.png"])
     st = seen["settings"]
-    assert seen["ran"] and st["ContentPaths"] == [str(tmp_path / "a.png"), str(tmp_path / "b.png")]
+    assert seen["ran"] and st["InputPaths"] == [str(tmp_path / "a.png"), str(tmp_path / "b.png")]
     assert st["ModsDir"] == str(out) and st["AutoResolve"] is False
     assert st["CheckSharedMods"] is False and st["IncludeCoordinates"] is False and st["UseCache"] is False
     assert st["CoordDir"] == str(tmp_path / "c") and st["SceneDir"] == str(scenes)
@@ -242,7 +242,7 @@ def test_queued_cards_are_handed_to_archive_cards_with_the_archive_options(tmp_p
     with mock.patch("kkafio.tasks.archive_cards.ArchiveCards", FakeArchive):
         shown["on_archive"]([tmp_path / "a.png", tmp_path / "b.png"])
     st = seen["settings"]
-    assert seen["ran"] and st["ContentPaths"] == [str(tmp_path / "a.png"), str(tmp_path / "b.png")]
+    assert seen["ran"] and st["InputPaths"] == [str(tmp_path / "a.png"), str(tmp_path / "b.png")]
     assert st["OutputPath"] == str(dest) and st["Format"] == "zip" and st["CombinedArchive"] is False
     assert st["IncludeModpack"] is True and st["IncludeCoordinates"] is False and st["UseCache"] is False
     assert st["AutoResolve"] is False and st["ModsDir"] == str(mods) and st["CoordDir"] == str(tmp_path / "c")
@@ -259,7 +259,7 @@ def test_archive_cards_takes_its_settings_from_the_caller(tmp_path):
     from kkafio.tasks.archive_cards import ArchiveCards
     config = SimpleNamespace(archive_cards={"Format": "zip", "CombinedArchive": False})
     own = {"Format": "copy", "CombinedArchive": True, "OutputPath": "X", "IncludeModpack": True,
-           "IncludeCoordinates": False, "ContentPaths": ["a.png"], "AutoResolve": False}
+           "IncludeCoordinates": False, "InputPaths": ["a.png"], "AutoResolve": False}
     task = ArchiveCards(config, None, settings=own)
     assert (task.format, task.combined_archive, task.output_dir_str, task.include_modpack) == ("copy", True, "X", True)
     assert task.include_coordinates is False and task.content_paths == ["a.png"] and task.auto_resolve is False
@@ -279,7 +279,8 @@ def test_queued_scenes_are_handed_to_extract_characters_from_scenes(tmp_path):
     scenes = tmp_path / "s"
     scenes.mkdir()
     task = _task(tmp_path, game={"scene": scenes}, UseCache=False, ExtractFemale=True, ExtractMale=True,
-                 CharaDir="MyCharas")
+                 CharaDir=str(tmp_path / "MyCharas"))
+    (tmp_path / "MyCharas").mkdir()
     shown, _ = _run(task, tmp_path)
     seen = {}
 
@@ -294,7 +295,7 @@ def test_queued_scenes_are_handed_to_extract_characters_from_scenes(tmp_path):
         shown["on_extract"]([tmp_path / "a.png"])
     st = seen["settings"]
     assert seen["ran"] and st["ScenePaths"] == [str(tmp_path / "a.png")]
-    assert st["Female"] is True and st["Male"] is True and st["CharaDir"] == "MyCharas"
+    assert st["Female"] is True and st["Male"] is True and st["CharaDir"] == str(tmp_path / "MyCharas")
 
     # neither sex selected: nothing is extracted
     seen.clear()

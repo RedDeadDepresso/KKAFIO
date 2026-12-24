@@ -5,41 +5,51 @@
    "events": [
     {
      "attrs": {
+      "_kk_copies": "<CopyIndex>",
+      "_kks_copies": "<CopyIndex>",
+      "_pending": null,
       "_totals": {
        "categories": {},
        "converted_cards": 0,
        "converted_scenes": 0,
        "failed_cards": 0,
        "failed_scenes": 0,
-       "folders": 0
+       "files": 0,
+       "folders": 0,
+       "has_kk_copy": 0
       },
-      "convert": false,
+      "convert": true,
+      "convert_missing_only": true,
       "extract_archive": true,
+      "input_paths": [
+       "<ROOT>/shared"
+      ],
       "kk_action": "Keep",
-      "kks_action": "Keep"
+      "kks_action": "Delete",
+      "kks_auto": true
      },
      "class": "FilterConvertKKS",
      "enabled": true,
      "kind": "task",
      "run_kwargs": {},
      "section_reads": {
-      "InputPath": {
-       "__path__": "<ROOT>/shared"
-      }
+      "InputPaths": [
+       "<ROOT>/shared"
+      ]
      },
      "task": "FilterConvertKKS"
     },
     {
      "attrs": {
-      "__effective_input_path__": {
-       "__path__": "<ROOT>/other"
-      },
       "do_chara": true,
       "do_coords": true,
       "do_mods": true,
       "do_overlays": true,
       "do_scenes": true,
-      "extract_archive": true
+      "extract_archive": true,
+      "input_paths": [
+       "<ROOT>/other"
+      ]
      },
      "class": "InstallContent",
      "enabled": true,
@@ -60,41 +70,51 @@
    "events": [
     {
      "attrs": {
+      "_kk_copies": "<CopyIndex>",
+      "_kks_copies": "<CopyIndex>",
+      "_pending": null,
       "_totals": {
        "categories": {},
        "converted_cards": 0,
        "converted_scenes": 0,
        "failed_cards": 0,
        "failed_scenes": 0,
-       "folders": 0
+       "files": 0,
+       "folders": 0,
+       "has_kk_copy": 0
       },
-      "convert": false,
+      "convert": true,
+      "convert_missing_only": true,
       "extract_archive": true,
+      "input_paths": [
+       "<ROOT>/shared"
+      ],
       "kk_action": "Keep",
-      "kks_action": "Keep"
+      "kks_action": "Delete",
+      "kks_auto": true
      },
      "class": "FilterConvertKKS",
      "enabled": true,
      "kind": "task",
      "run_kwargs": {},
      "section_reads": {
-      "InputPath": {
-       "__path__": "<ROOT>/shared"
-      }
+      "InputPaths": [
+       "<ROOT>/shared"
+      ]
      },
      "task": "FilterConvertKKS"
     },
     {
      "attrs": {
-      "__effective_input_path__": {
-       "__path__": "<ROOT>/shared"
-      },
       "do_chara": true,
       "do_coords": true,
       "do_mods": true,
       "do_overlays": true,
       "do_scenes": true,
-      "extract_archive": true
+      "extract_archive": true,
+      "input_paths": [
+       "<ROOT>/shared"
+      ]
      },
      "class": "InstallContent",
      "enabled": true,
@@ -117,41 +137,51 @@
    "events": [
     {
      "attrs": {
+      "_kk_copies": "<CopyIndex>",
+      "_kks_copies": "<CopyIndex>",
+      "_pending": null,
       "_totals": {
        "categories": {},
        "converted_cards": 0,
        "converted_scenes": 0,
        "failed_cards": 0,
        "failed_scenes": 0,
-       "folders": 0
+       "files": 0,
+       "folders": 0,
+       "has_kk_copy": 0
       },
-      "convert": false,
+      "convert": true,
+      "convert_missing_only": true,
       "extract_archive": false,
+      "input_paths": [
+       "<ROOT>/shared"
+      ],
       "kk_action": "Keep",
-      "kks_action": "Keep"
+      "kks_action": "Delete",
+      "kks_auto": true
      },
      "class": "FilterConvertKKS",
      "enabled": true,
      "kind": "task",
      "run_kwargs": {},
      "section_reads": {
-      "InputPath": {
-       "__path__": "<ROOT>/shared"
-      }
+      "InputPaths": [
+       "<ROOT>/shared"
+      ]
      },
      "task": "FilterConvertKKS"
     },
     {
      "attrs": {
-      "__effective_input_path__": {
-       "__path__": "<ROOT>/shared"
-      },
       "do_chara": true,
       "do_coords": true,
       "do_mods": true,
       "do_overlays": true,
       "do_scenes": true,
-      "extract_archive": true
+      "extract_archive": true,
+      "input_paths": [
+       "<ROOT>/shared"
+      ]
      },
      "class": "InstallContent",
      "enabled": true,
@@ -172,41 +202,51 @@
    "events": [
     {
      "attrs": {
+      "_kk_copies": "<CopyIndex>",
+      "_kks_copies": "<CopyIndex>",
+      "_pending": null,
       "_totals": {
        "categories": {},
        "converted_cards": 0,
        "converted_scenes": 0,
        "failed_cards": 0,
        "failed_scenes": 0,
-       "folders": 0
+       "files": 0,
+       "folders": 0,
+       "has_kk_copy": 0
       },
-      "convert": false,
+      "convert": true,
+      "convert_missing_only": true,
       "extract_archive": true,
+      "input_paths": [
+       "<ROOT>/shared"
+      ],
       "kk_action": "Keep",
-      "kks_action": "Keep"
+      "kks_action": "Delete",
+      "kks_auto": true
      },
      "class": "FilterConvertKKS",
      "enabled": true,
      "kind": "task",
      "run_kwargs": {},
      "section_reads": {
-      "InputPath": {
-       "__path__": "<ROOT>/shared"
-      }
+      "InputPaths": [
+       "<ROOT>/shared"
+      ]
      },
      "task": "FilterConvertKKS"
     },
     {
      "attrs": {
-      "__effective_input_path__": {
-       "__path__": "<ROOT>/shared"
-      },
       "do_chara": true,
       "do_coords": true,
       "do_mods": true,
       "do_overlays": true,
       "do_scenes": true,
-      "extract_archive": false
+      "extract_archive": false,
+      "input_paths": [
+       "<ROOT>/shared"
+      ]
      },
      "class": "InstallContent",
      "enabled": true,
@@ -227,15 +267,15 @@
    "events": [
     {
      "attrs": {
-      "__effective_input_path__": {
-       "__path__": "<ROOT>/shared"
-      },
       "do_chara": true,
       "do_coords": true,
       "do_mods": true,
       "do_overlays": true,
       "do_scenes": true,
-      "extract_archive": true
+      "extract_archive": true,
+      "input_paths": [
+       "<ROOT>/shared"
+      ]
      },
      "class": "InstallContent",
      "enabled": true,
@@ -256,15 +296,15 @@
    "events": [
     {
      "attrs": {
-      "__effective_input_path__": {
-       "__path__": "<ROOT>/shared"
-      },
       "do_chara": true,
       "do_coords": true,
       "do_mods": true,
       "do_overlays": true,
       "do_scenes": true,
-      "extract_archive": true
+      "extract_archive": true,
+      "input_paths": [
+       "<ROOT>/shared"
+      ]
      },
      "class": "InstallContent",
      "enabled": true,
@@ -274,27 +314,37 @@
     },
     {
      "attrs": {
+      "_kk_copies": "<CopyIndex>",
+      "_kks_copies": "<CopyIndex>",
+      "_pending": null,
       "_totals": {
        "categories": {},
        "converted_cards": 0,
        "converted_scenes": 0,
        "failed_cards": 0,
        "failed_scenes": 0,
-       "folders": 0
+       "files": 0,
+       "folders": 0,
+       "has_kk_copy": 0
       },
-      "convert": false,
+      "convert": true,
+      "convert_missing_only": true,
       "extract_archive": true,
+      "input_paths": [
+       "<ROOT>/shared"
+      ],
       "kk_action": "Keep",
-      "kks_action": "Keep"
+      "kks_action": "Delete",
+      "kks_auto": true
      },
      "class": "FilterConvertKKS",
      "enabled": true,
      "kind": "task",
      "run_kwargs": {},
      "section_reads": {
-      "InputPath": {
-       "__path__": "<ROOT>/shared"
-      }
+      "InputPaths": [
+       "<ROOT>/shared"
+      ]
      },
      "task": "FilterConvertKKS"
     }
@@ -370,27 +420,52 @@
     },
     {
      "attrs": {
+      "include_private": true,
+      "output_path_str": "<HOME>/KKAFIO/Favorite Authors",
+      "sources": [
+       "Pixiv",
+       "Pawchive"
+      ]
+     },
+     "class": "ExportFavoriteAuthors",
+     "enabled": true,
+     "kind": "task",
+     "run_kwargs": {},
+     "task": "ExportFavoriteAuthors"
+    },
+    {
+     "attrs": {
+      "_kk_copies": "<CopyIndex>",
+      "_kks_copies": "<CopyIndex>",
+      "_pending": null,
       "_totals": {
        "categories": {},
        "converted_cards": 0,
        "converted_scenes": 0,
        "failed_cards": 0,
        "failed_scenes": 0,
-       "folders": 0
+       "files": 0,
+       "folders": 0,
+       "has_kk_copy": 0
       },
-      "convert": false,
+      "convert": true,
+      "convert_missing_only": true,
       "extract_archive": true,
+      "input_paths": [
+       "<ROOT>/work"
+      ],
       "kk_action": "Keep",
-      "kks_action": "Keep"
+      "kks_action": "Delete",
+      "kks_auto": true
      },
      "class": "FilterConvertKKS",
      "enabled": true,
      "kind": "task",
      "run_kwargs": {},
      "section_reads": {
-      "InputPath": {
-       "__path__": "<ROOT>/work"
-      }
+      "InputPaths": [
+       "<ROOT>/work"
+      ]
      },
      "task": "FilterConvertKKS"
     },
@@ -415,14 +490,12 @@
     },
     {
      "attrs": {
-      "chara_dir_str": "",
-      "content_types": [
-       "Chara",
-       "Scene",
-       "Coord"
-      ],
-      "coord_dir_str": "",
       "downloaded_mods_dir_str": "",
+      "input_paths": [
+       "<ROOT>/game/UserData/chara/female",
+       "<ROOT>/game/UserData/chara/male",
+       "<ROOT>/game/UserData/coordinate"
+      ],
       "installed_mods_dir_str": "",
       "mod_sources": [
        "Drive",
@@ -438,7 +511,6 @@
        "OpenReport",
        "CopyToClipboard"
       ],
-      "scene_dir_str": "",
       "telegram_chat_links_raw": "<str len=242 sha1=17248e1fe218>",
       "use_cache": true,
       "use_telegram_chat_links": true,
@@ -453,9 +525,9 @@
     {
      "attrs": {
       "delete_original": true,
-      "input_path_str": {
-       "__path__": "<ROOT>/work"
-      },
+      "input_paths": [
+       "<ROOT>/work"
+      ],
       "max_size_raw": 1024,
       "mode": "auto",
       "tool_path_str": "C:/KoiCardTexTool"
@@ -468,15 +540,15 @@
     },
     {
      "attrs": {
-      "__effective_input_path__": {
-       "__path__": "<ROOT>/work"
-      },
       "do_chara": true,
       "do_coords": true,
       "do_mods": true,
       "do_overlays": true,
       "do_scenes": true,
-      "extract_archive": true
+      "extract_archive": true,
+      "input_paths": [
+       "<ROOT>/work"
+      ]
      },
      "class": "InstallContent",
      "enabled": true,
@@ -488,15 +560,15 @@
     },
     {
      "attrs": {
-      "__effective_input_path__": {
-       "__path__": "<ROOT>/work"
-      },
       "check_shared_mods": true,
       "do_chara": true,
       "do_coords": true,
       "do_mods": true,
       "do_overlays": true,
       "do_scenes": true,
+      "input_paths": [
+       "<ROOT>/work"
+      ],
       "use_cache": true
      },
      "class": "UninstallContent",
@@ -565,6 +637,8 @@
       "check_shared_mods": true,
       "coord_dir_str": "",
       "downloaded_mods_dir_str": "",
+      "extract_female": true,
+      "extract_male": false,
       "include_coordinates": true,
       "installed_mods_dir_str": "",
       "scene_dir_str": "",
@@ -620,7 +694,9 @@
       "_modpack_skip_counts": {},
       "auto_resolve": true,
       "combined_archive": true,
-      "content_paths": [],
+      "content_paths": [
+       "C:/KKAFIO/Downloads"
+      ],
       "coord_dir_str": "",
       "format": "7z",
       "include_coordinates": true,
@@ -645,7 +721,9 @@
       "chara_dir_str": "",
       "chara_dirs_override": null,
       "check_shared_mods": true,
-      "content_paths": [],
+      "content_paths": [
+       "C:/KKAFIO/Downloads"
+      ],
       "coord_dir_str": "",
       "include_coordinates": true,
       "mods_dir_str": "",
@@ -713,6 +791,19 @@
      "kind": "task",
      "run_kwargs": {},
      "task": "DeleteUnusedMods"
+    },
+    {
+     "attrs": {
+      "chara_dir_str": "",
+      "female": true,
+      "male": false,
+      "scene_paths": []
+     },
+     "class": "ExtractCharaFromScenes",
+     "enabled": true,
+     "kind": "task",
+     "run_kwargs": {},
+     "task": "ExtractCharaFromScenes"
     }
    ],
    "outcome": {
@@ -728,6 +819,19 @@
     {
      "attrs": {
       "chara_dir_str": "",
+      "female": true,
+      "male": false,
+      "scene_paths": []
+     },
+     "class": "ExtractCharaFromScenes",
+     "enabled": true,
+     "kind": "task",
+     "run_kwargs": {},
+     "task": "ExtractCharaFromScenes"
+    },
+    {
+     "attrs": {
+      "chara_dir_str": "",
       "coord_dir_str": "",
       "exception_list_raw": "BetterPenetration/\nClo/\ncom.joan6694.dynamic_bone_collider",
       "mods_dir_str": "",
@@ -789,7 +893,9 @@
       "chara_dir_str": "",
       "chara_dirs_override": null,
       "check_shared_mods": true,
-      "content_paths": [],
+      "content_paths": [
+       "C:/KKAFIO/Downloads"
+      ],
       "coord_dir_str": "",
       "include_coordinates": true,
       "mods_dir_str": "",
@@ -809,7 +915,9 @@
       "_modpack_skip_counts": {},
       "auto_resolve": true,
       "combined_archive": true,
-      "content_paths": [],
+      "content_paths": [
+       "C:/KKAFIO/Downloads"
+      ],
       "coord_dir_str": "",
       "format": "7z",
       "include_coordinates": true,
@@ -877,6 +985,8 @@
       "check_shared_mods": true,
       "coord_dir_str": "",
       "downloaded_mods_dir_str": "",
+      "extract_female": true,
+      "extract_male": false,
       "include_coordinates": true,
       "installed_mods_dir_str": "",
       "scene_dir_str": "",
@@ -936,15 +1046,15 @@
     },
     {
      "attrs": {
-      "__effective_input_path__": {
-       "__path__": "<ROOT>/work"
-      },
       "check_shared_mods": true,
       "do_chara": true,
       "do_coords": true,
       "do_mods": true,
       "do_overlays": true,
       "do_scenes": true,
+      "input_paths": [
+       "<ROOT>/work"
+      ],
       "use_cache": true
      },
      "class": "UninstallContent",
@@ -955,15 +1065,15 @@
     },
     {
      "attrs": {
-      "__effective_input_path__": {
-       "__path__": "<ROOT>/work"
-      },
       "do_chara": true,
       "do_coords": true,
       "do_mods": true,
       "do_overlays": true,
       "do_scenes": true,
-      "extract_archive": true
+      "extract_archive": true,
+      "input_paths": [
+       "<ROOT>/work"
+      ]
      },
      "class": "InstallContent",
      "enabled": true,
@@ -974,9 +1084,9 @@
     {
      "attrs": {
       "delete_original": true,
-      "input_path_str": {
-       "__path__": "<ROOT>/work"
-      },
+      "input_paths": [
+       "<ROOT>/work"
+      ],
       "max_size_raw": 1024,
       "mode": "auto",
       "tool_path_str": "C:/KoiCardTexTool"
@@ -989,14 +1099,12 @@
     },
     {
      "attrs": {
-      "chara_dir_str": "",
-      "content_types": [
-       "Chara",
-       "Scene",
-       "Coord"
-      ],
-      "coord_dir_str": "",
       "downloaded_mods_dir_str": "",
+      "input_paths": [
+       "<ROOT>/game/UserData/chara/female",
+       "<ROOT>/game/UserData/chara/male",
+       "<ROOT>/game/UserData/coordinate"
+      ],
       "installed_mods_dir_str": "",
       "mod_sources": [
        "Drive",
@@ -1012,7 +1120,6 @@
        "OpenReport",
        "CopyToClipboard"
       ],
-      "scene_dir_str": "",
       "telegram_chat_links_raw": "<str len=242 sha1=17248e1fe218>",
       "use_cache": true,
       "use_telegram_chat_links": true,
@@ -1045,29 +1152,54 @@
     },
     {
      "attrs": {
+      "_kk_copies": "<CopyIndex>",
+      "_kks_copies": "<CopyIndex>",
+      "_pending": null,
       "_totals": {
        "categories": {},
        "converted_cards": 0,
        "converted_scenes": 0,
        "failed_cards": 0,
        "failed_scenes": 0,
-       "folders": 0
+       "files": 0,
+       "folders": 0,
+       "has_kk_copy": 0
       },
-      "convert": false,
+      "convert": true,
+      "convert_missing_only": true,
       "extract_archive": true,
+      "input_paths": [
+       "<ROOT>/work"
+      ],
       "kk_action": "Keep",
-      "kks_action": "Keep"
+      "kks_action": "Delete",
+      "kks_auto": true
      },
      "class": "FilterConvertKKS",
      "enabled": true,
      "kind": "task",
      "run_kwargs": {},
      "section_reads": {
-      "InputPath": {
-       "__path__": "<ROOT>/work"
-      }
+      "InputPaths": [
+       "<ROOT>/work"
+      ]
      },
      "task": "FilterConvertKKS"
+    },
+    {
+     "attrs": {
+      "include_private": true,
+      "output_path_str": "<HOME>/KKAFIO/Favorite Authors",
+      "sources": [
+       "Pixiv",
+       "Pawchive"
+      ]
+     },
+     "class": "ExportFavoriteAuthors",
+     "enabled": true,
+     "kind": "task",
+     "run_kwargs": {},
+     "task": "ExportFavoriteAuthors"
     },
     {
      "attrs": {

@@ -28,7 +28,7 @@ class DeleteCards(BaseTask):
         its options (Review Similar Characters)."""
         super().__init__(config, file_manager)
         cfg = settings if settings is not None else self.config.delete_cards
-        self.content_paths      : list[str] = cfg.get("ContentPaths", [])
+        self.content_paths      : list[str] = cfg.get("InputPaths", [])
         self.check_shared_mods  : bool      = cfg.get("CheckSharedMods", True)
         self.auto_resolve       : bool      = cfg.get("AutoResolve", True)
         self.use_cache          : bool      = cfg.get("UseCache", True)

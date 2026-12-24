@@ -15,6 +15,8 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
+sys.path.insert(0, str(HERE.parent / "cards"))  # test_card_code
+sys.path.insert(0, str(HERE.parent / "characterization"))  # test_pure_functions
 import conftest  # noqa: F401,E402  (sandbox env must be set before kkafio is imported)
 import cli_harness as h  # noqa: E402
 
