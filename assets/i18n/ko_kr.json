@@ -359,7 +359,7 @@
   "preset.DownloadFilterAndInstall.label": "📥 다운로드·필터링·설치",
   "preset.DownloadFilterAndInstall.description": "새 콘텐츠 다운로드, KKS 카드 필터링·변환, 중복 제거, 누락된 모드 가져오기, 텍스처 압축, 설치까지 한 번에 실행합니다",
   "preset.OrganizeInstalledContents.label": "🗂️ 설치된 콘텐츠 정리",
-  "preset.OrganizeInstalledContents.description": "중복 콘텐츠를 제거하고, 설치된 캐릭터를 그룹화·이름 변경하고, 불필요한 카드를 삭제하며, 아직 누락된 모드를 다운로드합니다",
+  "preset.OrganizeInstalledContents.description": "중복 콘텐츠를 제거하고, 설치된 캐릭터를 그룹화·이름 변경하고, 아직 누락된 모드를 다운로드합니다",
   "preset.ExportInstalledContents.label": "📤 설치된 콘텐츠 내보내기",
   "preset.ExportInstalledContents.description": "모드가 포함된 카드를 압축 보관하고, 추가 모드를 GUID로 내보내어 설치된 콘텐츠를 다른 사용자와 공유할 수 있도록 합니다",
   "preset.ContextMenuTasks.label": "🖱️ 컨텍스트 메뉴 작업",

@@ -68,7 +68,7 @@ Once you're happy with what got installed, that same folder component dropdown a
 
 ## 🗂️ Organize Installed Contents
 
-Checks Delete Duplicate Contents → Group Characters → Rename Characters. Delete Cards and Download Missing Mods are left unchecked. For tidying up cards you already have installed: clear out duplicates, sort characters into folders, and rename them.
+Checks Delete Duplicate Contents → Group Characters → Rename Characters. Download Missing Mods is left unchecked. For tidying up cards you already have installed: clear out duplicates, sort characters into folders, and rename them.
 
 ### Step 1 — Deduplicate _(optional)_
 
@@ -84,11 +84,7 @@ The preset enables **Group Characters** with the game's female and male chara fo
 
 The preset enables **Rename Characters** with the game's female and male chara folders (the default), giving each card a readable filename.
 
-### Step 4 — Remove content you don't want _(optional)_
-
-**Delete Cards** is left unchecked on purpose — once everything's deduplicated, grouped, and renamed by Steps 1–3, copies of the same character sit together and are much easier to pick through. Add it to this preset, or just run it from the [context menu](getting-started/context-menu.md), and Delete Cards will check for shared mods before deleting, so you don't accidentally strip a mod something else still needs.
-
-### Step 5 — Check for missing mods _(optional)_
+### Step 4 — Check for missing mods _(optional)_
 
 **Download Missing Mods** is also left unchecked by this preset, but its settings are still preconfigured — enable it and it's already set up for checking your installed cards:
 

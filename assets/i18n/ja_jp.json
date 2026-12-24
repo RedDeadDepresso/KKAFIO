@@ -359,7 +359,7 @@
   "preset.DownloadFilterAndInstall.label": "📥 ダウンロード・フィルター・インストール",
   "preset.DownloadFilterAndInstall.description": "新規コンテンツのダウンロード、KKSカードのフィルター・変換、重複の削除、不足MODの取得、テクスチャ圧縮、インストールを一度にまとめて実行する",
   "preset.OrganizeInstalledContents.label": "🗂️ インストール済みコンテンツを整理",
-  "preset.OrganizeInstalledContents.description": "重複コンテンツを除外し、インストール済みキャラクターのグループ化・リネームを行い、不要なカードを削除し、不足しているMODをダウンロードする",
+  "preset.OrganizeInstalledContents.description": "重複コンテンツを除外し、インストール済みキャラクターのグループ化・リネームを行い、不足しているMODをダウンロードする",
   "preset.ExportInstalledContents.label": "📤 インストール済みコンテンツをエクスポート",
   "preset.ExportInstalledContents.description": "MODを同梱してカードをアーカイブし、さらに追加のMODをGUIDでエクスポートして、インストール済みコンテンツを他のユーザーと共有できるようにする",
   "preset.ContextMenuTasks.label": "🖱️ コンテキストメニューのタスク",

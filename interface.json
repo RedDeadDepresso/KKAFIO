@@ -1690,10 +1690,6 @@
       "description": "$preset.OrganizeInstalledContents.description",
       "task": [
         {
-          "name": "DeleteCards",
-          "enabled": false
-        },
-        {
           "name": "DeleteDuplicateContents",
           "enabled": false
         },

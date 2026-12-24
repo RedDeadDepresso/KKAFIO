@@ -359,7 +359,7 @@
   "preset.DownloadFilterAndInstall.label": "📥 下載、篩選並安裝",
   "preset.DownloadFilterAndInstall.description": "下載新內容、篩選並轉換 KKS 卡片、去除重複項、取得缺少的模組、壓縮紋理，並一次完成安裝",
   "preset.OrganizeInstalledContents.label": "🗂️ 整理已安裝內容",
-  "preset.OrganizeInstalledContents.description": "篩除重複內容，將已安裝的角色分組、重新命名，刪除不需要的卡片，並下載它們仍缺少的模組",
+  "preset.OrganizeInstalledContents.description": "篩除重複內容，將已安裝的角色分組、重新命名，並下載它們仍缺少的模組",
   "preset.ExportInstalledContents.label": "📤 匯出已安裝內容",
   "preset.ExportInstalledContents.description": "將卡片與其內建的模組一起封裝成壓縮檔，並依 GUID 匯出其他模組，方便將已安裝內容分享給其他玩家",
   "preset.ContextMenuTasks.label": "🖱️ 右鍵選單任務",

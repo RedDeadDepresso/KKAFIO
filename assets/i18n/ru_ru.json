@@ -359,7 +359,7 @@
   "preset.DownloadFilterAndInstall.label": "📥 Загрузка, фильтрация и установка",
   "preset.DownloadFilterAndInstall.description": "Скачать новый контент, отфильтровать и конвертировать карточки KKS, убрать дубликаты, скачать недостающие моды, сжать текстуры и установить всё за один проход",
   "preset.OrganizeInstalledContents.label": "🗂️ Организация установленного контента",
-  "preset.OrganizeInstalledContents.description": "Убрать дубликаты контента, сгруппировать и переименовать установленных персонажей, удалить ненужные карточки и скачать недостающие для них моды",
+  "preset.OrganizeInstalledContents.description": "Убрать дубликаты контента, сгруппировать и переименовать установленных персонажей и скачать недостающие для них моды",
   "preset.ExportInstalledContents.label": "📤 Экспорт установленного контента",
   "preset.ExportInstalledContents.description": "Заархивировать карточки вместе с их модами и экспортировать дополнительные моды по GUID — чтобы поделиться установленным контентом с другими игроками",
   "preset.ContextMenuTasks.label": "🖱️ Задачи контекстного меню",
