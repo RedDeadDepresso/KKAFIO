@@ -8,6 +8,7 @@
 
 ### Removed
 
+- **Download Missing Mods**: **Dropbox** is no longer one of the **Mod Sources**; Dropbox links in the mod index are ignored. Download Contents still supports dropbox.com.
 - **Delete Duplicate Contents**: the **Duplicate Action** option (CLI: `--action`). Duplicates are now always sent to the Recycle Bin.
 - **Delete Duplicate Contents**: the **None** keep strategy, and the skipping of `_duplicates_` folders (also in Review Similar Characters).
 

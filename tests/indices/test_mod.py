@@ -25,7 +25,7 @@ ENTRY = [V_NEW, V_OLD, V_UNKNOWN]                                  # newest firs
 # -- format and order -------------------------------------------------------
 
 def test_sources_are_tried_telegram_then_drive_then_mega_then_the_other_hosts():
-    assert SOURCE_ORDER == ("telegram", "drive", "mega", "gofile", "catbox", "mediafire", "pixeldrain", "dropbox")
+    assert SOURCE_ORDER == ("telegram", "drive", "mega", "gofile", "catbox", "mediafire", "pixeldrain")
     assert [s for s, _, _ in ordered_links(ENTRY)] == ["telegram", "drive", "mega", "drive", "mega"]
 
 
@@ -263,12 +263,11 @@ def test_gofile_catbox_and_mediafire_links_are_read_and_misfiled_ones_are_moved(
                                  "catbox": ["https://files.catbox.moe/abc.zipmod"]}]
     assert index["com.other"] == [{"version": "2.0", "catbox": ["https://catbox.moe/c/xyz"],
                                    "mediafire": ["https://www.mediafire.com/file/k1234567/x/file"],
-                                   "pixeldrain": ["https://pixeldrain.com/u/AbC12345"],
-                                   "dropbox": ["https://www.dropbox.com/scl/fi/abc123xyz/x.zipmod?rlkey=k&dl=0"]}]
+                                   "pixeldrain": ["https://pixeldrain.com/u/AbC12345"]}]
     assert normalize_sources(["Catbox", "Gofile", "catbox"]) == ("catbox", "gofile")
 
 
-@pytest.mark.parametrize("source", ["gofile", "catbox", "mediafire", "pixeldrain", "dropbox"])
+@pytest.mark.parametrize("source", ["gofile", "catbox", "mediafire", "pixeldrain"])
 def test_a_gofile_catbox_or_mediafire_download_of_the_mod_is_saved(tmp_path, monkeypatch, source):
     _fake(monkeypatch, source, {"[a] mod.zipmod": "com.mod"})
     assert _run(source, tmp_path) is True
@@ -280,8 +279,6 @@ def test_the_real_gofile_catbox_and_mediafire_downloaders_are_registered():
     assert filehosts._DOWNLOADERS["catbox"][0]("https://files.catbox.moe/abc.zipmod")
     assert filehosts._DOWNLOADERS["mediafire"][0]("https://www.mediafire.com/file/abc123XYZ/x.zip/file")
     assert filehosts._DOWNLOADERS["pixeldrain"][0]("https://pixeldrain.com/u/AbC12345")
-    assert filehosts._DOWNLOADERS["dropbox"][0]("https://www.dropbox.com/scl/fi/abc123xyz/x.zipmod?rlkey=k&dl=0")
-    assert not filehosts._DOWNLOADERS["dropbox"][0]("https://mega.nz/file/a#k")
     assert not filehosts._DOWNLOADERS["pixeldrain"][0]("https://mega.nz/file/a#k")
     assert not filehosts._DOWNLOADERS["catbox"][0]("https://mega.nz/file/a#k")
     assert not filehosts._DOWNLOADERS["mediafire"][0]("https://mega.nz/file/a#k")

@@ -1,10 +1,10 @@
-"""kk-mod-scraper index: {mod GUID: [{"version": "1.2", "mega": [...], "drive": [...], "telegram": [...], "gofile": [...], "catbox": [...], "mediafire": [...], "pixeldrain": [...], "dropbox": [...]}, ...]}.
+"""kk-mod-scraper index: {mod GUID: [{"version": "1.2", "mega": [...], "drive": [...], "telegram": [...], "gofile": [...], "catbox": [...], "mediafire": [...], "pixeldrain": [...]}, ...]}.
 
 The index is published by https://github.com/RedDeadDepresso/kk-mod-scraper and tells
 Download Missing Mods where a given mod can be downloaded: each mod has one entry per known
 version, newest first and an entry of unknown version ("version": "unknown") last, and each
 list of an entry holds links to the file on that host (Mega, Google Drive, a t.me message,
-Gofile, Catbox, MediaFire, Pixeldrain, Dropbox). The version is normalized by the scraper
+Gofile, Catbox, MediaFire, Pixeldrain). The version is normalized by the scraper
 ("1", "v1.0" and "1.0.0" are all "1.0") and is only used for logging. A copy is kept in
 CONFIG_DIR/indices/mod.json; the server is asked at most once an hour, and the copy is only
 re-downloaded when its ETag changes (see kkafio.indices.cache).
@@ -17,7 +17,7 @@ from urllib.parse import urlparse
 from kkafio.core.logger import logger
 from kkafio.indices import cache
 
-SOURCES = ("mega", "drive", "telegram", "gofile", "catbox", "mediafire", "pixeldrain", "dropbox")   # the keys of an entry of the index
+SOURCES = ("mega", "drive", "telegram", "gofile", "catbox", "mediafire", "pixeldrain")   # the keys of an entry of the index
 
 # The default order to try the sources of a mod in. Download Missing Mods itself uses the order
 # (and the selection) of its "Mod Sources" option, which is the user's to change; the trade-offs:
@@ -36,10 +36,7 @@ SOURCES = ("mega", "drive", "telegram", "gofile", "catbox", "mediafire", "pixeld
 #             files are only kept while somebody downloads them.
 #   pixeldrain no account needed; popular files can be refused for anonymous downloads
 #             (rate limit / captcha), and files expire when nobody downloads them.
-#   dropbox   no account needed; a shared link is a plain HTTP download (a folder is fetched as a
-#             zip), but links die when their owner removes the share, and heavily shared files
-#             can hit Dropbox's traffic limit.
-SOURCE_ORDER = ("telegram", "drive", "mega", "gofile", "catbox", "mediafire", "pixeldrain", "dropbox")
+SOURCE_ORDER = ("telegram", "drive", "mega", "gofile", "catbox", "mediafire", "pixeldrain")
 
 UNKNOWN_VERSION = "unknown"
 
@@ -89,6 +86,7 @@ def _normalize_version(entry) -> ModVersion | None:
                     links[host_source].append(url)
         if not links[source]:
             del links[source]
+    links.pop("dropbox", None)     # not a source of mods, even when listed under another one
     if not links:
         return None
     version = entry.get("version")

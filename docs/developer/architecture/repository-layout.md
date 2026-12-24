@@ -115,7 +115,7 @@ KKAFIO-dev/
 │   │   │   └── pawchive/            # parsing (links, posts) · access (throttle, session use) · files · posts · downloader · favorites.py (favorite creators, Export Favorite Authors) · session.py (session cookie)
 │   │   └── mod_sources/             # Where Download Missing Mods fetches mods from
 │   │       ├── betterrepack.py      # BetterRepack downloads + the shared HTTP client for Download Missing Mods
-│   │       ├── filehosts.py         # Downloads one mod from a Google Drive / Mega / Gofile / Catbox / MediaFire / Pixeldrain / Dropbox link of the mod index, verifying its manifest GUID
+│   │       ├── filehosts.py         # Downloads one mod from a Google Drive / Mega / Gofile / Catbox / MediaFire / Pixeldrain link of the mod index, verifying its manifest GUID
 │   │       └── telegram/            # Telegram support for Download Missing Mods
 │   │           ├── config.py        # Telegram API credential storage
 │   │           ├── links.py         # Parsing Telegram links / the chat list (pure string handling)

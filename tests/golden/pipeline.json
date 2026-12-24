@@ -431,8 +431,7 @@
        "Gofile",
        "Catbox",
        "MediaFire",
-       "Pixeldrain",
-       "Dropbox"
+       "Pixeldrain"
       ],
       "modpack_mode": "OnlyUsed",
       "on_failed_downloads": [
@@ -1006,8 +1005,7 @@
        "Gofile",
        "Catbox",
        "MediaFire",
-       "Pixeldrain",
-       "Dropbox"
+       "Pixeldrain"
       ],
       "modpack_mode": "OnlyUsed",
       "on_failed_downloads": [
