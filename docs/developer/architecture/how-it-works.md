@@ -15,7 +15,7 @@ declared task and option generically, based on each option's `"type"` field
 [The MXU GUI](mxu-gui.md) for how the rendering actually works.
 
 Nothing here is KKAFIO-specific code — the GUI has no idea what
-"InstallContents" means. It just draws whatever `interface.json` describes.
+"InstallContent" means. It just draws whatever `interface.json` describes.
 
 ## 2. The user configures tasks; the GUI holds this in memory
 
@@ -81,7 +81,7 @@ with the config file path and instance index. `Config.__init__` → `.read()`:
    per-folder paths every task uses (`self.game_path["mods"]`,
    `self.game_path["charaMale"]`, etc. — see `Config.validate_gamepath()`),
    and exposes each task's config dict as a friendly attribute
-   (`self.install_contents`, `self.group_chara`, ...) via
+   (`self.install_content`, `self.group_chara`, ...) via
    `Config.validate_tasks()`.
 
 If anything required is missing or a path doesn't exist, `Config` raises a
@@ -97,7 +97,7 @@ tasks at all. `src/kkafio/system/special_tasks.py`'s `is_special_task()` recogni
 these by their `__MXU_..._OPTION__`-prefixed option IDs and handles them
 separately from `_TASK_KEY`, but they still participate in the same
 `task_order` list, so they can be interleaved with real KKAFIO tasks (e.g.
-"wait 5 seconds, then Install Contents, then Notify").
+"wait 5 seconds, then Install Content, then Notify").
 
 ## 6. `cmd_run()` executes tasks in order
 
@@ -106,8 +106,8 @@ entry, either runs the matching special-task handler or looks the task name up
 in the task registry (`TASKS_BY_NAME` in `src/kkafio/task_specs.py`) and calls
 `run_task()`, which imports the task class, instantiates it with the config and
 file manager, and calls `.run()`. The one cross-task rule lives here too: if
-`FilterConvertKKS` runs before `InstallContents` on the same folder (both with
-archive extraction on), `InstallContents` is told to skip its own extraction.
+`FilterConvertKKS` runs before `InstallContent` on the same folder (both with
+archive extraction on), `InstallContent` is told to skip its own extraction.
 
 Every task writes its own log lines via `kkafio.core.logger.logger`, in a fixed
 `STATUS | CATEGORY | message` format that both a human reading the console

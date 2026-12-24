@@ -4,7 +4,7 @@ pepper-scene-index.
 
 The index maps a scene's XXH3-128 content hash to {"author": ..., "year": ...}
 (year may be null). Each scene PNG is hashed the same way Delete Duplicate
-Contents does (and shares its PNG hash cache, so scenes already hashed there
+Content does (and shares its PNG hash cache, so scenes already hashed there
 aren't hashed again); scenes found in the index are moved to
 <scene folder>/<author>/<year>/ (or <author>/Unsorted Years/ when the year is
 null), or just <scene folder>/<author>/ when "subgroup by year" is off.
@@ -24,7 +24,7 @@ from kkafio.core.folder_names import safe_folder_name
 from kkafio.core.logger import logger
 from kkafio.indices.scene import load_scene_index
 from kkafio.tasks.base_task import BaseTask
-from kkafio.tasks.delete_duplicate_contents import (
+from kkafio.tasks.delete_duplicate_content import (
     PNG_CACHE_FILE, _classify, _get_png_payload, _load_duplic_cache,
     _save_duplic_cache, _xxh,
 )
@@ -40,7 +40,7 @@ def scan_scenes(folder: Path, include_subfolders: bool, use_cache: bool, tag: st
     png_files = list(folder.rglob("*.png") if include_subfolders else folder.glob("*.png"))
     logger.info(tag, f"Scanning {len(png_files)} PNG file(s) in {folder}")
 
-    # Same cache file (and entry layout) as Delete Duplicate Contents, so
+    # Same cache file (and entry layout) as Delete Duplicate Content, so
     # hashes computed by either task are reused by the other.
     cache = _load_duplic_cache(folder, PNG_CACHE_FILE) if use_cache else {}
 

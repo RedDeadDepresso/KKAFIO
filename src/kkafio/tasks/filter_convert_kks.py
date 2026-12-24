@@ -3,7 +3,7 @@ FilterConvertKKS
 ================
 Scans folders — and/or single PNG files — for PNG character cards and Studio
 scenes (first extracting any archives in a folder, recursively — including
-archives nested inside other archives — like InstallContents does), optionally
+archives nested inside other archives — like InstallContent does), optionally
 converts Koikatsu Sunshine (KKS) cards and scenes to Koikatsu (KK) format,
 then optionally sorts each type into its own folder or sends it to the
 Recycle Bin.
@@ -507,7 +507,7 @@ class FilterConvertKKS:
 
     def _run_folder(self, folder_path: Path, base_path: Path, top_level: bool) -> None:
         """Process `folder_path`, then extract its archives and recurse into
-        each extracted folder (same shape as InstallContents.run).
+        each extracted folder (same shape as InstallContent.run).
 
         `base_path` is the listed folder this whole run started from. It's
         passed down to every recursive call, so cards from every extracted

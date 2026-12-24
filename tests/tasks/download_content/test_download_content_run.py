@@ -1,4 +1,4 @@
-"""Download Contents: `DownloadContents.run()` — which downloader gets which link.
+"""Download Content: `DownloadContent.run()` — which downloader gets which link.
 
 The per-site downloaders are replaced by fakes, so this only covers the task's
 own job: parsing the Links field, picking the client / downloader per host,
@@ -9,14 +9,14 @@ import pytest
 
 from kkafio.services.content_sources.shared import history as history_store
 from kkafio.tasks import base_task as bt
-from kkafio.tasks import download_contents as dc
+from kkafio.tasks import download_content as dc
 
 SITES = ("pawchive", "bepis", "koikatsu", "pixiv", "gofile", "catbox", "mediafire", "pixeldrain", "dropbox", "mega", "gdrive")
 
 
 class _Cfg:
     def __init__(self, links, out, **extra):
-        self.download_contents = {"Links": links, "OutputDir": str(out), "SkipDownloaded": True,
+        self.download_content = {"Links": links, "OutputDir": str(out), "SkipDownloaded": True,
                                   **extra}
         self.config_data = {"Core": {}}
 
@@ -49,7 +49,7 @@ def rig(monkeypatch, tmp_path):
     monkeypatch.setattr(bt, "copy_to_clipboard", lambda tag, text: copied.append(text) or True)
 
     def run(links, **cfg):
-        dc.DownloadContents(_Cfg(links, tmp_path, **cfg), None).run()
+        dc.DownloadContent(_Cfg(links, tmp_path, **cfg), None).run()
     run.opened = opened
     run.copied = copied
     return run, calls, saves, session, tmp_path
@@ -121,7 +121,7 @@ def test_a_report_is_always_written_and_not_opened_when_all_went_well(rig):
     run, calls, saves, session, out = rig
     run("https://gofile.io/d/x\nhttps://mega.nz/file/a#b | f\n")
     text = _report(out)
-    assert "Download Contents Report" in text
+    assert "Download Content Report" in text
     assert "Downloaded successfully : 2" in text and "Failed                  : 0" in text
     assert "Links completed (2):" in text and "Links with failures" not in text
     assert "+ https://gofile.io/d/x" in text

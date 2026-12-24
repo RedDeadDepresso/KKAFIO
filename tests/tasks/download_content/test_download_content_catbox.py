@@ -1,4 +1,4 @@
-"""Download Contents: catbox.moe — file links, Litterbox links and albums."""
+"""Download Content: catbox.moe — file links, Litterbox links and albums."""
 
 import asyncio
 from pathlib import Path

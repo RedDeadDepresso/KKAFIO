@@ -263,7 +263,7 @@ def run_task(spec: TaskSpec, config, file_manager,
              overrides: dict[str, Any] | None = None, **run_kwargs: Any) -> None:
     """Apply `overrides` to the task's config section, build the task, run it.
 
-    `run_kwargs` are passed to the task's ``run()`` (only InstallContents takes
+    `run_kwargs` are passed to the task's ``run()`` (only InstallContent takes
     any: ``skip_extract``).
     """
     if overrides:

@@ -1,7 +1,7 @@
 @echo off
 :: Turns on Windows clipboard history (Win+V) for the current user.
 ::
-:: Download Contents and Download Missing Mods can copy the links / mod GUIDs
+:: Download Content and Download Missing Mods can copy the links / mod GUIDs
 :: that failed to the clipboard ("If Downloads Fail" option). With clipboard
 :: history on, that copy is kept in the Win+V list instead of being replaced
 :: by the next thing you copy.

@@ -62,7 +62,7 @@ async def download_file(
     sent with this transfer only.
 
     The body is streamed into a ``.part`` file that is renamed to the real name once it is complete,
-    so a truncated card never sits under its final name (where Install Contents would pick it up).
+    so a truncated card never sits under its final name (where Install Content would pick it up).
     An interrupted transfer keeps its part: the next attempt (or run) continues it with a Range
     request. A server that ignores Range sends the whole file, which replaces the part; a part that
     is not a prefix of the file (416) is dropped and the file fetched again. An attempt that gained

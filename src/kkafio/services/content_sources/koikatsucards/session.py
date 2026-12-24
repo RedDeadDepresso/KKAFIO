@@ -36,7 +36,7 @@ def _is_valid(session: str) -> bool | None:
     """
     # Cookie is scoped to koikatsucards.com only, matching how the cookie is
     # attached everywhere else it's used (see _make_client in
-    # download_contents.py) — this call shouldn't send it anywhere else even
+    # download_content.py) — this call shouldn't send it anywhere else even
     # though this request always goes straight to SESSION_API.
     cookies = httpx.Cookies()
     cookies.set("kkd_session", session, domain="koikatsucards.com")

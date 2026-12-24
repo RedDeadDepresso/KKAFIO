@@ -4,7 +4,7 @@ Presets are one-click bundles that check a fixed set of tasks and preconfigure t
 
 ## 📥 Install New Content
 
-Checks Download Contents → Filter & Convert KKS Cards → Delete Duplicate Contents → Download Missing Mods → Compress Card Textures → Install Contents. The full download-to-install pipeline: pull down new cards, convert any KKS ones and remove duplicates, grab whatever mods they need, shrink their textures, then install everything into the game.
+Checks Download Content → Filter & Convert KKS Cards → Delete Duplicate Content → Download Missing Mods → Compress Card Textures → Install Content. The full download-to-install pipeline: pull down new cards, convert any KKS ones and remove duplicates, grab whatever mods they need, shrink their textures, then install everything into the game.
 
 This is the fastest end-to-end workflow for adding a large batch of new cards. All work happens in a temporary staging folder; the game directories are only touched at the final Install step.
 
@@ -16,20 +16,20 @@ The staging folder path itself is preconfigured too — every task in this prese
 
 ### Step 1 — Download cards _(optional)_
 
-The preset enables **Download Contents**, which pulls cards from db.bepis.moe or koikatsucards.com straight into the staging folder. Disable it if you'd rather copy cards you already have into the staging folder yourself.
+The preset enables **Download Content**, which pulls cards from db.bepis.moe or koikatsucards.com straight into the staging folder. Disable it if you'd rather copy cards you already have into the staging folder yourself.
 
 ### Step 2 — Filter & Convert _(optional)_
 
 The preset enables **Filter & Convert KKS Cards** with the staging folder as input, and:
 
 - **Extract Archives** is on — this unpacks any ZIP/RAR/7z files in the staging folder before the rest of the pipeline runs.
-- **KK/KKSP Cards** and **KKS Cards** are left at their default, **Keep**. **Move** sorts cards into `_KK_card_/`/`_KKS_card_/` subfolders, which breaks **Uninstall Contents**' ability to accurately find and remove a character's files later — Uninstall Contents matches by the file's location in your input folder, and cards buried in a subfolder won't line up with what actually got installed. Leave this at Keep unless you specifically want the sorted subfolders (or deletion) for another reason.
+- **KK/KKSP Cards** and **KKS Cards** are left at their default, **Keep**. **Move** sorts cards into `_KK_card_/`/`_KKS_card_/` subfolders, which breaks **Uninstall Content**' ability to accurately find and remove a character's files later — Uninstall Content matches by the file's location in your input folder, and cards buried in a subfolder won't line up with what actually got installed. Leave this at Keep unless you specifically want the sorted subfolders (or deletion) for another reason.
 - **Convert KKS → KK** is left off by default. **If you're on Koikatsu Sunshine, leave it off** — Sunshine already loads KK, KKSP, and KKS cards natively (see [Game Type](getting-started/game-type.md)), so converting KKS cards to KK-compatible copies just creates redundant duplicate cards you'll then have to deduplicate again in the next step. **If you're on Koikatsu / Koikatsu Party, turn it on and set KKS Cards to Delete** — KK/KKP can't load KKS cards at all, so converting them and removing the untranslatable originals is what actually makes them usable, rather than leaving unusable duplicate files sitting in the staging folder.
-- You can still leave this task enabled purely for its archive-extraction step, even with Convert and both actions left at their defaults. In fact, **keep this task enabled even if you don't need any of its filtering/converting** as long as you have archives to extract or want to run other tasks (Steps 3–5) before Install Contents — those later tasks read from the staging folder, so extraction needs to happen first, and disabling this task skips that.
+- You can still leave this task enabled purely for its archive-extraction step, even with Convert and both actions left at their defaults. In fact, **keep this task enabled even if you don't need any of its filtering/converting** as long as you have archives to extract or want to run other tasks (Steps 3–5) before Install Content — those later tasks read from the staging folder, so extraction needs to happen first, and disabling this task skips that.
 
 ### Step 3 — Deduplicate _(optional)_
 
-The preset enables **Delete Duplicate Contents** with the staging folder as input, which sends duplicates to the recycle bin.
+The preset enables **Delete Duplicate Content** with the staging folder as input, which sends duplicates to the recycle bin.
 
 ### Step 4 — Download missing mods _(optional)_
 
@@ -51,16 +51,16 @@ Turning on Delete Duplicates, Delete (KKS Cards), and Delete Original Cards thro
 
 ### Step 6 — Install
 
-The preset enables **Install Contents** with the staging folder as input. KKAFIO copies everything — cards, coordinates, scenes, overlays, and zipmods — into the correct game directories.
+The preset enables **Install Content** with the staging folder as input. KKAFIO copies everything — cards, coordinates, scenes, overlays, and zipmods — into the correct game directories.
 
 ### Step 7 — Remove content you don't want _(optional)_
 
 Not every card you staged and installed is one you'll want to keep. Neither task is checked in this preset by default — add whichever one you want to it, or just use them straight from the [context menu](getting-started/context-menu.md) instead:
 
 - **Delete Cards** — go to the game's `chara`/`scene`/`coordinate` folder, sort by date modified descending so your newly-installed cards are at the top, and select the ones you don't like. This is the recommended option, since Delete Cards can check for shared mods before deleting, so you don't accidentally strip a mod something else still needs.
-- **Uninstall Contents** — set its input to the staging folder and it reverts everything Install Contents just did, or go into the staging folder, group the cards you don't want into a subfolder, and set that subfolder as the input path to undo just those. This is quicker to set up when you want to revert a whole batch, but it doesn't check for shared mods first.
+- **Uninstall Content** — set its input to the staging folder and it reverts everything Install Content just did, or go into the staging folder, group the cards you don't want into a subfolder, and set that subfolder as the input path to undo just those. This is quicker to set up when you want to revert a whole batch, but it doesn't check for shared mods first.
 
-To get to either folder quickly — the game folder for Delete Cards via the context menu, or the staging folder for grouping unwanted content before running Uninstall Contents — use the **folder component**'s dropdown on the right of any Directory field in the GUI, which has a **Show in Explorer** option that opens it directly.
+To get to either folder quickly — the game folder for Delete Cards via the context menu, or the staging folder for grouping unwanted content before running Uninstall Content — use the **folder component**'s dropdown on the right of any Directory field in the GUI, which has a **Show in Explorer** option that opens it directly.
 
 ### Step 8 — Clean up the staging folder _(optional)_
 
@@ -68,11 +68,11 @@ Once you're happy with what got installed, that same folder component dropdown a
 
 ## 🗂️ Organize Installed Content
 
-Checks Delete Duplicate Contents → Group Characters → Rename Characters. Download Missing Mods is left unchecked. For tidying up cards you already have installed: clear out duplicates, sort characters into folders, and rename them.
+Checks Delete Duplicate Content → Group Characters → Rename Characters. Download Missing Mods is left unchecked. For tidying up cards you already have installed: clear out duplicates, sort characters into folders, and rename them.
 
 ### Step 1 — Deduplicate _(optional)_
 
-The preset enables **Delete Duplicate Contents** with every custom directory left blank, so it checks your game's own chara, scene, coordinate, mods and overlays folders.
+The preset enables **Delete Duplicate Content** with every custom directory left blank, so it checks your game's own chara, scene, coordinate, mods and overlays folders.
 
 **Tip — limiting what gets checked:** untick any of **Content Types** (Chara / Mods / Coords / Scenes / Overlays) to leave that part of your game alone, or set a custom directory to check somewhere else instead.
 

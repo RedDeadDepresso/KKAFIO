@@ -11,7 +11,7 @@ old behaviour.
 The harness deliberately knows nothing about the registry: the mapping from task
 name to class below is hand-written, so it is an independent check on it.
 
-One normalization is applied on purpose. InstallContents used to receive
+One normalization is applied on purpose. InstallContent used to receive
 ``--input`` as a ``run(folder_path=...)`` argument, and now receives it through
 its config section like every other task. The folder the run actually uses is
 the same either way, so for tasks with an ``input_path`` attribute the harness
@@ -36,14 +36,14 @@ from unittest import mock
 # Independent of the registry on purpose (see module docstring).
 TASK_CLASSES: dict[str, tuple[str, str]] = {
     "CreateBackup":            ("kkafio.tasks.create_backup", "CreateBackup"),
-    "DownloadContents":        ("kkafio.tasks.download_contents", "DownloadContents"),
+    "DownloadContent":        ("kkafio.tasks.download_content", "DownloadContent"),
     "ExportFavoriteAuthors":   ("kkafio.tasks.export_favorite_authors", "ExportFavoriteAuthors"),
     "FilterConvertKKS":        ("kkafio.tasks.filter_convert_kks", "FilterConvertKKS"),
-    "DeleteDuplicateContents": ("kkafio.tasks.delete_duplicate_contents", "DeleteDuplicateContents"),
+    "DeleteDuplicateContent": ("kkafio.tasks.delete_duplicate_content", "DeleteDuplicateContent"),
     "DownloadMissingMods":     ("kkafio.tasks.download_missing_mods", "DownloadMissingMods"),
     "CompressCardTextures":   ("kkafio.tasks.compress_card_textures", "CompressCardTextures"),
-    "InstallContents":         ("kkafio.tasks.install_contents", "InstallContents"),
-    "UninstallContents":       ("kkafio.tasks.uninstall_contents", "UninstallContents"),
+    "InstallContent":         ("kkafio.tasks.install_content", "InstallContent"),
+    "UninstallContent":       ("kkafio.tasks.uninstall_content", "UninstallContent"),
     "GroupScenes":              ("kkafio.tasks.group_scenes", "GroupScenes"),
     "GroupChara":              ("kkafio.tasks.group_chara", "GroupChara"),
     "GroupCoordinates":        ("kkafio.tasks.group_coordinates", "GroupCoordinates"),
@@ -346,7 +346,7 @@ def handwritten_cases(world: World) -> dict[str, list[str]]:
     """Quirks the generic enumeration can't reach (file reads, fallbacks, context menu)."""
     lf, gf = "{ROOT}/links.txt", "{ROOT}/guids.txt"     # substituted by run_argv
     return {
-        "download-contents --links=<file>": ["download-contents", "--links", lf],
+        "download-content --links=<file>": ["download-content", "--links", lf],
         "export-mods --guids-file": ["export-mods", "--guids-file", gf],
         "export-mods --guids=<inline>": ["export-mods", "--guids", "a,b"],
         "export-mods --guids=<blank>": ["export-mods", "--guids", ""],
@@ -373,7 +373,7 @@ def handwritten_cases(world: World) -> dict[str, list[str]]:
         "filter-convert-kks --input <folder>": ["filter-convert-kks", "--input", "IN"],
         "filter-convert-kks --input <file>": ["filter-convert-kks", "-i", "a.png"],
         "filter-convert-kks --input <folder> --input <file>": ["filter-convert-kks", "-i", "IN", "--input", "a.png"],
-        "install-contents --input + toggles": ["install-contents", "-i", "IN", "--no-mods", "--no-extract-archive", "--chara"],
+        "install-content --input + toggles": ["install-content", "-i", "IN", "--no-mods", "--no-extract-archive", "--chara"],
     }
 
 
@@ -414,11 +414,11 @@ def configured_tasks() -> list[dict]:
     return [
         t("CreateBackup", BackupOutputPath=f("/cfg/backups"), BackupFilename=opt_input("cfg_backup"),
           BackupFolders=opt_checkbox("Mods", "BepInEx")),
-        t("DownloadContents", DownloadOutputDir=f("/cfg/dl"), DownloadLinks=opt_text("cfg-link"),
+        t("DownloadContent", DownloadOutputDir=f("/cfg/dl"), DownloadLinks=opt_text("cfg-link"),
           SkipDownloaded=sw(False)),
         t("FilterConvertKKS", InputPaths=opt_path_list("/cfg/in", "/cfg/one.png"), Convert=sw(True), KKAction=opt_select("Move"),
           KKSAction=opt_select("Delete"), ExtractArchive=sw(False)),
-        t("DeleteDuplicateContents",
+        t("DeleteDuplicateContent",
           ContentDirs=opt_folder_list("/cfg/chara", "$game:coordinate", "/cfg/mods"), UseCache=sw(False),
           KeepStrategy=opt_select("Newest")),
         t("DownloadMissingMods", MissingModsInputPaths=opt_path_list("/cfg/chara", "/cfg/one.png"), SideloaderModpack=opt_select("All"),
@@ -428,9 +428,9 @@ def configured_tasks() -> list[dict]:
           InstalledModsDir=f("/cfg/in-mods"), DownloadedModsDir=f("/cfg/out-mods")),
         t("CompressCardTextures", CompressInputPaths=opt_path_list("/cfg/in", "/cfg/one.png"), KoiCardTexToolPath=f("/cfg/tool"),
           CompressMode=opt_select("maintex"), CompressMaxSize=opt_input("2048"), DeleteOriginalCards=sw(True)),
-        t("InstallContents", InstallInputPaths=opt_path_list("/cfg/in"), InstallContentTypes=opt_checkbox("Mods"),
+        t("InstallContent", InstallInputPaths=opt_path_list("/cfg/in"), InstallContentTypes=opt_checkbox("Mods"),
           ExtractArchive=sw(False)),
-        t("UninstallContents", UninstallInputPaths=opt_path_list("/cfg/in"), InstallContentTypes=opt_checkbox("Chara")),
+        t("UninstallContent", UninstallInputPaths=opt_path_list("/cfg/in"), InstallContentTypes=opt_checkbox("Chara")),
         t("GroupScenes", SceneDir=f("/cfg/scene"), UseCache=sw(False), GroupScenesIncludeSubfolders=sw(True)),
         t("GroupChara", CharaDir=f("/cfg/chara"), GroupCharaIncludeSubfolders=sw(True)),
         t("GroupCoordinates", UseCache=sw(False), GroupCoordinatesIncludeSubfolders=sw(True), CharaDir=f("/cfg/chara"), CoordDir=f("/cfg/coords")),
@@ -480,14 +480,14 @@ def pipeline_cases(root: Path) -> dict[str, tuple[list[dict], dict]]:
     path_option = {"CreateBackup": "BackupOutputPath", "ArchiveCards": "ArchiveOutputPath",
                    "ExportMods": "ExportOutputPath", "FilterConvertKKS": "InputPaths",
                    "CompressCardTextures": "CompressInputPaths",
-                   "InstallContents": "InstallInputPaths", "UninstallContents": "UninstallInputPaths",
+                   "InstallContent": "InstallInputPaths", "UninstallContent": "UninstallInputPaths",
                    "GroupScenes": "SceneDir", "GroupChara": "CharaDir", "UngroupCards": "InputPath", "RenameChara": "CharaDir"}
     def _task(name, enabled=True, **opts):                                                  # noqa: E306
         if name in path_option and path_option[name] not in opts:
-            opts[path_option[name]] = opt_path_list(work) if name in ("FilterConvertKKS", "CompressCardTextures", "InstallContents", "UninstallContents") else opt_folder(work)
+            opts[path_option[name]] = opt_path_list(work) if name in ("FilterConvertKKS", "CompressCardTextures", "InstallContent", "UninstallContent") else opt_folder(work)
         return {"taskName": name, "enabled": enabled, "optionValues": opts}
     fc = lambda **kw: _task("FilterConvertKKS", InputPaths=opt_path_list(same), **kw)      # noqa: E731
-    ic = lambda path=same, **kw: _task("InstallContents", InstallInputPaths=opt_path_list(path), **kw)  # noqa: E731
+    ic = lambda path=same, **kw: _task("InstallContent", InstallInputPaths=opt_path_list(path), **kw)  # noqa: E731
     all_names = list(TASK_CLASSES)
     return {
         "every task, interface order": ([_task(n) for n in all_names], {}),

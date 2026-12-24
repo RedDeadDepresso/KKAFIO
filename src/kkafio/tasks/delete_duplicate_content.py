@@ -170,12 +170,12 @@ def _send_to_bin(path: Path) -> bool:
 # Main module class
 # ---------------------------------------------------------------------------
 
-class DeleteDuplicateContents:
+class DeleteDuplicateContent:
     def __init__(self, config: Config, file_manager: FileManager):
         self.config       = config
         self.file_manager = file_manager
         self.game_path    = self.config.game_path
-        cfg = self.config.delete_duplicate_contents
+        cfg = self.config.delete_duplicate_content
         self.keep        : str  = cfg.get("Keep",       KEEP_OLDEST)
         if self.keep not in KEEP_STRATEGIES:
             # e.g. "Biggest file size" / "Smallest file size" from a config

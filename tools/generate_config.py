@@ -365,7 +365,7 @@ MXU JSON structure:
         "globalOptionValues": {"GamePath": {"type": "folder", "path": "..."}},
         "tasks": [
           {
-            "taskName": "InstallContents",
+            "taskName": "InstallContent",
             "enabled": true,
             "optionValues": {
               "InputPaths":     {"type": "path_list", "paths": ["D:/cards"]},

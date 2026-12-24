@@ -1,5 +1,5 @@
 """
-download_contents.py — Download Koikatsu character cards from web sources.
+download_content.py — Download Koikatsu character cards from web sources.
 
 Supports:
   https://db.bepis.moe          — card pages (/view/) and listing pages
@@ -222,7 +222,7 @@ class _LinkResult:
     error: str = ""           # why the whole line failed (exception / skipped outright)
 
 
-REPORT_NAME = "kkafio_download_contents_report.txt"
+REPORT_NAME = "kkafio_download_content_report.txt"
 
 
 def _link_label(link: _Link) -> str:
@@ -283,10 +283,10 @@ class _Run:
 # Main task class
 # ---------------------------------------------------------------------------
 
-class DownloadContents(BaseTask):
+class DownloadContent(BaseTask):
     def __init__(self, config, file_manager):
         super().__init__(config, file_manager)
-        cfg = self.config.download_contents
+        cfg = self.config.download_content
         self.links           : str  = cfg.get("Links", "")
         self.output_dir_str  : str  = cfg.get("OutputDir", "")
         self.skip_downloaded : bool = cfg.get("SkipDownloaded", True)
@@ -351,7 +351,7 @@ class DownloadContents(BaseTask):
     def _write_report(
         self, output_dir: Path, urls: list[_Link], results: list[_LinkResult], totals: _Totals,
     ) -> Path | None:
-        """Write kkafio_download_contents_report.txt to the output directory.
+        """Write kkafio_download_content_report.txt to the output directory.
 
         Returns its path, or None if it couldn't be written."""
         not_reached = urls[len(results):]               # links are handled in order
@@ -359,7 +359,7 @@ class DownloadContents(BaseTask):
         fine = [r for r in results if not (r.failed or r.error)]
 
         lines: list[str] = [
-            "KKAFIO — Download Contents Report",
+            "KKAFIO — Download Content Report",
             f"Generated        : {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}",
             f"Output directory : {output_dir}",
             f"Skip downloaded  : {'Yes' if self.skip_downloaded else 'No'}",

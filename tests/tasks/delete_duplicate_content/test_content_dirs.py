@@ -1,4 +1,4 @@
-"""Delete Duplicate Contents: the ContentDirs rows - game folder tokens and per-folder scanning."""
+"""Delete Duplicate Content: the ContentDirs rows - game folder tokens and per-folder scanning."""
 
 from pathlib import Path
 from types import SimpleNamespace
@@ -7,16 +7,16 @@ import pytest
 
 from kkafio.core.errors import InputError
 from kkafio.core.game_dirs import ALL_GAME_DIR_TOKENS, game_dir_key, resolve_content_dir
-from kkafio.tasks.delete_duplicate_contents import DeleteDuplicateContents
+from kkafio.tasks.delete_duplicate_content import DeleteDuplicateContent
 
 
 def _task(tmp_path, dirs, game=None):
     cfg = SimpleNamespace(
         game_path=game or {},
-        delete_duplicate_contents={"ContentDirs": dirs, "Keep": "Oldest",
+        delete_duplicate_content={"ContentDirs": dirs, "Keep": "Oldest",
                                    "UseCache": False},
     )
-    return DeleteDuplicateContents(cfg, None)
+    return DeleteDuplicateContent(cfg, None)
 
 
 def _mod(folder: Path, name: str, data: bytes = b"same mod") -> Path:
@@ -36,7 +36,7 @@ def binned(monkeypatch):
         path.unlink()
         return True
 
-    monkeypatch.setattr("kkafio.tasks.delete_duplicate_contents._send_to_bin", fake)
+    monkeypatch.setattr("kkafio.tasks.delete_duplicate_content._send_to_bin", fake)
     return sent
 
 

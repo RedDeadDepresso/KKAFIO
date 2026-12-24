@@ -1,6 +1,6 @@
 """Connecting to Telegram once for a whole task run: credentials, sign-in, one shared Telethon
 client, and (if installed) the teleget9527 downloader. Used by Download Missing Mods and
-Download Contents.
+Download Content.
 """
 
 from __future__ import annotations

@@ -1,5 +1,5 @@
 """The "is this zipmod still used by something that stays?" check, shared by Delete Cards and
-Uninstall Contents.
+Uninstall Content.
 
 Both tasks are about to delete zipmods and must keep any that a character card, Studio scene or
 coordinate card still referencing it. The GUIDs those cards use come from the per-folder GUID caches

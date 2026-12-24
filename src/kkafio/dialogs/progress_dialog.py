@@ -1,7 +1,7 @@
 """
 progress_dialog.py — A CustomTkinter window showing the progress of downloads.
 
-Used by Download Missing Mods and Download Contents::
+Used by Download Missing Mods and Download Content::
 
     async with download_progress(t("dialog.progress.mods_title"), "mods", total_items=12):
         await ...      # the downloaders report through kkafio.core.progress

@@ -1330,11 +1330,11 @@
       "option": ["BackupOutputPath", "BackupFilename", "BackupFolders"]
     },
     {
-      "name": "DownloadContents",
-      "label": "$task.DownloadContents.label",
-      "entry": "DownloadContents",
+      "name": "DownloadContent",
+      "label": "$task.DownloadContent.label",
+      "entry": "DownloadContent",
       "default_check": false,
-      "description": "$task.DownloadContents.description",
+      "description": "$task.DownloadContent.description",
       "group": ["content-management"],
       "option": ["DownloadOutputDir", "DownloadLinks", "SkipDownloaded", "OnFailedDownloads"]
     },
@@ -1364,11 +1364,11 @@
       ]
     },
     {
-      "name": "DeleteDuplicateContents",
-      "label": "$task.DeleteDuplicateContents.label",
-      "entry": "DeleteDuplicateContents",
+      "name": "DeleteDuplicateContent",
+      "label": "$task.DeleteDuplicateContent.label",
+      "entry": "DeleteDuplicateContent",
       "default_check": false,
-      "description": "$task.DeleteDuplicateContents.description",
+      "description": "$task.DeleteDuplicateContent.description",
       "group": ["content-management"],
       "option": [
         "ContentDirs",
@@ -1412,11 +1412,11 @@
       ]
     },
     {
-      "name": "InstallContents",
-      "label": "$task.InstallContents.label",
-      "entry": "InstallContents",
+      "name": "InstallContent",
+      "label": "$task.InstallContent.label",
+      "entry": "InstallContent",
       "default_check": false,
-      "description": "$task.InstallContents.description",
+      "description": "$task.InstallContent.description",
       "group": ["content-management"],
       "option": [
         "InstallInputPaths",
@@ -1427,11 +1427,11 @@
       ]
     },
     {
-      "name": "UninstallContents",
-      "label": "$task.UninstallContents.label",
-      "entry": "UninstallContents",
+      "name": "UninstallContent",
+      "label": "$task.UninstallContent.label",
+      "entry": "UninstallContent",
       "default_check": false,
-      "description": "$task.UninstallContents.description",
+      "description": "$task.UninstallContent.description",
       "group": ["content-management"],
       "option": [
         "UninstallInputPaths",
@@ -1646,14 +1646,14 @@
       "description": "$preset.DownloadFilterAndInstall.description",
       "task": [
         {
-          "name": "DownloadContents",
+          "name": "DownloadContent",
           "enabled": false
         },
         {
           "name": "FilterConvertKKS"
         },
         {
-          "name": "DeleteDuplicateContents",
+          "name": "DeleteDuplicateContent",
           "option": {
             "ContentDirs": ["C:/KKAFIO/Downloads"]
           }
@@ -1680,7 +1680,7 @@
           "name": "CompressCardTextures"
         },
         {
-          "name": "InstallContents"
+          "name": "InstallContent"
         }
       ]
     },
@@ -1690,7 +1690,7 @@
       "description": "$preset.OrganizeInstalledContents.description",
       "task": [
         {
-          "name": "DeleteDuplicateContents",
+          "name": "DeleteDuplicateContent",
           "enabled": false
         },
         {
@@ -1753,7 +1753,7 @@
           "enabled": false
         },
         {
-          "name": "DeleteDuplicateContents",
+          "name": "DeleteDuplicateContent",
           "enabled": false
         },
         {
@@ -1773,11 +1773,11 @@
           "enabled": false
         },
         {
-          "name": "InstallContents",
+          "name": "InstallContent",
           "enabled": false
         },
         {
-          "name": "UninstallContents",
+          "name": "UninstallContent",
           "enabled": false
         },
         {

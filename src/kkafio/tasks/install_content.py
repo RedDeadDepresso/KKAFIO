@@ -17,16 +17,16 @@ SINGLE_FILE_EXTENSIONS = (".png", ".zipmod")
 ARCHIVE_EXTENSIONS     = (".zip", ".rar", ".7z")
 
 
-class InstallContents(ContentTypeResolver):
+class InstallContent(ContentTypeResolver):
     def __init__(self, config: Config, file_manager: FileManager):
         self.config          = config
         self.file_manager    = file_manager
         self.game_path       = self.config.game_path
-        self.extract_archive = self.config.install_contents.get("ExtractArchive", True)
+        self.extract_archive = self.config.install_content.get("ExtractArchive", True)
         self.game_type       = self.config.config_data.get("Core", {}).get("GameType", GameType.KOIKATSU.value)
         self.is_sunshine     = self.game_type == GameType.KOIKATSU_SUNSHINE.value
 
-        cfg = self.config.install_contents
+        cfg = self.config.install_content
         # One row per thing to install from: a folder, a single file or an archive.
         paths = cfg.get("InputPaths", [])
         if isinstance(paths, (str, Path)):
@@ -152,7 +152,7 @@ class InstallContents(ContentTypeResolver):
 
         folder = archive.with_name(archive.stem)
         if not skip_extract:
-            extracted = self.file_manager.extract_archive(archive, self.config.install_contents)
+            extracted = self.file_manager.extract_archive(archive, self.config.install_content)
             if extracted is None and not folder.is_dir():
                 return  # could not be extracted (logged)
         elif not folder.is_dir():
@@ -193,7 +193,7 @@ class InstallContents(ContentTypeResolver):
         should_extract = self.extract_archive and not skip_extract
         if should_extract:
             for archive in archive_list:
-                extract_path = self.file_manager.extract_archive(archive, self.config.install_contents)
+                extract_path = self.file_manager.extract_archive(archive, self.config.install_content)
                 if extract_path is None:
                     continue
                 self._run_folder(extract_path, skip_extract)

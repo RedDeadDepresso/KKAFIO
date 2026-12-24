@@ -1,7 +1,7 @@
-# Delete Duplicate Contents
+# Delete Duplicate Content
 
 - Scans recursively for duplicate `.png` cards and `.zipmod` files in the game's content folders — or in the folders you point it at.
-- **Content Types** — pick which of Chara / Mods / Coords / Scenes / Overlays to check (all selected by default), the same as in Install Contents. Only duplicates of the selected types are touched.
+- **Content Types** — pick which of Chara / Mods / Coords / Scenes / Overlays to check (all selected by default), the same as in Install Content. Only duplicates of the selected types are touched.
 - **Custom Chara / Scene / Coordinate / Mods / Overlays Directory** — all blank by default, which means the game's own folder for that type (chara checks both the female and male folders; scenes need Studio to be installed). Set one to scan somewhere else instead, such as a staging folder; a folder shared by several types is scanned once. The **📥 Download, Filter & Install** preset points all five at `C:/KKAFIO/Downloads`.
 - Zipmods inside a Sideloader Modpack folder are never touched.
 - Duplicates are detected by **content** (not filename):

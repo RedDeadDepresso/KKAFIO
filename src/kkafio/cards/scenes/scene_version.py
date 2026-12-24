@@ -9,7 +9,7 @@ file *is* a scene (it carries the "KStudio" tail mark) but not which game
 saved it, so this module reads the version string.
 
 Shared by FilterConvertKKS (which converts KKS scenes to KK) and by
-InstallContents / UninstallContents (which must not put a KKS scene into a
+InstallContent / UninstallContent (which must not put a KKS scene into a
 Koikatsu / Koikatsu Party install).
 """
 

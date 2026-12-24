@@ -18,9 +18,9 @@ which matches the links to its own authors and marks them as favorites:
   * pawchive -- the creators favorited on the account behind the pawchive ``session``
                 cookie (``GET /api/v1/account/favorites?type=artist``).
 
-Both cookies are the ones Download Contents already stores (see ``pixiv/session.py`` and
+Both cookies are the ones Download Content already stores (see ``pixiv/session.py`` and
 ``pawchive/session.py``): the stored session is reused, and a dialog asks for one when there
-is none. Unlike Download Contents, a missing session is not "continue without a login" here —
+is none. Unlike Download Content, a missing session is not "continue without a login" here —
 a follow list is private — so that source is skipped with an error while the other still runs.
 """
 
@@ -190,7 +190,7 @@ class ExportFavoriteAuthors(BaseTask):
 
         logger.info(TAG, "Reading the creators favorited on pawchive.pw...")
         try:
-            # Same client settings as Download Contents' pawchive client (it is picky about
+            # Same client settings as Download Content's pawchive client (it is picky about
             # the User-Agent and HTTP/2), with the account's cookie scoped to pawchive.pw.
             async with make_client(extra_headers={"User-Agent": USER_AGENT,
                                                   "Referer": PAWCHIVE_URL + "/",

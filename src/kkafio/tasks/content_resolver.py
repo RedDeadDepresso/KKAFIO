@@ -1,6 +1,6 @@
 """
-content_resolver.py — Shared PNG content-type dispatch for InstallContents
-and UninstallContents.
+content_resolver.py — Shared PNG content-type dispatch for InstallContent
+and UninstallContent.
 
 Both tasks scan a folder of PNG cards and, based on card type, route each
 file to the same set of game folders (chara / coordinate / scene / overlay) —
@@ -24,7 +24,7 @@ class ContentTypeResolver:
     - self.game_path, self.game_type, self.is_sunshine  (from Config)
     - self.do_chara, self.do_mods, self.do_coords, self.do_scenes, self.do_overlays  (bool)
     - self._file_action(label: str, image_path: Path, dest_folder) — copy_and_paste
-      for InstallContents, find_and_remove for UninstallContents. Both
+      for InstallContent, find_and_remove for UninstallContent. Both
       FileManager methods share this exact signature.
     - self._unsupported_chara_reason(unsupported_game: str) -> str
       — the exact wording differs between "not supported by" (install) and

@@ -1,10 +1,10 @@
-"""Uninstall Contents' shared-mod check, and the helpers it shares with Delete Cards."""
+"""Uninstall Content's shared-mod check, and the helpers it shares with Delete Cards."""
 
 from pathlib import Path
 from unittest import mock
 
 from kkafio.cards.mods import shared_mods
-from kkafio.tasks import uninstall_contents as uc
+from kkafio.tasks import uninstall_content as uc
 
 
 # ---------------------------------------------------------------------------
@@ -33,7 +33,7 @@ def test_keep_unshared_returns_only_free_zipmods():
 
 
 # ---------------------------------------------------------------------------
-# Uninstall Contents
+# Uninstall Content
 # ---------------------------------------------------------------------------
 
 class FakeFM:
@@ -48,7 +48,7 @@ class FakeFM:
 
 
 def _task(tmp_path, files, calls, **cfg):
-    t = uc.UninstallContents.__new__(uc.UninstallContents)
+    t = uc.UninstallContent.__new__(uc.UninstallContent)
     t.file_manager = FakeFM(files, calls)
     t.game_path = {"mods": str(tmp_path / "game" / "mods")}
     t.input_path = tmp_path / "in"

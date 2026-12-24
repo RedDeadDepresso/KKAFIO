@@ -51,7 +51,7 @@ description of the format):
       "globalOptionValues": { "GamePath": {"type": "folder", "path": "..."} },
       "tasks": [
         {
-          "taskName": "InstallContents",
+          "taskName": "InstallContent",
           "enabled": true,
           "optionValues": {
             "InputPaths":     {"type": "path_list", "paths": ["D:/cards"]},
@@ -89,7 +89,7 @@ it has its own folder, `sessions/telegram/`.
 { "session": "<kkd_session cookie value>" }
 ```
 
-Written/read by `src/kkafio/services/content_sources/koikatsucards/session.py`. Used by **Download Contents** when
+Written/read by `src/kkafio/services/content_sources/koikatsucards/session.py`. Used by **Download Content** when
 downloading from koikatsucards.com (not by Download Missing Mods, which
 uses the [mod index](data-formats/mod-index.md)). Validated against
 `koikatsucards.com/api/session` before each use; if invalid, the user is
@@ -98,7 +98,7 @@ prompted to paste a fresh cookie via a native dialog
 
 ### Gofile environment variables
 
-**Download Contents** needs no stored configuration for `gofile.io` links (a guest
+**Download Content** needs no stored configuration for `gofile.io` links (a guest
 account is created per run; its token and the signature-rejection cooldown are kept in
 `sessions/gofile.json` between runs). Optional environment variables: `GOFILE_TOKEN` (use a
 real account's token) and `GOFILE_SALT` (override the website-token salt when gofile
@@ -110,7 +110,7 @@ rotates it; the symptom of a stale salt is an `error-notPremium` error).
 { "session": "<PHPSESSID cookie value>" }
 ```
 
-Written/read by `src/kkafio/services/content_sources/pixiv/session.py`. Used by **Download Contents**
+Written/read by `src/kkafio/services/content_sources/pixiv/session.py`. Used by **Download Content**
 for `pixiv.net` links. Lookup order: the `PIXIV_PHPSESSID` environment variable,
 this file, then a native dialog. The value is only checked for its shape
 (`<user id>_<token>`); there is no online validation. A missing session is not
@@ -124,7 +124,7 @@ so cancelling the dialog continues without a login. The cookie is scoped to
 { "session": "<session cookie value>" }
 ```
 
-Written/read by `src/kkafio/services/content_sources/pawchive/session.py`. Used by **Download Contents**
+Written/read by `src/kkafio/services/content_sources/pawchive/session.py`. Used by **Download Content**
 for the oversized files Pawchive keeps in temporary storage (`t1.pawchive.pw`), which
 are only served to a logged-in account. Unlike the other sessions it is asked for
 lazily: only when such a file is about to be downloaded, and at most once per run.
@@ -166,12 +166,12 @@ same `"kkafio"` base name.
 
 `%APPDATA%/KKAFIO/indices/` (under `CONFIG_DIR`, not inside `config/`) holds every index KKAFIO downloads: one `<name>.json` per index, next to a `<name>.meta.json` with its ETag and when it was last checked. How they are refreshed, and what each one contains, is described in [Data formats](data-formats/index.md). All files are safe to delete; the next run downloads a fresh copy.
 
-### `download_history.json` — Download Contents dedup
+### `download_history.json` — Download Content dedup
 
 Lives directly under `CONFIG_DIR` (not inside `config/`):
 `%APPDATA%/KKAFIO/download_history.json`. A flat history of previously
 downloaded URLs/filenames, consulted when **Skip already downloaded** is
-enabled on **Download Contents** so re-running the same links doesn't
+enabled on **Download Content** so re-running the same links doesn't
 re-download everything.
 
 ### `traceback.log`
@@ -226,8 +226,8 @@ regenerates itself if the folder's contents don't match what's cached.
 | `kkafio_coord_mod_cache.json` | the coordinate directory | Group Coordinates | each coordinate card's head mods |
 | `kkafio_chara_outfit_cache.json` | each scanned chara directory (one file per folder) | Group Coordinates | per chara card: outfit digests and signatures, hair items and head mods |
 | `kkafio_chara_info_cache.json` | each scanned chara directory (one file per folder) | Group Characters, Rename Characters | each card's raw identity fields (names, personality, hair RGB, birthday); the key is built from them |
-| `kkafio_duplicate_png_cache.json` | the scanned folder | Delete Duplicate Contents | XXH3 hash and category of every PNG |
-| `kkafio_duplicate_mods_cache.json` | the scanned folder | Delete Duplicate Contents | XXH3 hash of every zipmod |
+| `kkafio_duplicate_png_cache.json` | the scanned folder | Delete Duplicate Content | XXH3 hash and category of every PNG |
+| `kkafio_duplicate_mods_cache.json` | the scanned folder | Delete Duplicate Content | XXH3 hash of every zipmod |
 | `kkafio_similar_chara_cache.json` | each scanned chara directory | Review Similar Characters | what the similarity scan computed per card |
 | `kkafio_rename_cache.json` | the Rename Chara input folder | [Rename Chara](../../tasks/rename-characters.md) | which cards have already been renamed, and to what |
 
@@ -240,7 +240,7 @@ Two tasks write a plain-text report into their own folder every run, replacing t
 
 | File | Written to | By |
 |---|---|---|
-| `kkafio_download_contents_report.txt` | the output folder | [Download Contents](../../tasks/download-contents.md) |
+| `kkafio_download_content_report.txt` | the output folder | [Download Content](../../tasks/download-content.md) |
 | `kkafio_missing_mods_report.txt` | the downloaded mods directory | [Download Missing Mods](../../tasks/download-missing-mods.md) |
 
 ## Files shipped with the app (not runtime config, but config-adjacent)

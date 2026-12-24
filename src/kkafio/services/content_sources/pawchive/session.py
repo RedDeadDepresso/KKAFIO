@@ -8,7 +8,7 @@ The session is stored in %APPDATA%/KKAFIO/sessions/pawchive.json:
 
 Only needed for the oversized files Pawchive keeps in its temporary storage on
 ``t1.pawchive.pw``: those are served to logged-in accounts. Everything else on
-pawchive.pw downloads without a login, so Download Contents asks for the cookie
+pawchive.pw downloads without a login, so Download Content asks for the cookie
 only when it is about to download such a file (never up front).
 
 Lookup order (same idea as pixiv/session.py):
@@ -52,7 +52,7 @@ def _version() -> str:
 # Pawchive serves its API and files to clients that say what they are; a
 # browser User-Agent on a non-browser TLS / HTTP2 fingerprint is what gets
 # blocked. Used by every pawchive.pw request KKAFIO makes.
-USER_AGENT = f"KKAFIO/{_version()} (Download Contents)"
+USER_AGENT = f"KKAFIO/{_version()} (Download Content)"
 
 # A bare session value is a long URL-safe token (usually a JWT, "eyJ...").
 _SESSION_RE = re.compile(r"^[A-Za-z0-9._~+/=%-]{16,}$")

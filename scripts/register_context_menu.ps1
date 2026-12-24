@@ -43,12 +43,12 @@ if (-not (Test-Path $Gui)) {
 # ---------------------------------------------------------------------------
 $FolderTasks = @(
     [ordered]@{ Id = 'FilterConvertKKS';       Cli = 'filter-convert-kks';       ArgsTemplate = '--input "{P}"' }
-    [ordered]@{ Id = 'DeleteDuplicateContents'; Cli = 'delete-duplicate-contents'; ArgsTemplate = '--input "{P}"' }
+    [ordered]@{ Id = 'DeleteDuplicateContent';  Cli = 'delete-duplicate-content';  ArgsTemplate = '--input "{P}"' }
     [ordered]@{ Id = 'DownloadMissingMods';     Cli = 'download-missing-mods';     ArgsTemplate = '--input "{P}" --downloaded-mods-dir "{P}"' }
     [ordered]@{ Id = 'OrganizeLibrary';        Cli = 'organize-library';         ArgsTemplate = '--chara-dir "{P}" --scene-dir "{P}" --coord-dir "{P}" --downloaded-mods-dir "{P}"' }
     [ordered]@{ Id = 'CompressCardTextures';   Cli = 'compress-card-textures';   ArgsTemplate = '--input "{P}"' }
-    [ordered]@{ Id = 'InstallContents';         Cli = 'install-contents';          ArgsTemplate = '--input "{P}"' }
-    [ordered]@{ Id = 'UninstallContents';       Cli = 'uninstall-contents';        ArgsTemplate = '--input "{P}"' }
+    [ordered]@{ Id = 'InstallContent';          Cli = 'install-content';           ArgsTemplate = '--input "{P}"' }
+    [ordered]@{ Id = 'UninstallContent';        Cli = 'uninstall-content';         ArgsTemplate = '--input "{P}"' }
     [ordered]@{ Id = 'GroupScenes';              Cli = 'group-scenes';               ArgsTemplate = '--scene-dir "{P}"' }
     [ordered]@{ Id = 'GroupChara';              Cli = 'group-chara';               ArgsTemplate = '--chara-dir "{P}"' }
     [ordered]@{ Id = 'UngroupCards';            Cli = 'ungroup-cards';             ArgsTemplate = '--input "{P}"' }
@@ -75,12 +75,12 @@ $PngTasks = @(
 $Labels = @{
     en = @{
         FilterConvertKKS        = "🔧 Filter & Convert KKS Cards"
-        DeleteDuplicateContents = "🧹 Delete Duplicate Contents"
+        DeleteDuplicateContent  = "🧹 Delete Duplicate Content"
         DownloadMissingMods     = "📥 Download Missing Mods"
         OrganizeLibrary         = "🖼️ Organize Library (This Folder)"
         CompressCardTextures   = "🗜️ Compress Card Textures"
-        InstallContents         = "📦 Install Contents"
-        UninstallContents       = "↩️ Uninstall Contents"
+        InstallContent          = "📦 Install Content"
+        UninstallContent        = "↩️ Uninstall Content"
         GroupScenes              = "🎬 Group Scenes"
         GroupChara              = "👥 Group Characters"
         UngroupCards            = "📂 Ungroup Cards"
@@ -94,12 +94,12 @@ $Labels = @{
     }
     zh_cn = @{
         FilterConvertKKS        = "🔧 过滤并转换 KKS 卡片"
-        DeleteDuplicateContents = "🧹 删除重复内容"
+        DeleteDuplicateContent  = "🧹 删除重复内容"
         DownloadMissingMods     = "📥 下载缺失模组"
         OrganizeLibrary         = "🖼️ 整理图库（此文件夹）"
         CompressCardTextures   = "🗜️ 压缩卡片纹理"
-        InstallContents         = "📦 安装内容"
-        UninstallContents       = "↩️ 卸载内容"
+        InstallContent          = "📦 安装内容"
+        UninstallContent        = "↩️ 卸载内容"
         GroupScenes              = "🎬 分组场景"
         GroupChara              = "👥 分组角色"
         UngroupCards            = "📂 取消分组卡片"
@@ -113,12 +113,12 @@ $Labels = @{
     }
     zh_tw = @{
         FilterConvertKKS        = "🔧 過濾並轉換 KKS 卡片"
-        DeleteDuplicateContents = "🧹 刪除重複內容"
+        DeleteDuplicateContent  = "🧹 刪除重複內容"
         DownloadMissingMods     = "📥 下載遺失模組"
         OrganizeLibrary         = "🖼️ 整理圖庫（此資料夾）"
         CompressCardTextures   = "🗜️ 壓縮卡片紋理"
-        InstallContents         = "📦 安裝內容"
-        UninstallContents       = "↩️ 解除安裝內容"
+        InstallContent          = "📦 安裝內容"
+        UninstallContent        = "↩️ 解除安裝內容"
         GroupScenes              = "🎬 分組場景"
         GroupChara              = "👥 分組角色"
         UngroupCards            = "📂 取消分組卡片"
@@ -132,12 +132,12 @@ $Labels = @{
     }
     ja = @{
         FilterConvertKKS        = "🔧 KKSカードのフィルタと変換"
-        DeleteDuplicateContents = "🧹 重複コンテンツを削除"
+        DeleteDuplicateContent  = "🧹 重複コンテンツを削除"
         DownloadMissingMods     = "📥 不足しているMODをダウンロード"
         OrganizeLibrary         = "🖼️ ライブラリを整理（このフォルダー）"
         CompressCardTextures   = "🗜️ カードテクスチャを圧縮"
-        InstallContents         = "📦 コンテンツをインストール"
-        UninstallContents       = "↩️ コンテンツをアンインストール"
+        InstallContent          = "📦 コンテンツをインストール"
+        UninstallContent        = "↩️ コンテンツをアンインストール"
         GroupScenes              = "🎬 シーンをグループ化"
         GroupChara              = "👥 キャラをグループ化"
         UngroupCards            = "📂 カードのグループ化を解除"
@@ -151,12 +151,12 @@ $Labels = @{
     }
     ko = @{
         FilterConvertKKS        = "🔧 KKS 카드 필터 및 변환"
-        DeleteDuplicateContents = "🧹 중복 콘텐츠 삭제"
+        DeleteDuplicateContent  = "🧹 중복 콘텐츠 삭제"
         DownloadMissingMods     = "📥 누락된 모드 다운로드"
         OrganizeLibrary         = "🖼️ 라이브러리 정리(이 폴더)"
         CompressCardTextures   = "🗜️ 카드 텍스처 압축"
-        InstallContents         = "📦 콘텐츠 설치"
-        UninstallContents       = "↩️ 콘텐츠 제거"
+        InstallContent          = "📦 콘텐츠 설치"
+        UninstallContent        = "↩️ 콘텐츠 제거"
         GroupScenes              = "🎬 씬 그룹화"
         GroupChara              = "👥 캐릭터 그룹화"
         UngroupCards            = "📂 카드 그룹 해제"
@@ -170,12 +170,12 @@ $Labels = @{
     }
     ru = @{
         FilterConvertKKS        = "🔧 Фильтр и конвертация карточек KKS"
-        DeleteDuplicateContents = "🧹 Удалить дублирующееся содержимое"
+        DeleteDuplicateContent  = "🧹 Удалить дублирующееся содержимое"
         DownloadMissingMods     = "📥 Загрузить недостающие моды"
         OrganizeLibrary         = "🖼️ Упорядочить библиотеку (эта папка)"
         CompressCardTextures   = "🗜️ Сжать текстуры карточек"
-        InstallContents         = "📦 Установить содержимое"
-        UninstallContents       = "↩️ Удалить содержимое"
+        InstallContent          = "📦 Установить содержимое"
+        UninstallContent        = "↩️ Удалить содержимое"
         GroupScenes              = "🎬 Группировать сцены"
         GroupChara              = "👥 Группировать персонажей"
         UngroupCards            = "📂 Разгруппировать карточки"

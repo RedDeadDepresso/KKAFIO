@@ -60,7 +60,7 @@ def scenarios() -> dict[str, tuple[str, list[str], dict[str, str]]]:
         "GamePath not valid (single task)":   ("badgame", ["ungroup-cards"], {}),
         "enabled task folder missing (run)":  ("badtask", ["run"], {}),
         "input folder missing (ungroup)":     ("ok", ["ungroup-cards", "--input", "{ROOT}/missing_dir"], {}),
-        "input folder missing (install)":     ("ok", ["install-contents", "--input", "{ROOT}/missing_dir"], {}),
+        "input folder missing (install)":     ("ok", ["install-content", "--input", "{ROOT}/missing_dir"], {}),
         "input folder blank (compress)":      ("ok", ["compress-card-textures", "--input", ""], {}),
         "no content (archive)":               ("ok", ["archive-cards"], {}),
         "nothing found to archive":           ("ok", ["archive-cards", "{ROOT}/x.png", "--format", "copy"], {}),

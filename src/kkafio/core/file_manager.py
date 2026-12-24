@@ -101,7 +101,7 @@ class FileManager:
 
         base_name = source_path.name
         destination_path = destination_folder / base_name
-        conflicts = self.config.install_contents["FileConflicts"]
+        conflicts = self.config.install_content["FileConflicts"]
         already_exists = destination_path.exists()
 
         if already_exists and conflicts == "Skip":
@@ -511,7 +511,7 @@ class FileManager:
         (folder already exists) or could not be extracted.
         """
         if task_config is None:
-            task_config = self.config.install_contents
+            task_config = self.config.install_content
 
         archive_path = Path(archive_path)
         archive_name = archive_path.name

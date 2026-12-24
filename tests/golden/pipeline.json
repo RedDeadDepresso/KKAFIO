@@ -41,11 +41,11 @@
       "do_scenes": true,
       "extract_archive": true
      },
-     "class": "InstallContents",
+     "class": "InstallContent",
      "enabled": true,
      "kind": "task",
      "run_kwargs": {},
-     "task": "InstallContents"
+     "task": "InstallContent"
     }
    ],
    "outcome": {
@@ -96,13 +96,13 @@
       "do_scenes": true,
       "extract_archive": true
      },
-     "class": "InstallContents",
+     "class": "InstallContent",
      "enabled": true,
      "kind": "task",
      "run_kwargs": {
       "skip_extract": true
      },
-     "task": "InstallContents"
+     "task": "InstallContent"
     }
    ],
    "outcome": {
@@ -153,11 +153,11 @@
       "do_scenes": true,
       "extract_archive": true
      },
-     "class": "InstallContents",
+     "class": "InstallContent",
      "enabled": true,
      "kind": "task",
      "run_kwargs": {},
-     "task": "InstallContents"
+     "task": "InstallContent"
     }
    ],
    "outcome": {
@@ -208,11 +208,11 @@
       "do_scenes": true,
       "extract_archive": false
      },
-     "class": "InstallContents",
+     "class": "InstallContent",
      "enabled": true,
      "kind": "task",
      "run_kwargs": {},
-     "task": "InstallContents"
+     "task": "InstallContent"
     }
    ],
    "outcome": {
@@ -237,11 +237,11 @@
       "do_scenes": true,
       "extract_archive": true
      },
-     "class": "InstallContents",
+     "class": "InstallContent",
      "enabled": true,
      "kind": "task",
      "run_kwargs": {},
-     "task": "InstallContents"
+     "task": "InstallContent"
     }
    ],
    "outcome": {
@@ -266,11 +266,11 @@
       "do_scenes": true,
       "extract_archive": true
      },
-     "class": "InstallContents",
+     "class": "InstallContent",
      "enabled": true,
      "kind": "task",
      "run_kwargs": {},
-     "task": "InstallContents"
+     "task": "InstallContent"
     },
     {
      "attrs": {
@@ -362,11 +362,11 @@
       "output_dir_str": "C:/KKAFIO/Downloads",
       "skip_downloaded": true
      },
-     "class": "DownloadContents",
+     "class": "DownloadContent",
      "enabled": true,
      "kind": "task",
      "run_kwargs": {},
-     "task": "DownloadContents"
+     "task": "DownloadContent"
     },
     {
      "attrs": {
@@ -407,11 +407,11 @@
       "keep": "Oldest",
       "use_cache": true
      },
-     "class": "DeleteDuplicateContents",
+     "class": "DeleteDuplicateContent",
      "enabled": true,
      "kind": "task",
      "run_kwargs": {},
-     "task": "DeleteDuplicateContents"
+     "task": "DeleteDuplicateContent"
     },
     {
      "attrs": {
@@ -478,13 +478,13 @@
       "do_scenes": true,
       "extract_archive": true
      },
-     "class": "InstallContents",
+     "class": "InstallContent",
      "enabled": true,
      "kind": "task",
      "run_kwargs": {
       "skip_extract": true
      },
-     "task": "InstallContents"
+     "task": "InstallContent"
     },
     {
      "attrs": {
@@ -499,11 +499,11 @@
       "do_scenes": true,
       "use_cache": true
      },
-     "class": "UninstallContents",
+     "class": "UninstallContent",
      "enabled": true,
      "kind": "task",
      "run_kwargs": {},
-     "task": "UninstallContents"
+     "task": "UninstallContent"
     },
     {
      "attrs": {
@@ -947,11 +947,11 @@
       "do_scenes": true,
       "use_cache": true
      },
-     "class": "UninstallContents",
+     "class": "UninstallContent",
      "enabled": true,
      "kind": "task",
      "run_kwargs": {},
-     "task": "UninstallContents"
+     "task": "UninstallContent"
     },
     {
      "attrs": {
@@ -965,11 +965,11 @@
       "do_scenes": true,
       "extract_archive": true
      },
-     "class": "InstallContents",
+     "class": "InstallContent",
      "enabled": true,
      "kind": "task",
      "run_kwargs": {},
-     "task": "InstallContents"
+     "task": "InstallContent"
     },
     {
      "attrs": {
@@ -1037,11 +1037,11 @@
       "keep": "Oldest",
       "use_cache": true
      },
-     "class": "DeleteDuplicateContents",
+     "class": "DeleteDuplicateContent",
      "enabled": true,
      "kind": "task",
      "run_kwargs": {},
-     "task": "DeleteDuplicateContents"
+     "task": "DeleteDuplicateContent"
     },
     {
      "attrs": {
@@ -1079,11 +1079,11 @@
       "output_dir_str": "C:/KKAFIO/Downloads",
       "skip_downloaded": true
      },
-     "class": "DownloadContents",
+     "class": "DownloadContent",
      "enabled": true,
      "kind": "task",
      "run_kwargs": {},
-     "task": "DownloadContents"
+     "task": "DownloadContent"
     },
     {
      "attrs": {

@@ -41,26 +41,26 @@ KKAFIO-dev/
 │   │
 │   ├── tasks/                       # One module per task (see below)
 │   │   ├── base_task.py             # BaseTask class + validate_input_path() helper
-│   │   ├── content_resolver.py      # Shared PNG-dispatch mixin for Install/Uninstall Contents
+│   │   ├── content_resolver.py      # Shared PNG-dispatch mixin for Install/Uninstall Content
 │   │   ├── archive_cards.py
 │   │   ├── compress_card_textures.py
 │   │   ├── create_backup.py
 │   │   ├── delete_cards.py
-│   │   ├── download_contents.py     # Download Contents: parses the links, picks the client + downloader per site (the sites live in services/content_sources/)
+│   │   ├── download_content.py     # Download Content: parses the links, picks the client + downloader per site (the sites live in services/content_sources/)
 │   │   ├── download_missing_mods.py
 │   │   ├── export_mods.py
 │   │   ├── export_favorite_authors.py
 │   │   ├── filter_convert_kks.py
-│   │   ├── delete_duplicate_contents.py
+│   │   ├── delete_duplicate_content.py
 │   │   ├── group_chara.py
 │   │   ├── group_coordinates.py
 │   │   ├── group_scenes.py
-│   │   ├── install_contents.py
+│   │   ├── install_content.py
 │   │   ├── organize_library.py
 │   │   ├── rename_chara.py
 │   │   ├── review_similar_chara.py
 │   │   ├── ungroup_cards.py
-│   │   └── uninstall_contents.py
+│   │   └── uninstall_content.py
 │   │
 │   ├── core/                        # Configuration, logging, paths, file operations, session_store.py (JSON state files under sessions/)
 │   │   ├── config.py                # Reads the GUI's JSON config, builds per-task config dicts (see the Configuration reference)
@@ -103,7 +103,7 @@ KKAFIO-dev/
 │   │   └── author.py                # kk-author-scraper index: known scene authors and their aliases, for the Scene library (Organize Library)
 │   │
 │   ├── services/                    # External accounts, credentials and mod sources
-│   │   ├── content_sources/         # Where Download Contents gets files from (see the task's docstring for the link formats)
+│   │   ├── content_sources/         # Where Download Content gets files from (see the task's docstring for the link formats)
 │   │   │   ├── shared/              # Plumbing every source builds on
 │   │   │   │   ├── net.py / history.py / transfer.py   # Retry + HTTP client, download history, streaming downloads and paged listings
 │   │   │   │   ├── card_size.py     # 320x180 / 252x352-ratio test that identifies KK cards and scenes
@@ -167,7 +167,7 @@ in the subpackage that fits it:
 |---|---|
 | `core/` | configuration, logging, paths, or generic file operations |
 | `cards/` | about the contents of card PNGs (classification, GUIDs, outfit matching) |
-| `services/` | tied to an external account, credential store or remote mod source (site sessions, Telegram, BetterRepack, the Download Contents sites) |
+| `services/` | tied to an external account, credential store or remote mod source (site sessions, Telegram, BetterRepack, the Download Content sites) |
 | `indices/` | a lookup table: a remote index downloaded on demand and cached (characters, scenes, archive passwords, mods, the Sideloader Modpack, scene authors) |
 | `dialogs/` | a CustomTkinter window the user interacts with (prompts, libraries, review screens) |
 | `system/` | an OS-facing helper (job objects, subprocess quirks, MXU automation, context-menu batching) |

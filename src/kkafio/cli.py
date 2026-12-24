@@ -4,8 +4,8 @@ kkafio_cli.py — CLI entry point for KKAFIO
 
 Task commands (arguments override config; omit to use config value):
     kkafio_cli run
-    kkafio_cli install-contents [--input DIR]
-    kkafio_cli uninstall-contents  [--input DIR]
+    kkafio_cli install-content [--input DIR]
+    kkafio_cli uninstall-content  [--input DIR]
     kkafio_cli filter-convert-kks        [--input PATH ...] [--convert [Auto|Yes|No] | --no-convert]
                              [--kk-action {Auto,Keep,Move,Delete}] [--kks-action {Auto,Keep,Move,Delete}]
     kkafio_cli create-backup [--output DIR] [--filename NAME]
@@ -298,8 +298,8 @@ def cmd_list_instances(args):
 
 
 def _lists_all(fc_paths, ic_paths) -> bool:
-    """True if every row of InstallContents' InputPaths is also a row of
-    FilterConvertKKS's InputPaths — i.e. everything InstallContents will look
+    """True if every row of InstallContent's InputPaths is also a row of
+    FilterConvertKKS's InputPaths — i.e. everything InstallContent will look
     at is something FilterConvertKKS extracts the archives of (a folder's
     archives, or a listed archive itself)."""
     from pathlib import Path
@@ -317,18 +317,18 @@ def _lists_all(fc_paths, ic_paths) -> bool:
 
 
 def _shares_extraction_folder(config) -> bool:
-    """True if FilterConvertKKS will already have extracted InstallContents' archives.
+    """True if FilterConvertKKS will already have extracted InstallContent's archives.
 
     That is the case when both run, in that order, on the same input paths, with
-    extraction enabled in both. (If InstallContents were ordered first, skipping
+    extraction enabled in both. (If InstallContent were ordered first, skipping
     its own extraction would leave the archives unextracted at install time.)
     """
     fc_cfg = config.config_data["FilterConvertKKS"]
-    ic_cfg = config.config_data["InstallContents"]
+    ic_cfg = config.config_data["InstallContent"]
     order = [e["name"] for e in config.task_order]
     fc_before_ic = (
-        "FilterConvertKKS" in order and "InstallContents" in order and
-        order.index("FilterConvertKKS") < order.index("InstallContents")
+        "FilterConvertKKS" in order and "InstallContent" in order and
+        order.index("FilterConvertKKS") < order.index("InstallContent")
     )
     return bool(
         fc_before_ic and
@@ -349,7 +349,7 @@ def cmd_run(args):
 
     same_path = _shares_extraction_folder(config)
     if same_path:
-        logger.info("CLI", "FilterConvertKKS and InstallContents share the same input paths — "
+        logger.info("CLI", "FilterConvertKKS and InstallContent share the same input paths — "
                            "archive extraction will run in FilterConvertKKS only")
 
     # Shared stop event — special tasks check this to abort early
@@ -376,7 +376,7 @@ def cmd_run(args):
             if spec is None:
                 logger.warning("CLI", f"Unknown task '{task_name}', skipping")
                 continue
-            run_kwargs = {"skip_extract": same_path} if task_name == "InstallContents" else {}
+            run_kwargs = {"skip_extract": same_path} if task_name == "InstallContent" else {}
             try:
                 run_task(spec, config, file_manager, **run_kwargs)
             except Exception:

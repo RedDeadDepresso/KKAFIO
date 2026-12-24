@@ -18,7 +18,7 @@ from kkafio.core.logger import logger
 
 # Default folder offered by interface.json for the "downloads" input path
 # options (the path lists of Filter & Convert KKS, Compress Card Textures,
-# Install Contents and Uninstall Contents). Kept here so
+# Install Content and Uninstall Content). Kept here so
 # validate_input_path can auto-create it on first run instead of erroring —
 # must match the "default" value of those options in interface.json.
 DEFAULT_DOWNLOADS_PATH = Path("C:/KKAFIO/Downloads")

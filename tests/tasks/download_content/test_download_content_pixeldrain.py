@@ -1,4 +1,4 @@
-"""Download Contents: pixeldrain.com — files and lists."""
+"""Download Content: pixeldrain.com — files and lists."""
 
 import asyncio
 from pathlib import Path

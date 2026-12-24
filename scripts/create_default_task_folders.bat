@@ -1,11 +1,11 @@
 @echo off
 :: Creates the default folders that interface.json ships as option defaults:
 ::   Create Backup           -> C:\KKAFIO\Backups
-::   Download Contents       -> C:\KKAFIO\Downloads
+::   Download Content       -> C:\KKAFIO\Downloads
 ::   Filter & Convert KKS,
-::   Delete Duplicate Contents,
-::   Install Contents,
-::   Uninstall Contents      -> C:\KKAFIO\Downloads
+::   Delete Duplicate Content,
+::   Install Content,
+::   Uninstall Content      -> C:\KKAFIO\Downloads
 ::   Archive Cards           -> C:\KKAFIO\Archived Cards
 ::   Export Mods             -> C:\KKAFIO\Exported Mods
 ::

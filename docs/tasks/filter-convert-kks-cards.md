@@ -30,4 +30,4 @@
 - **Optional:** **Extract Archives** _(on by default)_: extracts ZIP / RAR / 7z archives before filtering — if **Convert KKS → KK** is off and both actions are left at **Keep**, the task only extracts archives (it doesn't scan the PNGs at all), so it's also useful purely as an archive-extraction step.
 - **Archive Password** _(`Skip` by default)_: `Skip` ignores password-protected archives; `Request Password` prompts you for one when an archive needs it.
 - An archive whose extraction folder (named after the archive, next to it) already exists is not extracted again.
-- Has a separate archive password setting from Install Contents.
+- Has a separate archive password setting from Install Content.

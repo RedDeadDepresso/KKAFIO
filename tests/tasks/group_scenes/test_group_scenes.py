@@ -9,7 +9,7 @@ import card_factory as cf
 from index_cache import age, read_meta
 from kkafio.indices import scene as si
 from kkafio.tasks import group_scenes as gs
-from kkafio.tasks.delete_duplicate_contents import PNG_CACHE_FILE, _get_png_payload, _xxh
+from kkafio.tasks.delete_duplicate_content import PNG_CACHE_FILE, _get_png_payload, _xxh
 
 
 def _digest(data: bytes) -> str:

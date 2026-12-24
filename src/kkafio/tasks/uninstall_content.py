@@ -18,20 +18,20 @@ from kkafio.core.logger import logger
 SINGLE_FILE_EXTENSIONS = (".png", ".zipmod", ".zip")
 
 
-class UninstallContents(ContentTypeResolver):
+class UninstallContent(ContentTypeResolver):
     def __init__(self, config: Config, file_manager: FileManager):
         self.config       = config
         self.file_manager = file_manager
         self.game_path    = self.config.game_path
         # One row per thing to uninstall: a folder or a single file.
-        paths = self.config.uninstall_contents.get("InputPaths", [])
+        paths = self.config.uninstall_content.get("InputPaths", [])
         if isinstance(paths, (str, Path)):
             paths = [paths]
         self.input_paths: list[str] = [str(p).strip() for p in paths if p and str(p).strip()]
         self.game_type    = self.config.config_data.get("Core", {}).get("GameType", GameType.KOIKATSU.value)
         self.is_sunshine  = self.game_type == GameType.KOIKATSU_SUNSHINE.value
 
-        cfg = self.config.uninstall_contents
+        cfg = self.config.uninstall_content
         self.do_chara    : bool = cfg.get("Chara",    True)
         self.do_mods     : bool = cfg.get("Mods",     True)
         self.do_coords   : bool = cfg.get("Coords",   True)

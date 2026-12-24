@@ -1,4 +1,4 @@
-"""Download Contents: terabox.com — shares and folders (resolver ported from Teralace)."""
+"""Download Content: terabox.com — shares and folders (resolver ported from Teralace)."""
 
 import asyncio
 import json

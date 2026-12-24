@@ -1,4 +1,4 @@
-"""Download Contents: mediafire.com — file pages, folders and direct links."""
+"""Download Content: mediafire.com — file pages, folders and direct links."""
 
 import asyncio
 import base64

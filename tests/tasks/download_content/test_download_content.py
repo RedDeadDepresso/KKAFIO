@@ -1,11 +1,11 @@
-"""Download Contents: the `url | page` pagination formats."""
+"""Download Content: the `url | page` pagination formats."""
 
 import pytest
 import asyncio
 import time
 from pathlib import Path
 
-from kkafio.tasks import download_contents as dc
+from kkafio.tasks import download_content as dc
 from kkafio.services.content_sources import gdrive, gofile, mega, pixiv
 from kkafio.services.content_sources.shared import card_size, history as history_store, net, transfer
 from kkafio.services.content_sources.pawchive import access as pw_access, downloader as pw_downloader, parsing as pw_parsing, posts as pw_posts
@@ -2449,7 +2449,7 @@ def test_split_follow_flag():
 
 
 def test_parse_links_keeps_follow_flag():
-    task = dc.DownloadContents.__new__(dc.DownloadContents)
+    task = dc.DownloadContent.__new__(dc.DownloadContent)
     task.links = ("https://www.pixiv.net/en/artworks/1 | follow illustrations\n"
                   "https://www.pixiv.net/en/users/2 | 2 | follow illustrations\n"
                   "https://www.pixiv.net/en/artworks/3")

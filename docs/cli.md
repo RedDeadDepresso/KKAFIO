@@ -5,7 +5,7 @@
 ```
 kkafio_cli run                                    # run all enabled tasks from config
 
-kkafio_cli download-contents [--links URLS_OR_FILE] [--output-dir DIR]
+kkafio_cli download-content [--links URLS_OR_FILE] [--output-dir DIR]
                              [--skip-downloaded | --no-skip-downloaded]
 
 kkafio_cli download-missing-mods [--installed-mods-dir DIR] [--downloaded-mods-dir DIR] [--input PATH ...] [--game-folders]
@@ -43,7 +43,7 @@ kkafio_cli filter-convert-kks [--input PATH ...]
                                 [--kk-action {Auto,Keep,Move,Delete}] [--kks-action {Auto,Keep,Move,Delete}]
                                 [--extract-archive | --no-extract-archive]
 
-kkafio_cli delete-duplicate-contents [--input DIR]
+kkafio_cli delete-duplicate-content [--input DIR]
                              [--chara | --no-chara] [--mods | --no-mods] [--coords | --no-coords]
                              [--scenes | --no-scenes] [--overlays | --no-overlays]
                              [--chara-dir DIR] [--scene-dir DIR] [--coord-dir DIR]
@@ -51,10 +51,10 @@ kkafio_cli delete-duplicate-contents [--input DIR]
                              [--keep STRATEGY]
                              [--use-cache | --no-use-cache]
 
-kkafio_cli install-contents   [--input PATH ...]
+kkafio_cli install-content   [--input PATH ...]
                            [--extract-archive | --no-extract-archive]
 
-kkafio_cli uninstall-contents [--input PATH ...]
+kkafio_cli uninstall-content [--input PATH ...]
 
 kkafio_cli rename-chara    [--chara-dir DIR] [--game-folders]
                            [--skip-already-renamed | --no-skip-already-renamed]
@@ -99,4 +99,4 @@ kkafio_cli delete-cards  [CONTENT ...]
 kkafio_cli --config PATH --instance N|context-menu <command>
 ```
 
-**Game folders instead of saved folders.** A task's folder options (`--chara-dir`, `--scene-dir`, `--coord-dir`, `--mods-dir`, ...) override the folders saved in the config; left out, the saved folder is used, and a folder that is blank there means the game's own. To use the game's own folders for one run even though the config has a folder saved, add **`--game-folders`**. It is accepted by every task whose folders can fall back to the game's: `download-missing-mods`, `export-mods`, `delete-unused-mods`, `delete-duplicate-contents`, `rename-chara`, `group-chara`, `group-scenes`, `group-coordinates`, `organize-library`, `review-similar-chara` and `delete-cards`. A folder named by another option still wins, so `--game-folders --chara-dir D:\cards` uses `D:\cards` for the characters and the game's folders for the rest. Nothing is written to the config. (The other tasks don't take it: `install-contents`, `uninstall-contents`, `ungroup-cards`, `compress-card-textures`, `filter-convert-kks`, `download-contents` and `create-backup` work on an input or output folder you give, and `archive-cards` has folder overrides that only apply with `--no-auto-resolve`, so none of them has a game folder to fall back to. For the same reason `delete-cards` and `review-similar-chara` leave `--mods-dir` alone.)
+**Game folders instead of saved folders.** A task's folder options (`--chara-dir`, `--scene-dir`, `--coord-dir`, `--mods-dir`, ...) override the folders saved in the config; left out, the saved folder is used, and a folder that is blank there means the game's own. To use the game's own folders for one run even though the config has a folder saved, add **`--game-folders`**. It is accepted by every task whose folders can fall back to the game's: `download-missing-mods`, `export-mods`, `delete-unused-mods`, `delete-duplicate-content`, `rename-chara`, `group-chara`, `group-scenes`, `group-coordinates`, `organize-library`, `review-similar-chara` and `delete-cards`. A folder named by another option still wins, so `--game-folders --chara-dir D:\cards` uses `D:\cards` for the characters and the game's folders for the rest. Nothing is written to the config. (The other tasks don't take it: `install-content`, `uninstall-content`, `ungroup-cards`, `compress-card-textures`, `filter-convert-kks`, `download-content` and `create-backup` work on an input or output folder you give, and `archive-cards` has folder overrides that only apply with `--no-auto-resolve`, so none of them has a game folder to fall back to. For the same reason `delete-cards` and `review-similar-chara` leave `--mods-dir` alone.)

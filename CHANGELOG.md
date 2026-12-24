@@ -4,6 +4,7 @@
 
 ### Changed
 
+- **Download Contents**, **Delete Duplicate Contents**, **Install Contents** and **Uninstall Contents** are renamed to **Download Content**, **Delete Duplicate Content**, **Install Content** and **Uninstall Content** (CLI: `download-content`, `delete-duplicate-content`, `install-content`, `uninstall-content`; config keys: `DownloadContent`, `DeleteDuplicateContent`, `InstallContent`, `UninstallContent`). Saved settings for these tasks need to be set again, and the context-menu entries registered again.
 - Presets are renamed to **Install New Content**, **Organize Installed Content**, **Export Installed Content** and **Context Menu Setup**.
 - **Filter Duplicate Contents** is renamed to **Delete Duplicate Contents** (CLI: `delete-duplicate-contents`; config key: `DeleteDuplicateContents`). Saved settings for this task need to be set again, and the context-menu entries registered again.
 

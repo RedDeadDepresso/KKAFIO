@@ -1,4 +1,4 @@
-"""Download Contents: dropbox.com — shared files and folders."""
+"""Download Content: dropbox.com — shared files and folders."""
 
 import asyncio
 import io

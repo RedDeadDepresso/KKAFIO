@@ -12,7 +12,7 @@ MXU JSON structure:
         "globalOptionValues": {"GamePath": {"type": "folder", "path": "..."}},
         "tasks": [
           {
-            "taskName": "InstallContents",
+            "taskName": "InstallContent",
             "enabled": true,
             "optionValues": {
               "InputPaths":     {"type": "path_list", "paths": ["D:/cards"]},
@@ -143,14 +143,14 @@ def _extract_special_task_params(opt_values: dict) -> dict:
 
 _TASK_KEY = {
     "CreateBackup": "CreateBackup",
-    "DownloadContents": "DownloadContents",
+    "DownloadContent": "DownloadContent",
     "ExportFavoriteAuthors": "ExportFavoriteAuthors",
     "FilterConvertKKS": "FilterConvertKKS",
-    "DeleteDuplicateContents": "DeleteDuplicateContents",
+    "DeleteDuplicateContent": "DeleteDuplicateContent",
     "DownloadMissingMods": "DownloadMissingMods",
     "CompressCardTextures": "CompressCardTextures",
-    "InstallContents": "InstallContents",
-    "UninstallContents": "UninstallContents",
+    "InstallContent": "InstallContent",
+    "UninstallContent": "UninstallContent",
     "GroupScenes": "GroupScenes",
     "GroupChara": "GroupChara",
     "GroupCoordinates": "GroupCoordinates",
@@ -167,14 +167,14 @@ _TASK_KEY = {
 
 _TASK_DEFAULTS = {
     "CreateBackup": {"Enable": False, "OutputPath": "C:/KKAFIO/Backups", "Filename": "koikatsu_backup", "mods": False, "UserData": False, "BepInEx": False},
-    "DownloadContents": {"Enable": False, "OutputDir": "C:/KKAFIO/Downloads", "Links": "", "SkipDownloaded": True, "OnFailedDownloads": ["OpenReport", "CopyToClipboard"]},
+    "DownloadContent": {"Enable": False, "OutputDir": "C:/KKAFIO/Downloads", "Links": "", "SkipDownloaded": True, "OnFailedDownloads": ["OpenReport", "CopyToClipboard"]},
     "ExportFavoriteAuthors": {"Enable": False, "OutputPath": "C:/KKAFIO/Favorite Authors", "Sources": ["Pixiv", "Pawchive"], "IncludePrivateFollows": True},
     "FilterConvertKKS": {"Enable": False, "InputPaths": ["C:/KKAFIO/Downloads"], "Convert": "Auto", "KKAction": "Auto", "KKSAction": "Auto", "ExtractArchive": True, "Password": "Request"},
-    "DeleteDuplicateContents": {"Enable": False, "ContentDirs": ["$game:charaFemale", "$game:charaMale", "$game:scene", "$game:coordinate", "$game:mods", "$game:Overlays"], "Keep": "Oldest", "UseCache": True},
+    "DeleteDuplicateContent": {"Enable": False, "ContentDirs": ["$game:charaFemale", "$game:charaMale", "$game:scene", "$game:coordinate", "$game:mods", "$game:Overlays"], "Keep": "Oldest", "UseCache": True},
     "DownloadMissingMods": {"Enable": False, "InputPaths": ["$game:charaFemale", "$game:charaMale", "$game:scene", "$game:coordinate"], "SideloaderModpack": "OnlyUsed", "ModSources": ["Drive", "Mega", "Telegram", "Gofile", "Catbox", "MediaFire", "Pixeldrain"], "UseTelegramChatLinks": True, "TelegramChatLinks": "# private - need to join it\n# invite link: https://t.me/+td__jctzxic0NGVi\nhttps://t.me/c/2549022984\n\n# public - no need to join them\nhttps://t.me/KK_archive_modlibrary\nhttps://t.me/KKDOC\nhttps://t.me/koikatu_card_download\nhttps://t.me/kknowcc", "OnFailedDownloads": ["OpenReport", "CopyToClipboard"], "WebsiteUrls": "https://web.telegram.org/k/#-2549022984\nhttps://kknow.cc/threads/illusion-koikatu-mod-search-thread.1854/post-31659", "UseCache": True, "InstalledModsDir": "", "DownloadedModsDir": ""},
     "CompressCardTextures": {"Enable": False, "InputPaths": ["C:/KKAFIO/Downloads"], "KoiCardTexToolPath": "C:/KoiCardTexTool", "Mode": "auto", "MaxSize": 1024, "DeleteOriginalCards": True},
-    "InstallContents": {"Enable": False, "InputPaths": ["C:/KKAFIO/Downloads"], "Scenes": True, "Chara": True, "Coords": True, "Mods": True, "Overlays": True, "FileConflicts": "Rename", "ExtractArchive": True, "Password": "Request"},
-    "UninstallContents": {"Enable": False, "InputPaths": ["C:/KKAFIO/Downloads"], "Scenes": True, "Chara": True, "Coords": True, "Mods": True, "Overlays": True, "CheckSharedMods": True, "UseCache": True},
+    "InstallContent": {"Enable": False, "InputPaths": ["C:/KKAFIO/Downloads"], "Scenes": True, "Chara": True, "Coords": True, "Mods": True, "Overlays": True, "FileConflicts": "Rename", "ExtractArchive": True, "Password": "Request"},
+    "UninstallContent": {"Enable": False, "InputPaths": ["C:/KKAFIO/Downloads"], "Scenes": True, "Chara": True, "Coords": True, "Mods": True, "Overlays": True, "CheckSharedMods": True, "UseCache": True},
     "GroupScenes": {"Enable": False, "IncludeSubfolders": False, "SubgroupByYear": True, "UseCache": True, "SceneDir": ""},
     "GroupChara": {"Enable": False, "IncludeSubfolders": False, "PromptLanguage": "en_us", "Prompt": "You will receive a JSON object whose keys identify Koikatsu character card files.\nEach key has the format:  lastname | firstname | nickname | personality | hair_color\n\nYour task: for every key, write the English name of the anime/game series the character is from.\n\nA value is either an empty string \"\" or an object {\"series\": \"\", \"hints\": [...]}. \"hints\" lists up to 5 candidate characters from a character database, written \"Last, First (Series)\", most popular first. They are only name matches and can be wrong: use the one that fits the personality and hair colour, and ignore the list if none does.\n\nRules:\n- Use the official title of the series.\n- If a character appears in multiple series, use the one they are most associated with.\n- Some characters may be VTubers (virtual YouTubers). Use \"VTubers\" as the series for them.\n- If you use a hint whose series is not in English, translate it into English.\n- Use the personality and hair colour as additional hints to identify the character.\n- If you do not recognise a character and can search the web, look it up online first.\n- If you are still not sure or the character is an original creation, leave the value as an empty string \"\".\n- Return ONLY a JSON object that maps every key to the series name as a plain string (do not repeat \"hints\") — no explanation, no markdown code fences, no extra text before or after.\n\nJSON to fill in:\n", "HintsLanguage": "detect", "ResolveLocally": True, "OpenLlmWebsite": True, "LlmWebsiteUrl": "https://claude.ai/", "UseCache": True, "CharaDir": ""},
     "GroupCoordinates": {"Enable": False, "IncludeSubfolders": False, "ClothesTolerance": 1, "IgnoreAccessories": True, "GroupByHair": True, "UseCache": True, "CharaDir": "", "CoordDir": ""},
@@ -213,7 +213,7 @@ def _build_task_config(task_name: str, enabled: bool, opt_values: dict) -> dict:
             cfg["UserData"] = "UserData" in selected
             cfg["BepInEx"] = "BepInEx" in selected
 
-    elif task_name == "DownloadContents":
+    elif task_name == "DownloadContent":
         _set("OutputDir", "DownloadOutputDir")
         _set("Links", "DownloadLinks")
         _set("SkipDownloaded", "SkipDownloaded")
@@ -232,7 +232,7 @@ def _build_task_config(task_name: str, enabled: bool, opt_values: dict) -> dict:
         _set("ExtractArchive", "ExtractArchive")
         _set("Password", "ArchivePassword")
 
-    elif task_name == "DeleteDuplicateContents":
+    elif task_name == "DeleteDuplicateContent":
         _set("ContentDirs", "ContentDirs")
         _set("Keep", "KeepStrategy")
         _set("UseCache", "UseCache")
@@ -256,7 +256,7 @@ def _build_task_config(task_name: str, enabled: bool, opt_values: dict) -> dict:
         _set("MaxSize", "CompressMaxSize", int)
         _set("DeleteOriginalCards", "DeleteOriginalCards")
 
-    elif task_name == "InstallContents":
+    elif task_name == "InstallContent":
         _set("InputPaths", "InstallInputPaths")
         selected = _extract_opt(opt_values, "InstallContentTypes")
         if selected is not None:
@@ -269,7 +269,7 @@ def _build_task_config(task_name: str, enabled: bool, opt_values: dict) -> dict:
         _set("ExtractArchive", "ExtractArchive")
         _set("Password", "ArchivePassword")
 
-    elif task_name == "UninstallContents":
+    elif task_name == "UninstallContent":
         _set("InputPaths", "UninstallInputPaths")
         selected = _extract_opt(opt_values, "InstallContentTypes")
         if selected is not None:
@@ -653,14 +653,14 @@ class Config:
                         raise ConfigError(f"Path invalid for task {task}: {path_obj}", tag="SCRIPT")
 
         self.create_backup             = self.config_data["CreateBackup"]
-        self.download_contents         = self.config_data["DownloadContents"]
+        self.download_content          = self.config_data["DownloadContent"]
         self.export_favorite_authors   = self.config_data["ExportFavoriteAuthors"]
         self.filter_convert_kks        = self.config_data["FilterConvertKKS"]
-        self.delete_duplicate_contents = self.config_data["DeleteDuplicateContents"]
+        self.delete_duplicate_content  = self.config_data["DeleteDuplicateContent"]
         self.download_missing_mods     = self.config_data["DownloadMissingMods"]
         self.compress_card_textures    = self.config_data["CompressCardTextures"]
-        self.install_contents          = self.config_data["InstallContents"]
-        self.uninstall_contents        = self.config_data["UninstallContents"]
+        self.install_content           = self.config_data["InstallContent"]
+        self.uninstall_content         = self.config_data["UninstallContent"]
         self.group_scenes              = self.config_data["GroupScenes"]
         self.group_chara               = self.config_data["GroupChara"]
         self.group_coordinates         = self.config_data["GroupCoordinates"]

@@ -36,7 +36,7 @@ def _read_if_file(value: str) -> str:
 
 
 def _content_type_toggles(*flags: str) -> tuple[Toggle, ...]:
-    """The ``--chara/--no-chara`` ... pairs shared by install/uninstall-contents."""
+    """The ``--chara/--no-chara`` ... pairs shared by install/uninstall-content."""
     return tuple(Toggle(flag, key=flag.capitalize()) for flag in flags)
 
 
@@ -192,9 +192,9 @@ _SIMILARITY_MODES = {"cover": "Similar cover", "name": "Same name", "filename": 
 TASK_SPECS: tuple[TaskSpec, ...] = (
 
     TaskSpec(
-        name="InstallContents", command="install-contents",
+        name="InstallContent", command="install-content",
         help="Copy cards / mods / overlays into the game",
-        target="kkafio.tasks.install_contents:InstallContents",
+        target="kkafio.tasks.install_content:InstallContent",
         options=(
             # Blank --input means "use the configured paths" here (unlike most tasks).
             Value("--input", "-i", key="InputPaths", action="append", ignore_blank=True,
@@ -207,9 +207,9 @@ TASK_SPECS: tuple[TaskSpec, ...] = (
     ),
 
     TaskSpec(
-        name="UninstallContents", command="uninstall-contents",
+        name="UninstallContent", command="uninstall-content",
         help="Remove cards / mods from the game",
-        target="kkafio.tasks.uninstall_contents:UninstallContents",
+        target="kkafio.tasks.uninstall_content:UninstallContent",
         options=(
             Value("--input", "-i", key="InputPaths", action="append", ignore_blank=True,
                   metavar="PATH", default=None,
@@ -269,22 +269,22 @@ TASK_SPECS: tuple[TaskSpec, ...] = (
     ),
 
     TaskSpec(
-        name="DownloadContents", command="download-contents",
+        name="DownloadContent", command="download-content",
         help="Download character cards from db.bepis.moe or koikatsucards.com",
-        target="kkafio.tasks.download_contents:DownloadContents",
+        target="kkafio.tasks.download_content:DownloadContent",
         options=(
             Value("--links", key="Links", transform=_read_if_file, ignore_blank=True,
                   default=None, metavar="URLS_OR_FILE",
                   help="Newline-separated URLs, or path to a .txt file containing them "
-                       "(default: DownloadContents.Links from config)"),
+                       "(default: DownloadContent.Links from config)"),
             Value("--output-dir", key="OutputDir", default=None, metavar="DIR",
-                  help="Directory to save downloaded cards (default: DownloadContents.OutputDir from config)"),
+                  help="Directory to save downloaded cards (default: DownloadContent.OutputDir from config)"),
             Toggle("skip-downloaded", key="SkipDownloaded",
                    help="Skip already-downloaded URLs (overrides config)",
                    off_help="Re-download even if previously downloaded (overrides config)"),
             Value("--on-failed-downloads", key="OnFailedDownloads", default=None, nargs="*",
                   choices=["OpenReport", "CopyToClipboard"], metavar="ACTION",
-                  help="What to do with the report (kkafio_download_contents_report.txt) when a download "
+                  help="What to do with the report (kkafio_download_content_report.txt) when a download "
                        "failed; give any of: OpenReport=open it, CopyToClipboard=copy the failed links, one per line. "
                        "Pass the flag with no actions to do neither. Default: the setting in the config "
                        "(both)"),
@@ -789,7 +789,7 @@ TASK_SPECS: tuple[TaskSpec, ...] = (
     ),
 
     TaskSpec(
-        name="DeleteDuplicateContents", command="delete-duplicate-contents",
+        name="DeleteDuplicateContent", command="delete-duplicate-content",
         help="Find and handle duplicate PNG cards and zipmod files",
         description=(
             "Scans each content directory (the game's chara, scene, coordinate, mods and overlays "
@@ -799,7 +799,7 @@ TASK_SPECS: tuple[TaskSpec, ...] = (
             "Duplicates are identified by content (not filename). "
             "Duplicates are sent to the recycle bin."
         ),
-        target="kkafio.tasks.delete_duplicate_contents:DeleteDuplicateContents",
+        target="kkafio.tasks.delete_duplicate_content:DeleteDuplicateContent",
         prepare=_delete_duplicates_prepare,
         options=(
             # Shorthand used by the context menu: scan DIR.

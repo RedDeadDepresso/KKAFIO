@@ -13,8 +13,8 @@ def _traceback_path():
 @pytest.mark.parametrize("argv, task", [
     (["ungroup-cards"], "UngroupCards"),
     (["create-backup"], "CreateBackup"),
-    (["install-contents"], "InstallContents"),
-    (["delete-duplicate-contents"], "DeleteDuplicateContents"),
+    (["install-content"], "InstallContent"),
+    (["delete-duplicate-content"], "DeleteDuplicateContent"),
 ])
 def test_failure_writes_traceback_and_exits_1(argv, task, tmp_path):
     _traceback_path().unlink(missing_ok=True)
