@@ -2074,10 +2074,10 @@ def test_session_flow_without_site_check_and_with_env(monkeypatch):
 
     prompts: list[int] = []
     monkeypatch.delenv(px.ENV_VAR, raising=False)
-    monkeypatch.setattr(px, "SPEC", dataclasses.replace(px.SPEC, store=FakeStore()))
+    monkeypatch.setattr(px, "SPEC", dataclasses.replace(px.SPEC, store=FakeStore(), is_valid=None))
     monkeypatch.setattr(session_flow, "_prompt", lambda spec: (prompts.append(1), state["paste"])[1])
 
-    assert px.get_or_prompt() == good and prompts == []               # shape alone decides: no network check
+    assert px.get_or_prompt() == good and prompts == []               # no site check: shape alone decides
     monkeypatch.setenv(px.ENV_VAR, f"PHPSESSID={other}; path=/")
     assert px.get_or_prompt() == other and prompts == []              # environment first, cleaned
     monkeypatch.setenv(px.ENV_VAR, "garbage")

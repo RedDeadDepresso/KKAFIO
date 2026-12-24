@@ -10,7 +10,7 @@
 
 Both lists are private, so each site needs the login cookie Download Content already uses — the **same stored session**, so if you have downloaded from pixiv or pawchive before there is nothing to enter.
 
-- **pixiv** — the `PHPSESSID` cookie. Asked for with the same dialog as in [Download Content](download-content.md) and stored in `%APPDATA%/KKAFIO/sessions/pixiv.json` (the `PIXIV_PHPSESSID` environment variable also works). The number in front of the `_` in the cookie is your pixiv user id, which is how your follow list is found. If pixiv stops accepting it, delete `pixiv.json` to enter a new one.
+- **pixiv** — the `PHPSESSID` cookie. Asked for with the same dialog as in [Download Content](download-content.md) and stored in `%APPDATA%/KKAFIO/sessions/pixiv.json` (the `PIXIV_PHPSESSID` environment variable also works). The number in front of the `_` in the cookie is your pixiv user id, which is how your follow list is found. A stored cookie is checked against pixiv and asked for again when it has expired.
 - **pawchive** — the `session` cookie, stored in `%APPDATA%/KKAFIO/sessions/pawchive.json` (the `PAWCHIVE_SESSION` environment variable also works). It is checked against pawchive.pw first and asked for again when it has expired.
 
 Unlike Download Content, cancelling a dialog does not mean "continue without a login": that site is skipped with an error and the other one is still exported. If no site can be read, no file is written.

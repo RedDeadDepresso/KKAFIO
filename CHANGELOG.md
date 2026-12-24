@@ -4,6 +4,7 @@
 
 ### Changed
 
+- **pixiv PHPSESSID** is now checked against pixiv before use (Download Content and Export Favorite Authors): an expired cookie is asked for again.
 - Fixed: **Delete Cards** and **Archive Cards** ignored the **Input Paths** chosen in the app (they read a different config key). The key is now `InputPaths` everywhere.
 - **Download Contents**, **Delete Duplicate Contents**, **Install Contents** and **Uninstall Contents** are renamed to **Download Content**, **Delete Duplicate Content**, **Install Content** and **Uninstall Content** (CLI: `download-content`, `delete-duplicate-content`, `install-content`, `uninstall-content`; config keys: `DownloadContent`, `DeleteDuplicateContent`, `InstallContent`, `UninstallContent`). Saved settings for these tasks need to be set again, and the context-menu entries registered again.
 - Presets are renamed to **Install New Content**, **Organize Installed Content**, **Export Installed Content** and **Context Menu Setup**.
