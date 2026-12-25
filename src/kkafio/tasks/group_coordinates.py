@@ -80,7 +80,7 @@ from kkafio.tasks.base_task import BaseTask, resolve_chara_dirs
 TAG = "GRPCOORD"
 
 CHARA_OUTFIT_CACHE_FILE = "kkafio_chara_outfit_cache.json"
-CHARA_OUTFIT_CACHE_VERSION = 1  # 1: digests ignore leftover data in empty accessory slots
+CHARA_OUTFIT_CACHE_VERSION = 10  # 10: digests ignore leftover data in empty accessory slots
 
 
 def folder_name_for(chara_path: Path) -> str:

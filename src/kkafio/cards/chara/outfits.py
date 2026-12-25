@@ -55,7 +55,7 @@ COORD_CACHE_FILE = "kkafio_coord_cache.json"
 # JSON, which is what the on-disk cache stores (small, and independent of
 # floats surviving a JSON round-trip).
 
-COORD_CACHE_VERSION = 1
+COORD_CACHE_VERSION = 5
 
 # ---------------------------------------------------------------------------
 # Default coordinates
@@ -216,11 +216,22 @@ def outfit_digest(outfit: dict, infos: list[dict], outfit_index: int | None = No
     return xxhash.xxh3_128_hexdigest(canonical.encode("utf-8"))
 
 
-def chara_outfit_digests(kc, *, kks_mods_as_builtin: bool = False) -> set[str]:
-    """Digests of every outfit in a loaded chara card (KoikatuCharaData).
+def chara_outfit_digests(kc) -> set[str]:
+    """Digests of every outfit in a loaded chara card (KoikatuCharaData)."""
+    try:
+        infos = uar_resolve_infos(kc["KKEx"].data)
+    except (KeyError, ValueError):   # kkloader raises ValueError for a missing block
+        infos = []
+    return {outfit_digest(outfit, infos, n)
+            for n, outfit in enumerate(kc["Coordinate"].data)}
+
+
+def chara_outfit_items(kc, *, kks_mods_as_builtin: bool = False) -> set[tuple]:
+    """The items worn in every outfit of a loaded chara card, without colours or
+    positions: (clothing ids by slot, {(accessory id, type)}).
 
     With `kks_mods_as_builtin`, an item from a "kks." mod (a KKS item ported to KK)
-    digests like the built-in KKS item with the same slot number."""
+    counts as the built-in KKS item with the same slot number."""
     try:
         infos = uar_resolve_infos(kc["KKEx"].data)
     except (KeyError, ValueError):   # kkloader raises ValueError for a missing block
@@ -228,8 +239,14 @@ def chara_outfit_digests(kc, *, kks_mods_as_builtin: bool = False) -> set[str]:
     if kks_mods_as_builtin:
         infos = [{**i, "AsBuiltin": True} if str(i.get("ModID", "")).startswith("kks.") else i
                  for i in infos]
-    return {outfit_digest(outfit, infos, n)
-            for n, outfit in enumerate(kc["Coordinate"].data)}
+    worn = set()
+    for n, outfit in enumerate(kc["Coordinate"].data):
+        clothes, accessory = _normalize_outfit(outfit, _resolve_lookup(infos, n))
+        worn.add((tuple(str(p.get("id")) for p in clothes.get("parts", [])),
+                  frozenset((str(p.get("id")), p.get("type"))
+                            for p in accessory.get("parts", [])
+                            if p.get("type") != _EMPTY_ACCESSORY_TYPE)))
+    return worn
 
 
 # ---------------------------------------------------------------------------
@@ -256,7 +273,7 @@ def chara_outfit_digests(kc, *, kks_mods_as_builtin: bool = False) -> set[str]:
 
 SIG_CACHE_FILE = "kkafio_coord_sig_cache.json"
 
-SIG_CACHE_VERSION = 1
+SIG_CACHE_VERSION = 4
 
 # (clothes tokens, sorted accessory tokens)
 OutfitSignature = tuple[tuple[str, ...], tuple[str, ...]]
@@ -330,7 +347,7 @@ def signature_difference(a: OutfitSignature, b: OutfitSignature) -> tuple[int, i
 
 HAIR_CACHE_FILE = "kkafio_coord_hair_cache.json"
 
-HAIR_CACHE_VERSION = 1
+HAIR_CACHE_VERSION = 4
 
 HAIR_ACCESSORY_TYPE = 122
 WIG_ACCESSORY_TYPE = 121

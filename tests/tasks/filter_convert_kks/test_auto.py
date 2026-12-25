@@ -11,11 +11,15 @@ KK = b"KoiKatuChara "
 KKS = b"KoiKatuCharaSun "
 
 
+def _outfit(clothes, accessories=""):
+    return (clothes,), frozenset(accessories)
+
+
 @pytest.fixture(autouse=True)
 def fake_signatures(monkeypatch):
     """A card's last word is who it is; recycled files are simply removed."""
     monkeypatch.setattr(fck, "copy_signature", lambda data, name="": CopySignature(
-        (data.split()[-1],), frozenset({"outfit"})))
+        (data.split()[-1],), frozenset({_outfit("outfit")})))
     monkeypatch.setattr(fck, "send2trash", lambda p: __import__("os").remove(p))
 
 
@@ -73,23 +77,31 @@ def test_auto_keeps_kks_card_that_failed_to_convert(tmp_path, monkeypatch):
     assert _files(tmp_path) == ["anna.png"]
 
 
-def test_most_outfits_must_be_shared():
-    index = CopyIndex()
-    index.add(CopySignature(("anna",), frozenset({"a", "b"})))
-    assert index.has_copy(CopySignature(("anna",), frozenset({"a"})))
-    assert not index.has_copy(CopySignature(("anna",), frozenset({"a", "c"})))
-
-
-def _signature(outfits, face=(0.5,), name="anna"):
-    return CopySignature((name,), frozenset(outfits), face)
+def _signature(outfits, face=(0.5,), hair=(0.5,), name="anna"):
+    return CopySignature((name,), frozenset(_outfit(c) for c in outfits), face, hair)
 
 
 @pytest.mark.parametrize("other, expected", [
     (_signature("abcdexy"), True),                  # 5 of 7 outfits shared
     (_signature("abcdxyz"), False),                 # 4 of 7
-    (_signature("abcdefg", face=(0.52,)), True),    # slider nudged
-    (_signature("abcdefg", face=(0.54,)), False),   # slider changed
+    (_signature("abcdefg", face=(0.57,)), True),    # slider nudged
+    (_signature("abcdefg", face=(0.58,)), False),   # slider changed
+    (_signature("abcdefg", hair=(0.55,)), True),
+    (_signature("abcdefg", hair=(0.56,)), False),
     (_signature("abcdefg", name="bea"), False),
 ])
 def test_copy_tolerances(other, expected):
-    assert _signature("abcdefg").matches(other) is expected
+    index = CopyIndex()
+    index.add(_signature("abcdefg"))
+    assert index.has_copy(other) is expected
+
+
+@pytest.mark.parametrize("clothes, accessories, expected", [
+    ("top", "abcd", True),      # 4 of 5 accessories
+    ("top", "abc", False),      # 3 of 5
+    ("other", "abcde", False),
+])
+def test_outfits_compare_items(clothes, accessories, expected):
+    a = CopySignature(("anna",), frozenset({_outfit("top", "abcde")}))
+    b = CopySignature(("anna",), frozenset({_outfit(clothes, accessories)}))
+    assert a.matches(b) is expected
