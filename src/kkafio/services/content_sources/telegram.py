@@ -27,7 +27,6 @@ installed (much faster than Telethon alone), otherwise through Telethon.
 
 from __future__ import annotations
 
-import asyncio
 import os
 import re
 from collections.abc import Iterable
@@ -41,7 +40,7 @@ from kkafio.services.content_sources.pawchive.parsing import pawchive_content_li
 from kkafio.services.content_sources.pawchive.posts import _download_pawchive_link
 from kkafio.services.content_sources.shared.net import safe_filename
 from kkafio.services.content_sources.shared.transfer import part_path
-from kkafio.services.mod_sources.telegram.mods import _retry_flood_wait
+from kkafio.services.mod_sources.telegram.mods import _retry_flood_wait, download_with_teleget
 
 TELEGRAM_HOSTS = ("t.me", "telegram.me", "telegram.dog")
 
@@ -53,11 +52,6 @@ _NOT_CHANNELS = {"joinchat", "addstickers", "addemoji", "addtheme", "setlanguage
 
 # Albums hold at most 10 items, in consecutive message ids.
 _ALBUM_SPAN = 9
-
-# teleget9527 writes in the background: give up on a transfer whose file stops growing this long.
-_STALL_SECONDS = 300
-_POLL_SECONDS = 1
-
 
 @dataclass(frozen=True)
 class TelegramLink:
@@ -192,30 +186,6 @@ def _free_name(directory: Path, name: str, key: str, history: dict[str, str], me
 # Downloading one file
 # ---------------------------------------------------------------------------
 
-async def _download_with_teleget(downloader, raw_chat_id: int, message, part: Path, size: int, handle) -> None:
-    """Hand the file to teleget9527 and wait until it has all arrived. It writes in the background,
-    so the file is watched: done when it reaches `size`, an error if it stops growing."""
-    def _on_progress(downloaded: int, total: int, pct: float) -> None:
-        handle.update(downloaded, total)
-
-    await downloader.download(
-        chat_id=raw_chat_id, msg_id=message.id,
-        save_path=str(part.resolve()), progress_callback=_on_progress)
-
-    last_size, last_change = -1, 0.0
-    loop = asyncio.get_running_loop()
-    while True:
-        current = part.stat().st_size if part.exists() else 0
-        if current >= size:
-            return
-        now = loop.time()
-        if current != last_size:
-            last_size, last_change = current, now
-        elif now - last_change > _STALL_SECONDS:
-            raise TimeoutError(f"no progress for {_STALL_SECONDS}s ({current} of {size} bytes)")
-        await asyncio.sleep(_POLL_SECONDS)
-
-
 async def _download_message_file(
     client, downloader, raw_chat_id: int | None, link: TelegramLink, message,
     directory: Path, history: dict[str, str], skip: bool,
@@ -242,7 +212,7 @@ async def _download_message_file(
         done = False
         if downloader is not None and raw_chat_id is not None:
             try:
-                await _download_with_teleget(downloader, raw_chat_id, message, part, size, handle)
+                await download_with_teleget(downloader, raw_chat_id, message, part, size, handle)
                 done = True
             except Exception as exc:
                 logger.warning("DLOAD", f"  teleget9527 failed for {name} ({exc}) — trying Telethon.")

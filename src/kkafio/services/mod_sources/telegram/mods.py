@@ -18,6 +18,51 @@ from kkafio.services.mod_sources.telegram.remote_manifest import (
 )
 
 
+# teleget9527 downloads in the background: give up on a transfer that reports no progress this long.
+_TELEGET_STALL_SECONDS = 300
+
+
+async def download_with_teleget(downloader, raw_chat_id: int, message, part: Path, size: int, handle) -> None:
+    """Hand the file to teleget9527 and wait for it to report the result.
+
+    It writes to ``<part>.part`` and only creates `part` once complete, and that temporary file is
+    preallocated, so file sizes say nothing about progress: stalls are detected from the callbacks."""
+    loop = asyncio.get_running_loop()
+    finished: asyncio.Future = loop.create_future()
+    stall: asyncio.Timeout | None = None
+    last_bytes = -1
+
+    def _on_progress(downloaded: int, total: int, *_) -> None:
+        nonlocal last_bytes
+        handle.update(downloaded, total)
+        if downloaded != last_bytes:
+            last_bytes = downloaded
+            if stall and not finished.done() and not stall.expired():
+                stall.reschedule(loop.time() + _TELEGET_STALL_SECONDS)     # push the deadline back
+
+    def _on_complete(success: bool, file_path: str, error: str | None) -> None:
+        if not finished.done():
+            finished.set_result((success, error))
+
+    request_id = await downloader.download(
+        chat_id=raw_chat_id, msg_id=message.id, save_path=str(part.resolve()),
+        progress_callback=_on_progress, complete_callback=_on_complete)
+
+    try:
+        async with asyncio.timeout(_TELEGET_STALL_SECONDS) as stall:
+            success, error = await finished
+    except TimeoutError:
+        raise TimeoutError(f"no progress for {_TELEGET_STALL_SECONDS}s "
+                           f"({max(last_bytes, 0)} of {size} bytes)") from None
+    finally:
+        # A stall or Stop cancels the future, so "done" alone does not mean teleget finished.
+        if not finished.done() or finished.cancelled():
+            await downloader.cancel(request_id)
+
+    if not success:
+        raise RuntimeError(error or "teleget9527 reported a failure")
+
+
 async def _retry_flood_wait(coro_fn, *args, context: str, max_wait: int = 300, **kwargs):
     """Call `coro_fn(*args, **kwargs)`, retrying once (after actually waiting)
     if Telegram responds with a FloodWaitError.
@@ -293,23 +338,9 @@ async def search_chat_links_and_download(
                     from telethon.utils import get_peer_id
                     raw_chat_id = get_peer_id(entity)
 
-                    def _on_progress(downloaded: int, total: int, pct: float,
-                                     _handle=handle) -> None:
-                        # Shown in the progress window; the log only names the file (see above).
-                        _handle.update(downloaded, total)
-
-                    await downloader.download(
-                        chat_id=raw_chat_id,
-                        msg_id=message.id,
-                        save_path=str(dest.resolve()),
-                        progress_callback=_on_progress,
-                    )
-
-                    # Poll until file reaches expected size (up to 1 hour)
-                    for _ in range(3600):
-                        await asyncio.sleep(1)
-                        if dest.exists() and dest.stat().st_size >= file_size:
-                            break
+                    # Returns once teleget reports success; raises on failure or a stall.
+                    await download_with_teleget(
+                        downloader, raw_chat_id, message, dest, file_size, handle)
                 except Exception as e:
                     logger.error("DLMOD",
                         f"    teleget9527 download failed [{guid}] from {where}: {e}")
