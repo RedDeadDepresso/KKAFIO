@@ -39,7 +39,7 @@
   "option.MissingModsInputPaths.label": "스캔할 카드",
   "option.MissingModsInputPaths.description": "참조된 모드를 찾기 위해 검색할 폴더 및/또는 개별 PNG 카드(캐릭터, 코디네이트, 스튜디오 씬). 비워 두면 게임의 캐릭터, 씬, 코디네이트 폴더를 검색합니다.",
   "option.KoiCardTexToolPath.label": "KoiCardTexTool 경로",
-  "option.KoiCardTexToolPath.description": "KoiCardTexTool.exe가 있는(또는 설치할) 폴더입니다. 해당 위치에 exe가 없으면 KKAFIO가 실행 전에 최신 릴리스를 자동으로 다운로드하여 압축을 풉니다.",
+  "option.KoiCardTexToolPath.description": "KoiCardTexTool.Desktop.exe가 있는(또는 설치할) 폴더입니다. 해당 위치에 exe가 없으면 KKAFIO가 실행 전에 최신 2.x 릴리스를 자동으로 다운로드하여 압축을 풉니다.",
   "option.CompressMaxSize.label": "최대 크기",
   "option.CompressMaxSize.description": "텍스처를 축소할 긴 변의 픽셀 수입니다. 이보다 작은 텍스처는 그대로 둡니다. 0 = 축소하지 않음.",
   "option.CompressMaxSize.input.max_size.label": "최대 크기(px)",

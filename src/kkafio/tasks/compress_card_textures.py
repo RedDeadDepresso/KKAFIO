@@ -1,7 +1,7 @@
 """
 compress_card_textures.py — Recompress the textures embedded inside
 Koikatsu chara/coordinate cards using KoiCardTexTool
-(https://github.com/EeEeX4/koikatsu-card-texture-tool), shrinking card file
+(https://github.com/EeEeX4/koikatsu-card-texture-tool) 2.0.1, shrinking card file
 size dramatically (often -50% to -80%) with minimal quality loss.
 
 InputPaths is a list: each row is a folder (every card in it, subfolders
@@ -27,6 +27,7 @@ before running it.
 import hashlib
 import io
 import os
+import re
 import shutil
 import subprocess
 import zipfile
@@ -39,11 +40,21 @@ from kkafio.core.errors import InputError, TaskFailedError, ToolNotFoundError
 from kkafio.core.logger import logger
 from kkafio.system.subprocess_utils import popen_text
 
+# The newest 2.x release is looked up when the tool has to be downloaded. A new major
+# version is never picked up, as its command line may differ.
+KOICARDTEXTOOL_RELEASES_API = (
+    "https://api.github.com/repos/EeEeX4/koikatsu-card-texture-tool/releases?per_page=30"
+)
+# The self-contained package (not "-lite", which needs .NET installed, nor the Maker plugin).
+KOICARDTEXTOOL_ASSET = re.compile(r"KoiCardTexTool-(2)\.(\d+)\.(\d+)-win-x64\.zip")
+
+# Used if the lookup fails.
 KOICARDTEXTOOL_URL = (
     "https://github.com/EeEeX4/koikatsu-card-texture-tool/"
-    "releases/download/v1.0.1/KoiCardTexTool-1.0.1.zip"
+    "releases/download/v2.0.1/KoiCardTexTool-2.0.1-win-x64.zip"
 )
-KOICARDTEXTOOL_EXE = "KoiCardTexTool.exe"
+# 2.x's entry point for both the GUI and the command line. 1.x's "KoiCardTexTool.exe" is not used.
+KOICARDTEXTOOL_EXE = "KoiCardTexTool.Desktop.exe"
 
 # Values of KoiCardTexTool's `mode` argument. "auto" is the tool's own default.
 COMPRESS_MODES = ("auto", "png", "jpg", "maintex")
@@ -66,10 +77,10 @@ BAK_SUFFIX = ".bak"
 
 # SHA-256 of the release zip above, pinned so a compromised/replaced GitHub
 # release asset (or a MITM without TLS pinning) is caught instead of silently
-# executed. Recomputed with `sha256sum` against the current v1.0 asset;
+# executed. Recomputed with `sha256sum` against the v2.0.1 asset;
 # update this whenever KOICARDTEXTOOL_URL is bumped to a new release.
 KOICARDTEXTOOL_SHA256 = (
-    "ba6f4480b7fc0c9a0797b2d0752ebaa8abb2e45db68cad849b5d5448b8762a2a"
+    "e45af5c70a32e16d67383c573dd8b5017232b54846123dd6058c2980097348cf"
 )
 
 
@@ -111,8 +122,36 @@ class CompressCardTextures(BaseTask):
                 return candidate
         return None
 
+    @staticmethod
+    def _latest_release() -> tuple[str, str]:
+        """(download URL, SHA-256) of the newest 2.x package, or the pinned 2.0.1 one if it
+        can't be looked up. A release asset without a published digest is not used."""
+        try:
+            import httpx
+            with httpx.Client(follow_redirects=True, timeout=30) as client:
+                resp = client.get(KOICARDTEXTOOL_RELEASES_API)
+                resp.raise_for_status()
+                found = []
+                for release in resp.json():
+                    if release.get("draft") or release.get("prerelease"):
+                        continue
+                    for asset in release.get("assets", []):
+                        match = KOICARDTEXTOOL_ASSET.fullmatch(asset.get("name", ""))
+                        digest = asset.get("digest") or ""
+                        if match and digest.startswith("sha256:"):
+                            version = tuple(int(n) for n in match.groups())
+                            found.append((version, asset["browser_download_url"],
+                                          digest.removeprefix("sha256:").lower()))
+            if found:
+                _, url, sha256 = max(found)
+                return url, sha256
+            logger.warning("KOITEX", "No usable 2.x release found; downloading 2.0.1")
+        except Exception as e:
+            logger.warning("KOITEX", f"Could not look up the latest release ({e}); downloading 2.0.1")
+        return KOICARDTEXTOOL_URL, KOICARDTEXTOOL_SHA256
+
     def _ensure_tool(self, tool_dir: Path) -> Path | None:
-        """Make sure KoiCardTexTool.exe exists in tool_dir, downloading and
+        """Make sure KoiCardTexTool.Desktop.exe exists in tool_dir, downloading and
         extracting the release zip there if it's missing. Returns the exe
         path, or None on failure."""
         existing = self._find_exe(tool_dir)
@@ -122,10 +161,12 @@ class CompressCardTextures(BaseTask):
         logger.info("KOITEX", f"KoiCardTexTool not found in {tool_dir} — downloading...")
         tool_dir.mkdir(parents=True, exist_ok=True)
 
+        url, sha256 = self._latest_release()
+        logger.info("KOITEX", f"Downloading {url}")
         try:
             import httpx
             with httpx.Client(follow_redirects=True, timeout=120) as client:
-                resp = client.get(KOICARDTEXTOOL_URL)
+                resp = client.get(url)
                 resp.raise_for_status()
                 zip_bytes = resp.content
         except Exception as e:
@@ -133,13 +174,12 @@ class CompressCardTextures(BaseTask):
             return None
 
         digest = hashlib.sha256(zip_bytes).hexdigest()
-        if digest != KOICARDTEXTOOL_SHA256:
+        if digest != sha256:
             logger.error("KOITEX",
                 "KoiCardTexTool download failed checksum verification "
-                f"(expected {KOICARDTEXTOOL_SHA256}, got {digest}). Refusing to "
+                f"(expected {sha256}, got {digest}). Refusing to "
                 "extract or run it — the release asset may have changed or the "
-                "download may have been tampered with. If the release was "
-                "legitimately updated, update KOICARDTEXTOOL_SHA256.")
+                "download may have been tampered with.")
             return None
 
         try:
@@ -401,9 +441,10 @@ class CompressCardTextures(BaseTask):
 
     def _run_tool(self, cmd: list[str]) -> int:
         """Run KoiCardTexTool, relaying its output to the log; returns its exit code."""
+        # The tool writes UTF-8 whatever the system codepage is.
         try:
             process = popen_text(
-                cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, encoding="utf-8",
             )
         except Exception as e:
             logger.error("KOITEX", f"Could not run KoiCardTexTool: {e}")

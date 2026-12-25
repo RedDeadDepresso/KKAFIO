@@ -406,7 +406,7 @@ TASK_SPECS: tuple[TaskSpec, ...] = (
                   help="Folder to scan or a single PNG file to compress; repeat for several "
                        "(default: CompressCardTextures.InputPaths from config)"),
             Value("--tool-path", key="KoiCardTexToolPath", metavar="DIR", default=None,
-                  help="Folder containing (or where to install) KoiCardTexTool.exe "
+                  help="Folder containing (or where to install) KoiCardTexTool.Desktop.exe "
                        "(default: the first input folder)"),
             Value("--mode", key="Mode", choices=["auto", "png", "jpg", "maintex"], default=None,
                   help="How textures are recompressed: auto=JPEG for fully opaque textures, lossless PNG for the "

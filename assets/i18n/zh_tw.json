@@ -39,7 +39,7 @@
   "option.MissingModsInputPaths.label": "要掃描的卡片",
   "option.MissingModsInputPaths.description": "要掃描所引用模組的資料夾和/或單一 PNG 卡片（角色、服裝、Studio 場景）。留空則掃描遊戲內建的角色、場景和服裝資料夾。",
   "option.KoiCardTexToolPath.label": "KoiCardTexTool 路徑",
-  "option.KoiCardTexToolPath.description": "存放（或用於安裝）KoiCardTexTool.exe 的資料夾。若該位置找不到該 exe，KKAFIO 會在執行前自動下載並解壓縮最新版本。",
+  "option.KoiCardTexToolPath.description": "存放（或用於安裝）KoiCardTexTool.Desktop.exe 的資料夾。若該位置找不到該 exe，KKAFIO 會在執行前自動下載並解壓縮最新的 2.x 版本。",
   "option.CompressMaxSize.label": "最大邊長",
   "option.CompressMaxSize.description": "貼圖縮小至的最長邊像素數。更小的貼圖保持不變。0 = 不縮放。",
   "option.CompressMaxSize.input.max_size.label": "最大邊長 (px)",

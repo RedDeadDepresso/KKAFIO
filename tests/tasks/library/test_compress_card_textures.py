@@ -211,6 +211,34 @@ def test_original_is_kept_when_the_compressed_card_is_invalid(tmp_path):
     assert trashed == []
 
 
+def test_an_old_1x_install_does_not_count_as_the_tool(tmp_path):
+    (tmp_path / "KoiCardTexTool.exe").write_bytes(b"")
+    task = _task_rows(tmp_path, [])
+    assert task._find_exe(tmp_path) == tmp_path / "tool" / cct.KOICARDTEXTOOL_EXE
+    (tmp_path / "tool" / cct.KOICARDTEXTOOL_EXE).unlink()
+    assert task._find_exe(tmp_path) is None
+
+
+def _releases(*versions):
+    return [{"assets": [{"name": f"KoiCardTexTool-{v}-win-x64{s}.zip", "digest": "sha256:AB",
+                         "browser_download_url": f"url-{v}{s}"} for s in ("", "-lite")]}
+            for v in versions]
+
+
+def test_latest_release_picks_the_newest_2x_standard_package():
+    import httpx
+    response = mock.Mock(json=lambda: _releases("3.0.0", "2.2.0", "2.10.1", "1.2.0"))
+    with mock.patch.object(httpx.Client, "get", return_value=response):
+        assert cct.CompressCardTextures._latest_release() == ("url-2.10.1", "ab")
+
+
+def test_latest_release_falls_back_to_the_pinned_one():
+    import httpx
+    with mock.patch.object(httpx.Client, "get", side_effect=httpx.ConnectError("offline")):
+        assert cct.CompressCardTextures._latest_release() == (
+            cct.KOICARDTEXTOOL_URL, cct.KOICARDTEXTOOL_SHA256)
+
+
 # --- single-file rows (`compress <in> <out> [max_size] [mode]`) and the list ----------------------
 
 def _task_rows(tmp_path: Path, rows, delete_original=False, mode="auto", max_size=1024):

@@ -4,6 +4,7 @@
 
 ### Changed
 
+- **Compress Card Textures** now uses KoiCardTexTool **2.x** (`KoiCardTexTool.Desktop.exe`); 1.x is no longer supported. It is downloaded automatically on the next run if the tool folder doesn't have it. Cards the tool skips are no longer copied to a `[zip]` file; they stay as they are.
 - **pixiv PHPSESSID** is now checked against pixiv before use (Download Content and Export Favorite Authors): an expired cookie is asked for again.
 - Fixed: **Delete Cards** and **Archive Cards** ignored the **Input Paths** chosen in the app (they read a different config key). The key is now `InputPaths` everywhere.
 - **Download Contents**, **Delete Duplicate Contents**, **Install Contents** and **Uninstall Contents** are renamed to **Download Content**, **Delete Duplicate Content**, **Install Content** and **Uninstall Content** (CLI: `download-content`, `delete-duplicate-content`, `install-content`, `uninstall-content`; config keys: `DownloadContent`, `DeleteDuplicateContent`, `InstallContent`, `UninstallContent`). Saved settings for these tasks need to be set again, and the context-menu entries registered again.

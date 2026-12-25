@@ -39,7 +39,7 @@
   "option.MissingModsInputPaths.label": "Карточки для сканирования",
   "option.MissingModsInputPaths.description": "Папки и/или отдельные PNG-карточки (персонажи, костюмы, сцены Studio), в которых нужно искать используемые моды. Если пусто, сканируются собственные папки игры с персонажами, сценами и костюмами.",
   "option.KoiCardTexToolPath.label": "Путь к KoiCardTexTool",
-  "option.KoiCardTexToolPath.description": "Папка, содержащая (или куда установить) KoiCardTexTool.exe. Если exe там не найден, KKAFIO автоматически скачает и распакует последний релиз перед запуском.",
+  "option.KoiCardTexToolPath.description": "Папка, содержащая (или куда установить) KoiCardTexTool.Desktop.exe. Если exe там не найден, KKAFIO автоматически скачает и распакует последний релиз 2.x перед запуском.",
   "option.CompressMaxSize.label": "Максимальный размер",
   "option.CompressMaxSize.description": "Длинная сторона в пикселях, до которой уменьшаются текстуры. Более мелкие текстуры не меняются. 0 = не уменьшать.",
   "option.CompressMaxSize.input.max_size.label": "Макс. размер (px)",
