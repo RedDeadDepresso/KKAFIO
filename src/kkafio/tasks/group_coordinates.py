@@ -80,7 +80,7 @@ from kkafio.tasks.base_task import BaseTask, resolve_chara_dirs
 TAG = "GRPCOORD"
 
 CHARA_OUTFIT_CACHE_FILE = "kkafio_chara_outfit_cache.json"
-CHARA_OUTFIT_CACHE_VERSION = 9   # 9: one file per scanned chara folder (was one in the coordinate folder)
+CHARA_OUTFIT_CACHE_VERSION = 1  # 1: digests ignore leftover data in empty accessory slots
 
 
 def folder_name_for(chara_path: Path) -> str:

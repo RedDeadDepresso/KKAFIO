@@ -373,3 +373,15 @@ def test_colours_in_a_slot_with_nothing_worn_are_ignored():
     recoloured = json.loads(json.dumps(base))
     recoloured["clothes"]["parts"][0]["colorInfo"] = [{"baseColor": [0.1, 0.2, 0.3, 1]}]   # a worn item
     assert outfits.outfit_digest(base, []) != outfits.outfit_digest(recoloured, [])
+
+
+def test_digest_ignores_leftovers_in_empty_accessory_slots():
+    def outfit(*parts):
+        return {"clothes": {"parts": []}, "accessory": {"parts": list(parts)}}
+
+    worn = {"type": 122, "id": 5}
+    empty = {"type": 120, "id": 0}
+    leftover = {"type": 120, "id": 0, "color": [[0.1, 0.2, 0.3, 1.0]]}
+    digest = outfits.outfit_digest(outfit(empty, worn), [])
+    assert outfits.outfit_digest(outfit(leftover, worn), []) == digest
+    assert outfits.outfit_digest(outfit(worn), []) != digest      # slot position still counts

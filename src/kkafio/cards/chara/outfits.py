@@ -49,13 +49,13 @@ COORD_CACHE_FILE = "kkafio_coord_cache.json"
 #    slots are empty, so trailing empty slots are dropped.
 #  * Invisible leftovers. A clothes slot with nothing worn (id 0) can still hold
 #    colours or emblems from an earlier item; they're dropped so they can't
-#    make otherwise identical outfits differ.
+#    make otherwise identical outfits differ. The same goes for an empty accessory slot.
 #
 # Each normalised outfit is reduced to an xxh3-128 digest of its canonical
 # JSON, which is what the on-disk cache stores (small, and independent of
 # floats surviving a JSON round-trip).
 
-COORD_CACHE_VERSION = 4
+COORD_CACHE_VERSION = 1
 
 # ---------------------------------------------------------------------------
 # Default coordinates
@@ -186,6 +186,9 @@ def _normalize_outfit(outfit: dict, lookup: dict[str, dict]) -> list:
     if isinstance(parts, list):
         while parts and _is_empty_accessory(parts[-1]):    # after resolving: slot numbers matter there
             parts.pop()
+        # An empty slot keeps its position, but its colours etc. are invisible leftovers.
+        parts[:] = [{"type": _EMPTY_ACCESSORY_TYPE, "id": 0} if _is_empty_accessory(p) else p
+                    for p in parts]
     _drop_null_extended_data(clothes)
     _drop_null_extended_data(accessory)
 
@@ -253,7 +256,7 @@ def chara_outfit_digests(kc, *, kks_mods_as_builtin: bool = False) -> set[str]:
 
 SIG_CACHE_FILE = "kkafio_coord_sig_cache.json"
 
-SIG_CACHE_VERSION = 4
+SIG_CACHE_VERSION = 1
 
 # (clothes tokens, sorted accessory tokens)
 OutfitSignature = tuple[tuple[str, ...], tuple[str, ...]]
@@ -327,7 +330,7 @@ def signature_difference(a: OutfitSignature, b: OutfitSignature) -> tuple[int, i
 
 HAIR_CACHE_FILE = "kkafio_coord_hair_cache.json"
 
-HAIR_CACHE_VERSION = 4
+HAIR_CACHE_VERSION = 1
 
 HAIR_ACCESSORY_TYPE = 122
 WIG_ACCESSORY_TYPE = 121
