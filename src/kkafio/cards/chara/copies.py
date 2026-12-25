@@ -12,8 +12,10 @@ carry over, and is compared here:
   * the outfits (see chara_outfit_digests, which already ignores the KKS-only
     fields and the outfit's slot number).
 
-The first three must be equal. For the outfits, every distinct outfit of one card
-must also be on the other (either way round, since one game's card may hold fewer).
+The profile and hair colours must be equal. Each face slider may differ a little,
+and most distinct outfits (of the card that has fewer) must be on the other card,
+since one may have been edited or converted imperfectly. Items that a KK card takes
+from a "kks." mod count as the built-in KKS items.
 
 The matching errs towards "not a copy", because a match can get a card deleted.
 """
@@ -32,15 +34,24 @@ _PROFILE_FIELDS = ("lastname", "firstname", "nickname", "sex", "personality",
 
 _HAIR_COLOR_FIELDS = ("baseColor", "startColor", "endColor")
 
+_FACE_TOLERANCE = 0.03    # largest difference allowed in any one face slider
+_OUTFIT_PERCENT = 70      # share of the smaller card's outfits that must be shared
+
 
 @dataclass(frozen=True)
 class CopySignature:
-    identity: tuple              # profile, face sliders, hair colours
+    identity: tuple              # profile, hair colours (compared exactly)
     outfits: frozenset[str]      # outfit digests
+    face: tuple[float, ...] = ()   # face sliders (compared with a tolerance)
 
     def matches(self, other: CopySignature) -> bool:
-        return (self.identity == other.identity
-                and (self.outfits <= other.outfits or other.outfits <= self.outfits))
+        if self.identity != other.identity or len(self.face) != len(other.face):
+            return False
+        if any(abs(a - b) > _FACE_TOLERANCE for a, b in zip(self.face, other.face)):
+            return False
+        shared = len(self.outfits & other.outfits)
+        smaller = min(len(self.outfits), len(other.outfits))
+        return shared * 100 >= smaller * _OUTFIT_PERCENT
 
 
 def _rounded(values) -> tuple:
@@ -53,10 +64,11 @@ def copy_signature(data: bytes, name: str = "") -> CopySignature | None:
     try:
         kc = KoikatuCharaData.load(data)
         profile = tuple(kc["Parameter"][f] for f in _PROFILE_FIELDS)
-        face = _rounded(kc["Custom"]["face"]["shapeValueFace"])
+        face = tuple(float(v) for v in kc["Custom"]["face"]["shapeValueFace"])
         hair = tuple(_rounded(part[f]) for part in kc["Custom"]["hair"]["parts"]
                      for f in _HAIR_COLOR_FIELDS)
-        return CopySignature((profile, face, hair), frozenset(chara_outfit_digests(kc)))
+        outfits = frozenset(chara_outfit_digests(kc, kks_mods_as_builtin=True))
+        return CopySignature((profile, hair), outfits, face)
     except Exception as e:
         logger.warning("SCRIPT", f"Could not compare {name or 'a card'} with other cards: {e}")
         return None

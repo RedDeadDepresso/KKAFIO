@@ -73,8 +73,23 @@ def test_auto_keeps_kks_card_that_failed_to_convert(tmp_path, monkeypatch):
     assert _files(tmp_path) == ["anna.png"]
 
 
-def test_outfits_must_be_a_subset():
+def test_most_outfits_must_be_shared():
     index = CopyIndex()
     index.add(CopySignature(("anna",), frozenset({"a", "b"})))
     assert index.has_copy(CopySignature(("anna",), frozenset({"a"})))
     assert not index.has_copy(CopySignature(("anna",), frozenset({"a", "c"})))
+
+
+def _signature(outfits, face=(0.5,), name="anna"):
+    return CopySignature((name,), frozenset(outfits), face)
+
+
+@pytest.mark.parametrize("other, expected", [
+    (_signature("abcdexy"), True),                  # 5 of 7 outfits shared
+    (_signature("abcdxyz"), False),                 # 4 of 7
+    (_signature("abcdefg", face=(0.52,)), True),    # slider nudged
+    (_signature("abcdefg", face=(0.54,)), False),   # slider changed
+    (_signature("abcdefg", name="bea"), False),
+])
+def test_copy_tolerances(other, expected):
+    assert _signature("abcdefg").matches(other) is expected

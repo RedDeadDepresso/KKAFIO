@@ -135,6 +135,8 @@ def _resolve_lookup(infos: list[dict], outfit: int | None) -> dict[str, dict]:
 def _resolved(lookup: dict[str, dict], prop: str, value):
     info = lookup.get(prop)
     if info is not None and value in (info.get("Slot"), info.get("LocalSlot")):
+        if info.get("AsBuiltin"):
+            return info.get("Slot")
         return f"{info.get('ModID')}:{info.get('Slot')}"
     return value
 
@@ -211,12 +213,18 @@ def outfit_digest(outfit: dict, infos: list[dict], outfit_index: int | None = No
     return xxhash.xxh3_128_hexdigest(canonical.encode("utf-8"))
 
 
-def chara_outfit_digests(kc) -> set[str]:
-    """Digests of every outfit in a loaded chara card (KoikatuCharaData)."""
+def chara_outfit_digests(kc, *, kks_mods_as_builtin: bool = False) -> set[str]:
+    """Digests of every outfit in a loaded chara card (KoikatuCharaData).
+
+    With `kks_mods_as_builtin`, an item from a "kks." mod (a KKS item ported to KK)
+    digests like the built-in KKS item with the same slot number."""
     try:
         infos = uar_resolve_infos(kc["KKEx"].data)
     except (KeyError, ValueError):   # kkloader raises ValueError for a missing block
         infos = []
+    if kks_mods_as_builtin:
+        infos = [{**i, "AsBuiltin": True} if str(i.get("ModID", "")).startswith("kks.") else i
+                 for i in infos]
     return {outfit_digest(outfit, infos, n)
             for n, outfit in enumerate(kc["Coordinate"].data)}
 
