@@ -33,7 +33,7 @@ _PROFILE_FIELDS = ("lastname", "firstname", "nickname", "sex", "personality",
 
 _HAIR_COLOR_FIELDS = ("baseColor", "startColor", "endColor")
 
-_FACE_TOLERANCE = 0.07    # largest difference allowed in any one face slider
+_FACE_TOLERANCE = 0.1    # largest difference allowed in any one face slider
 _HAIR_TOLERANCE = 0.05    # largest difference allowed in any one hair colour channel
 _ACCESSORY_PERCENT = 80   # share of two outfits' accessories that must be in both
 _OUTFIT_PERCENT = 70      # share of the smaller card's outfits that must be shared
