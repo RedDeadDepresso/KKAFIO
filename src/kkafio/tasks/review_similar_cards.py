@@ -1,6 +1,6 @@
 """
-review_similar_chara.py — Find character cards that look like the same
-character saved more than once, let the user pick which to remove in a dialog,
+review_similar_cards.py — Find similar character cards (probably the
+same character saved more than once), let the user pick which to remove in a dialog,
 then send the picked cards to the Recycle Bin through Delete Cards.
 
 Cards are grouped one of three ways (the "Mode" option):
@@ -35,7 +35,7 @@ from kkafio.cards.chara.similarity import fuzzy_group, phash_of_file
 from kkafio.core.errors import ConfigError
 from kkafio.core.i18n import t
 from kkafio.core.logger import logger
-from kkafio.dialogs.similar_chara import ReviewGroup
+from kkafio.dialogs.similar_cards import ReviewGroup
 from kkafio.tasks.base_task import BaseTask, resolve_chara_dirs
 from kkafio.tasks.delete_duplicate_content import (
     KEEP_FIRST_LEX, KEEP_LAST_LEX, KEEP_NEWEST, KEEP_OLDEST,
@@ -117,7 +117,7 @@ def _norm(text: str) -> str:
 # Scanning
 # ---------------------------------------------------------------------------
 
-CACHE_FILE = "kkafio_similar_chara_cache.json"   # per scanned folder
+CACHE_FILE = "kkafio_similar_cards_cache.json"   # per scanned folder
 
 
 @dataclass
@@ -293,10 +293,10 @@ _DELETE_CARDS_KEYS = ("CheckSharedMods", "IncludeCoordinates", "UseCache", "Auto
                       "ModsDir", "CharaDir", "SceneDir", "CoordDir")
 
 
-class ReviewSimilarChara(BaseTask):
+class ReviewSimilarCards(BaseTask):
     def __init__(self, config, file_manager):
         super().__init__(config, file_manager)
-        self.cfg = self.config.review_similar_chara
+        self.cfg = self.config.review_similar_cards
         self.mode      : str  = self.cfg.get("Mode", MODE_COVER)
         self.use_cache : bool = self.cfg.get("UseCache", True)
         self.chara_dir_str : str = self.cfg.get("CharaDir", "")
@@ -340,12 +340,12 @@ class ReviewSimilarChara(BaseTask):
         groups = build_groups(self.mode, cards)
         logger.line()
         if not groups:
-            logger.success(TAG, f"No similar characters found among {len(cards)} card(s)")
+            logger.success(TAG, f"No similar cards found among {len(cards)} card(s)")
             return
-        logger.info(TAG, f"{len(groups)} group(s) of similar characters "
+        logger.info(TAG, f"{len(groups)} group(s) of similar cards "
                          f"({sum(len(g.paths) for g in groups)} cards) - opening the review dialog...")
 
-        from kkafio.dialogs.similar_chara import review_dialog
+        from kkafio.dialogs.similar_cards import review_dialog
         selected = review_dialog(t("dialog.review.title"), groups, keep_choices(), select_keep,
                                  self._extra_details)
         if not selected:

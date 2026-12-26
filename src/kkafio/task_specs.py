@@ -462,8 +462,8 @@ TASK_SPECS: tuple[TaskSpec, ...] = (
     ),
 
     TaskSpec(
-        name="ReviewSimilarChara", command="review-similar-chara",
-        help="Find characters that look like duplicates, pick which to remove in a dialog, "
+        name="ReviewSimilarCards", command="review-similar-cards",
+        help="Find cards that look like duplicates, pick which to remove in a dialog, "
              "then send them to the recycle bin with Delete Cards",
         description=(
             "Scans the game's chara folders (or --chara-dir) recursively for character cards that "
@@ -474,11 +474,11 @@ TASK_SPECS: tuple[TaskSpec, ...] = (
             "cards you pick are then deleted by Delete Cards, using the options below. Nothing is "
             "deleted unless you click 'Trash selected'."
         ),
-        target="kkafio.tasks.review_similar_chara:ReviewSimilarChara",
+        target="kkafio.tasks.review_similar_cards:ReviewSimilarCards",
         options=(
             Value("--mode", key="Mode", transform=_SIMILARITY_MODES.__getitem__,
                   choices=["cover", "name", "filename"], default=None,
-                  help="How to group characters: similar cover image, same first & last name, or "
+                  help="How to group cards: similar cover image, same first & last name, or "
                        "similar filename (overrides config)"),
             Toggle("check-shared-mods", key="CheckSharedMods",
                    help="Before deleting a zipmod, verify no other installed character/scene/coordinate "

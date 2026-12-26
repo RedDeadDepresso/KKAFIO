@@ -174,7 +174,7 @@
   "dialog.review.detail_status": "Status",
   "dialog.review.size_value": "{size}  ({bytes} bytes)",
   "dialog.review.show_in_folder": "Show in folder",
-  "dialog.review.title": "Review similar characters",
+  "dialog.review.title": "Review similar cards",
   "dialog.review.group_cover": "similar cover",
   "dialog.review.desc_cover": "The cover images look alike. Different characters in the same pose can match too — check before removing.",
   "dialog.review.desc_name": "Same first and last name. Outfits, overlays or edits may differ.",

@@ -752,11 +752,11 @@
       "mode": "Similar cover",
       "use_cache": true
      },
-     "class": "ReviewSimilarChara",
+     "class": "ReviewSimilarCards",
      "enabled": true,
      "kind": "task",
      "run_kwargs": {},
-     "task": "ReviewSimilarChara"
+     "task": "ReviewSimilarCards"
     },
     {
      "attrs": {
@@ -876,11 +876,11 @@
       "mode": "Similar cover",
       "use_cache": true
      },
-     "class": "ReviewSimilarChara",
+     "class": "ReviewSimilarCards",
      "enabled": true,
      "kind": "task",
      "run_kwargs": {},
-     "task": "ReviewSimilarChara"
+     "task": "ReviewSimilarCards"
     },
     {
      "attrs": {

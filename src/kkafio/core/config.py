@@ -159,7 +159,7 @@ _TASK_KEY = {
     "RenameChara": "RenameChara",
     "ArchiveCards": "ArchiveCards",
     "DeleteCards": "DeleteCards",
-    "ReviewSimilarChara": "ReviewSimilarChara",
+    "ReviewSimilarCards": "ReviewSimilarCards",
     "ExportMods": "ExportMods",
     "ExtractCharaFromScenes": "ExtractCharaFromScenes",
     "DeleteUnusedMods": "DeleteUnusedMods",
@@ -183,7 +183,7 @@ _TASK_DEFAULTS = {
     "RenameChara": {"Enable": False, "SkipAlreadyRenamed": True, "RenameFiles": True, "UpdateMetadata": False, "PromptLanguage": "en_us", "Prompt": "You will receive a JSON object whose keys identify Koikatsu character card files.\nEach key has the format:  lastname | firstname | nickname | personality | hair_color\n\nYour task: for every key fill in \"lastname\", \"firstname\", and \"nickname\" with the\ncharacter's English name.\n\nRules:\n- Use the name the character is commonly known by, not a literal reading of the card.\n- If you do not recognise the character or are not confident, search the web for\n  it if you can. If you still do not know, fall back to your best transliteration\n  of the name written on the card.\n- Always fill in all three fields; never leave them empty.\n- firstname = given name, lastname = family name, regardless of the order the\n  name is written in the source material.\n- \"nickname\" can be a common short form or the same as firstname.\n- Use the personality and hair colour as additional hints to identify the character.\n- An entry may have a \"hints\" list: up to 5 candidate characters from a character\n  database, written \"Last, First (Series)\", most popular first. They are only name\n  matches and can be wrong: use the one that fits the personality and hair colour (take\n  its name from it), and ignore the list if none does. Do not repeat \"hints\" in\n  your answer.\n- Some characters may be VTubers (virtual YouTubers); their hints are written with the series\n  \"VTubers\". Use the name from the hint.\n- If you use a hint whose name is not in English, translate it into English.\n- Return ONLY the completed JSON object — no explanation, no markdown fences,\n  no extra text before or after.\n\nJSON to fill in:\n", "HintsLanguage": "detect", "ResolveLocally": True, "OpenLlmWebsite": True, "LlmWebsiteUrl": "https://claude.ai/", "UseCache": True, "CharaDir": ""},
     "ArchiveCards": {"Enable": False, "OutputPath": "C:/KKAFIO/Archived Cards", "InputPaths": ["C:/KKAFIO/Downloads"], "CombinedArchive": True, "Format": "7z", "IncludeModpack": False, "IncludeCoordinates": True, "AutoResolve": True, "UseCache": True, "CoordDir": "", "ModsDir": ""},
     "DeleteCards": {"Enable": False, "InputPaths": ["C:/KKAFIO/Downloads"], "CheckSharedMods": True, "IncludeCoordinates": True, "AutoResolve": True, "UseCache": True, "SceneDir": "", "CharaDir": "", "CoordDir": "", "ModsDir": ""},
-    "ReviewSimilarChara": {"Enable": False, "Mode": "Similar cover", "CheckSharedMods": True, "IncludeCoordinates": True, "AutoResolve": True, "UseCache": True, "SceneDir": "", "CharaDir": "", "CoordDir": "", "ModsDir": ""},
+    "ReviewSimilarCards": {"Enable": False, "Mode": "Similar cover", "CheckSharedMods": True, "IncludeCoordinates": True, "AutoResolve": True, "UseCache": True, "SceneDir": "", "CharaDir": "", "CoordDir": "", "ModsDir": ""},
     "ExportMods": {"Enable": False, "OutputPath": "C:/KKAFIO/Exported Mods", "Guids": "", "RenameToGuid": True, "UseCache": True, "ModsDir": ""},
     "ExtractCharaFromScenes": {"Enable": False, "ScenePaths": [], "Female": True, "Male": False, "CharaDir": ""},
     "DeleteUnusedMods": {"Enable": False, "ExceptionList": "BetterPenetration\\\nClo\\\ncom.joan6694.dynamic_bone_collider", "UseCache": True, "SceneDir": "", "CharaDir": "", "CoordDir": "", "ModsDir": ""},
@@ -373,9 +373,9 @@ def _build_task_config(task_name: str, enabled: bool, opt_values: dict) -> dict:
         _set("CoordDir", "CoordDir")
         _set("ModsDir", "ModsDir")
 
-    elif task_name == "ReviewSimilarChara":
+    elif task_name == "ReviewSimilarCards":
         _set("Mode", "SimilarityMode")
-        selected = _extract_opt(opt_values, "ReviewSimilarCharaDeleteOptions")
+        selected = _extract_opt(opt_values, "ReviewSimilarCardsDeleteOptions")
         if selected is not None:
             cfg["CheckSharedMods"] = "CheckSharedMods" in selected
             cfg["IncludeCoordinates"] = "IncludeCoordinates" in selected
@@ -666,7 +666,7 @@ class Config:
         self.rename_chara              = self.config_data["RenameChara"]
         self.archive_cards             = self.config_data["ArchiveCards"]
         self.delete_cards              = self.config_data["DeleteCards"]
-        self.review_similar_chara      = self.config_data["ReviewSimilarChara"]
+        self.review_similar_cards      = self.config_data["ReviewSimilarCards"]
         self.export_mods               = self.config_data["ExportMods"]
         self.extract_chara_from_scenes = self.config_data["ExtractCharaFromScenes"]
         self.delete_unused_mods        = self.config_data["DeleteUnusedMods"]

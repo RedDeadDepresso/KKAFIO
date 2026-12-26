@@ -1703,7 +1703,7 @@ def _build_library(root, parent, tab: LibraryTab, txt: DialogText, search_entry,
         """Open the file manager with the (first) card of `targets` selected."""
         if not targets:
             return
-        from kkafio.dialogs.similar_chara import reveal_in_folder
+        from kkafio.dialogs.similar_cards import reveal_in_folder
         reveal_in_folder(targets[0].path)
 
     context_menu: dict = {"close": None}                    # closes the right-click menu that is open

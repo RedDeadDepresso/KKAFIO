@@ -25,7 +25,7 @@ class DeleteCards(BaseTask):
     def __init__(self, config, file_manager, settings: dict | None = None):
         """`settings` replaces the DeleteCards config section — used by tasks
         that hand DeleteCards a list of cards together with their own copy of
-        its options (Review Similar Characters)."""
+        its options (Review Similar Cards)."""
         super().__init__(config, file_manager)
         cfg = settings if settings is not None else self.config.delete_cards
         self.content_paths      : list[str] = cfg.get("InputPaths", [])
@@ -35,7 +35,7 @@ class DeleteCards(BaseTask):
         self.include_coordinates: bool      = cfg.get("IncludeCoordinates", True)
         self.mods_dir_str       : str       = cfg.get("ModsDir", "")
         self.chara_dir_str      : str       = cfg.get("CharaDir", "")
-        # Only set by tasks that call DeleteCards themselves (Review Similar Characters): an
+        # Only set by tasks that call DeleteCards themselves (Review Similar Cards): an
         # explicit list of chara folders for the shared-mod check, replacing CharaDir.
         self.chara_dirs_override: list[str] | None = cfg.get("CharaDirs")
         self.scene_dir_str      : str       = cfg.get("SceneDir", "")

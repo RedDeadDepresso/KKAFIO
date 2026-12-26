@@ -84,8 +84,8 @@ def _signature(outfits, face=(0.5,), hair=(0.5,), name="anna"):
 @pytest.mark.parametrize("other, expected", [
     (_signature("abcdexy"), True),                  # 5 of 7 outfits shared
     (_signature("abcdxyz"), False),                 # 4 of 7
-    (_signature("abcdefg", face=(0.57,)), True),    # slider nudged
-    (_signature("abcdefg", face=(0.58,)), False),   # slider changed
+    (_signature("abcdefg", face=(0.6,)), True),     # slider nudged
+    (_signature("abcdefg", face=(0.61,)), False),   # slider changed
     (_signature("abcdefg", hair=(0.55,)), True),
     (_signature("abcdefg", hair=(0.56,)), False),
     (_signature("abcdefg", name="bea"), False),

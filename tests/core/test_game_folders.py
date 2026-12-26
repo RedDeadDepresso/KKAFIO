@@ -19,7 +19,7 @@ EXPECTED = {
     "ExportMods": {"ModsDir"},
     "DeleteUnusedMods": {"ModsDir", "CharaDir", "SceneDir", "CoordDir"},
     "DeleteCards": {"CharaDir", "SceneDir", "CoordDir"},
-    "ReviewSimilarChara": {"CharaDir", "SceneDir", "CoordDir"},
+    "ReviewSimilarCards": {"CharaDir", "SceneDir", "CoordDir"},
     "GroupCoordinates": {"CharaDir", "CoordDir"},
     "OrganizeLibrary": {"CharaDir", "SceneDir", "CoordDir", "InstalledModsDir", "DownloadedModsDir"},
     "RenameChara": {"CharaDir"},

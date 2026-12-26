@@ -5547,9 +5547,9 @@
   },
   "world": "configured"
  },
- "configured: review-similar-chara": {
+ "configured: review-similar-cards": {
   "argv": [
-   "review-similar-chara"
+   "review-similar-cards"
   ],
   "result": {
    "events": [
@@ -5572,11 +5572,11 @@
       "mode": "Same name",
       "use_cache": false
      },
-     "class": "ReviewSimilarChara",
+     "class": "ReviewSimilarCards",
      "enabled": true,
      "kind": "task",
      "run_kwargs": {},
-     "task": "ReviewSimilarChara"
+     "task": "ReviewSimilarCards"
     }
    ],
    "outcome": {
@@ -5586,9 +5586,9 @@
   },
   "world": "configured"
  },
- "configured: review-similar-chara --chara-dir=<blank>": {
+ "configured: review-similar-cards --chara-dir=<blank>": {
   "argv": [
-   "review-similar-chara",
+   "review-similar-cards",
    "--chara-dir",
    ""
   ],
@@ -5613,11 +5613,11 @@
       "mode": "Same name",
       "use_cache": false
      },
-     "class": "ReviewSimilarChara",
+     "class": "ReviewSimilarCards",
      "enabled": true,
      "kind": "task",
      "run_kwargs": {},
-     "task": "ReviewSimilarChara"
+     "task": "ReviewSimilarCards"
     }
    ],
    "outcome": {
@@ -5627,9 +5627,9 @@
   },
   "world": "configured"
  },
- "configured: review-similar-chara --coord-dir=<blank>": {
+ "configured: review-similar-cards --coord-dir=<blank>": {
   "argv": [
-   "review-similar-chara",
+   "review-similar-cards",
    "--coord-dir",
    ""
   ],
@@ -5654,11 +5654,11 @@
       "mode": "Same name",
       "use_cache": false
      },
-     "class": "ReviewSimilarChara",
+     "class": "ReviewSimilarCards",
      "enabled": true,
      "kind": "task",
      "run_kwargs": {},
-     "task": "ReviewSimilarChara"
+     "task": "ReviewSimilarCards"
     }
    ],
    "outcome": {
@@ -5668,9 +5668,9 @@
   },
   "world": "configured"
  },
- "configured: review-similar-chara --mods-dir=<blank>": {
+ "configured: review-similar-cards --mods-dir=<blank>": {
   "argv": [
-   "review-similar-chara",
+   "review-similar-cards",
    "--mods-dir",
    ""
   ],
@@ -5695,11 +5695,11 @@
       "mode": "Same name",
       "use_cache": false
      },
-     "class": "ReviewSimilarChara",
+     "class": "ReviewSimilarCards",
      "enabled": true,
      "kind": "task",
      "run_kwargs": {},
-     "task": "ReviewSimilarChara"
+     "task": "ReviewSimilarCards"
     }
    ],
    "outcome": {
@@ -5709,9 +5709,9 @@
   },
   "world": "configured"
  },
- "configured: review-similar-chara --scene-dir=<blank>": {
+ "configured: review-similar-cards --scene-dir=<blank>": {
   "argv": [
-   "review-similar-chara",
+   "review-similar-cards",
    "--scene-dir",
    ""
   ],
@@ -5736,11 +5736,11 @@
       "mode": "Same name",
       "use_cache": false
      },
-     "class": "ReviewSimilarChara",
+     "class": "ReviewSimilarCards",
      "enabled": true,
      "kind": "task",
      "run_kwargs": {},
-     "task": "ReviewSimilarChara"
+     "task": "ReviewSimilarCards"
     }
    ],
    "outcome": {
@@ -5750,9 +5750,9 @@
   },
   "world": "configured"
  },
- "configured: review-similar-chara [all-first]": {
+ "configured: review-similar-cards [all-first]": {
   "argv": [
-   "review-similar-chara",
+   "review-similar-cards",
    "--mode",
    "cover",
    "--check-shared-mods",
@@ -5790,11 +5790,11 @@
       "mode": "Similar cover",
       "use_cache": true
      },
-     "class": "ReviewSimilarChara",
+     "class": "ReviewSimilarCards",
      "enabled": true,
      "kind": "task",
      "run_kwargs": {},
-     "task": "ReviewSimilarChara"
+     "task": "ReviewSimilarCards"
     }
    ],
    "outcome": {
@@ -5804,9 +5804,9 @@
   },
   "world": "configured"
  },
- "configured: review-similar-chara [all-last]": {
+ "configured: review-similar-cards [all-last]": {
   "argv": [
-   "review-similar-chara",
+   "review-similar-cards",
    "--mode",
    "filename",
    "--no-check-shared-mods",
@@ -5844,11 +5844,11 @@
       "mode": "Similar filename",
       "use_cache": false
      },
-     "class": "ReviewSimilarChara",
+     "class": "ReviewSimilarCards",
      "enabled": true,
      "kind": "task",
      "run_kwargs": {},
-     "task": "ReviewSimilarChara"
+     "task": "ReviewSimilarCards"
     }
    ],
    "outcome": {
@@ -19428,9 +19428,9 @@
   },
   "world": "default"
  },
- "review-similar-chara": {
+ "review-similar-cards": {
   "argv": [
-   "review-similar-chara"
+   "review-similar-cards"
   ],
   "result": {
    "events": [
@@ -19453,11 +19453,11 @@
       "mode": "Similar cover",
       "use_cache": true
      },
-     "class": "ReviewSimilarChara",
+     "class": "ReviewSimilarCards",
      "enabled": true,
      "kind": "task",
      "run_kwargs": {},
-     "task": "ReviewSimilarChara"
+     "task": "ReviewSimilarCards"
     }
    ],
    "outcome": {
@@ -19467,9 +19467,9 @@
   },
   "world": "default"
  },
- "review-similar-chara --auto-resolve": {
+ "review-similar-cards --auto-resolve": {
   "argv": [
-   "review-similar-chara",
+   "review-similar-cards",
    "--auto-resolve"
   ],
   "result": {
@@ -19493,11 +19493,11 @@
       "mode": "Similar cover",
       "use_cache": true
      },
-     "class": "ReviewSimilarChara",
+     "class": "ReviewSimilarCards",
      "enabled": true,
      "kind": "task",
      "run_kwargs": {},
-     "task": "ReviewSimilarChara"
+     "task": "ReviewSimilarCards"
     }
    ],
    "outcome": {
@@ -19507,9 +19507,9 @@
   },
   "world": "default"
  },
- "review-similar-chara --chara-dir=<blank>": {
+ "review-similar-cards --chara-dir=<blank>": {
   "argv": [
-   "review-similar-chara",
+   "review-similar-cards",
    "--chara-dir",
    ""
   ],
@@ -19534,11 +19534,11 @@
       "mode": "Similar cover",
       "use_cache": true
      },
-     "class": "ReviewSimilarChara",
+     "class": "ReviewSimilarCards",
      "enabled": true,
      "kind": "task",
      "run_kwargs": {},
-     "task": "ReviewSimilarChara"
+     "task": "ReviewSimilarCards"
     }
    ],
    "outcome": {
@@ -19548,9 +19548,9 @@
   },
   "world": "default"
  },
- "review-similar-chara --chara-dir=S_chara_dir": {
+ "review-similar-cards --chara-dir=S_chara_dir": {
   "argv": [
-   "review-similar-chara",
+   "review-similar-cards",
    "--chara-dir",
    "S_chara_dir"
   ],
@@ -19575,11 +19575,11 @@
       "mode": "Similar cover",
       "use_cache": true
      },
-     "class": "ReviewSimilarChara",
+     "class": "ReviewSimilarCards",
      "enabled": true,
      "kind": "task",
      "run_kwargs": {},
-     "task": "ReviewSimilarChara"
+     "task": "ReviewSimilarCards"
     }
    ],
    "outcome": {
@@ -19589,9 +19589,9 @@
   },
   "world": "default"
  },
- "review-similar-chara --check-shared-mods": {
+ "review-similar-cards --check-shared-mods": {
   "argv": [
-   "review-similar-chara",
+   "review-similar-cards",
    "--check-shared-mods"
   ],
   "result": {
@@ -19615,11 +19615,11 @@
       "mode": "Similar cover",
       "use_cache": true
      },
-     "class": "ReviewSimilarChara",
+     "class": "ReviewSimilarCards",
      "enabled": true,
      "kind": "task",
      "run_kwargs": {},
-     "task": "ReviewSimilarChara"
+     "task": "ReviewSimilarCards"
     }
    ],
    "outcome": {
@@ -19629,9 +19629,9 @@
   },
   "world": "default"
  },
- "review-similar-chara --coord-dir=<blank>": {
+ "review-similar-cards --coord-dir=<blank>": {
   "argv": [
-   "review-similar-chara",
+   "review-similar-cards",
    "--coord-dir",
    ""
   ],
@@ -19656,11 +19656,11 @@
       "mode": "Similar cover",
       "use_cache": true
      },
-     "class": "ReviewSimilarChara",
+     "class": "ReviewSimilarCards",
      "enabled": true,
      "kind": "task",
      "run_kwargs": {},
-     "task": "ReviewSimilarChara"
+     "task": "ReviewSimilarCards"
     }
    ],
    "outcome": {
@@ -19670,9 +19670,9 @@
   },
   "world": "default"
  },
- "review-similar-chara --coord-dir=S_coord_dir": {
+ "review-similar-cards --coord-dir=S_coord_dir": {
   "argv": [
-   "review-similar-chara",
+   "review-similar-cards",
    "--coord-dir",
    "S_coord_dir"
   ],
@@ -19697,11 +19697,11 @@
       "mode": "Similar cover",
       "use_cache": true
      },
-     "class": "ReviewSimilarChara",
+     "class": "ReviewSimilarCards",
      "enabled": true,
      "kind": "task",
      "run_kwargs": {},
-     "task": "ReviewSimilarChara"
+     "task": "ReviewSimilarCards"
     }
    ],
    "outcome": {
@@ -19711,9 +19711,9 @@
   },
   "world": "default"
  },
- "review-similar-chara --game-folders": {
+ "review-similar-cards --game-folders": {
   "argv": [
-   "review-similar-chara",
+   "review-similar-cards",
    "--game-folders"
   ],
   "result": {
@@ -19737,11 +19737,11 @@
       "mode": "Similar cover",
       "use_cache": true
      },
-     "class": "ReviewSimilarChara",
+     "class": "ReviewSimilarCards",
      "enabled": true,
      "kind": "task",
      "run_kwargs": {},
-     "task": "ReviewSimilarChara"
+     "task": "ReviewSimilarCards"
     }
    ],
    "outcome": {
@@ -19751,9 +19751,9 @@
   },
   "world": "default"
  },
- "review-similar-chara --include-coordinates": {
+ "review-similar-cards --include-coordinates": {
   "argv": [
-   "review-similar-chara",
+   "review-similar-cards",
    "--include-coordinates"
   ],
   "result": {
@@ -19777,11 +19777,11 @@
       "mode": "Similar cover",
       "use_cache": true
      },
-     "class": "ReviewSimilarChara",
+     "class": "ReviewSimilarCards",
      "enabled": true,
      "kind": "task",
      "run_kwargs": {},
-     "task": "ReviewSimilarChara"
+     "task": "ReviewSimilarCards"
     }
    ],
    "outcome": {
@@ -19791,9 +19791,9 @@
   },
   "world": "default"
  },
- "review-similar-chara --mode=cover": {
+ "review-similar-cards --mode=cover": {
   "argv": [
-   "review-similar-chara",
+   "review-similar-cards",
    "--mode",
    "cover"
   ],
@@ -19818,11 +19818,11 @@
       "mode": "Similar cover",
       "use_cache": true
      },
-     "class": "ReviewSimilarChara",
+     "class": "ReviewSimilarCards",
      "enabled": true,
      "kind": "task",
      "run_kwargs": {},
-     "task": "ReviewSimilarChara"
+     "task": "ReviewSimilarCards"
     }
    ],
    "outcome": {
@@ -19832,9 +19832,9 @@
   },
   "world": "default"
  },
- "review-similar-chara --mode=filename": {
+ "review-similar-cards --mode=filename": {
   "argv": [
-   "review-similar-chara",
+   "review-similar-cards",
    "--mode",
    "filename"
   ],
@@ -19859,11 +19859,11 @@
       "mode": "Similar filename",
       "use_cache": true
      },
-     "class": "ReviewSimilarChara",
+     "class": "ReviewSimilarCards",
      "enabled": true,
      "kind": "task",
      "run_kwargs": {},
-     "task": "ReviewSimilarChara"
+     "task": "ReviewSimilarCards"
     }
    ],
    "outcome": {
@@ -19873,9 +19873,9 @@
   },
   "world": "default"
  },
- "review-similar-chara --mode=name": {
+ "review-similar-cards --mode=name": {
   "argv": [
-   "review-similar-chara",
+   "review-similar-cards",
    "--mode",
    "name"
   ],
@@ -19900,11 +19900,11 @@
       "mode": "Same name",
       "use_cache": true
      },
-     "class": "ReviewSimilarChara",
+     "class": "ReviewSimilarCards",
      "enabled": true,
      "kind": "task",
      "run_kwargs": {},
-     "task": "ReviewSimilarChara"
+     "task": "ReviewSimilarCards"
     }
    ],
    "outcome": {
@@ -19914,9 +19914,9 @@
   },
   "world": "default"
  },
- "review-similar-chara --mods-dir=<blank>": {
+ "review-similar-cards --mods-dir=<blank>": {
   "argv": [
-   "review-similar-chara",
+   "review-similar-cards",
    "--mods-dir",
    ""
   ],
@@ -19941,11 +19941,11 @@
       "mode": "Similar cover",
       "use_cache": true
      },
-     "class": "ReviewSimilarChara",
+     "class": "ReviewSimilarCards",
      "enabled": true,
      "kind": "task",
      "run_kwargs": {},
-     "task": "ReviewSimilarChara"
+     "task": "ReviewSimilarCards"
     }
    ],
    "outcome": {
@@ -19955,9 +19955,9 @@
   },
   "world": "default"
  },
- "review-similar-chara --mods-dir=S_mods_dir": {
+ "review-similar-cards --mods-dir=S_mods_dir": {
   "argv": [
-   "review-similar-chara",
+   "review-similar-cards",
    "--mods-dir",
    "S_mods_dir"
   ],
@@ -19982,11 +19982,11 @@
       "mode": "Similar cover",
       "use_cache": true
      },
-     "class": "ReviewSimilarChara",
+     "class": "ReviewSimilarCards",
      "enabled": true,
      "kind": "task",
      "run_kwargs": {},
-     "task": "ReviewSimilarChara"
+     "task": "ReviewSimilarCards"
     }
    ],
    "outcome": {
@@ -19996,9 +19996,9 @@
   },
   "world": "default"
  },
- "review-similar-chara --no-auto-resolve": {
+ "review-similar-cards --no-auto-resolve": {
   "argv": [
-   "review-similar-chara",
+   "review-similar-cards",
    "--no-auto-resolve"
   ],
   "result": {
@@ -20022,11 +20022,11 @@
       "mode": "Similar cover",
       "use_cache": true
      },
-     "class": "ReviewSimilarChara",
+     "class": "ReviewSimilarCards",
      "enabled": true,
      "kind": "task",
      "run_kwargs": {},
-     "task": "ReviewSimilarChara"
+     "task": "ReviewSimilarCards"
     }
    ],
    "outcome": {
@@ -20036,9 +20036,9 @@
   },
   "world": "default"
  },
- "review-similar-chara --no-check-shared-mods": {
+ "review-similar-cards --no-check-shared-mods": {
   "argv": [
-   "review-similar-chara",
+   "review-similar-cards",
    "--no-check-shared-mods"
   ],
   "result": {
@@ -20062,11 +20062,11 @@
       "mode": "Similar cover",
       "use_cache": true
      },
-     "class": "ReviewSimilarChara",
+     "class": "ReviewSimilarCards",
      "enabled": true,
      "kind": "task",
      "run_kwargs": {},
-     "task": "ReviewSimilarChara"
+     "task": "ReviewSimilarCards"
     }
    ],
    "outcome": {
@@ -20076,9 +20076,9 @@
   },
   "world": "default"
  },
- "review-similar-chara --no-include-coordinates": {
+ "review-similar-cards --no-include-coordinates": {
   "argv": [
-   "review-similar-chara",
+   "review-similar-cards",
    "--no-include-coordinates"
   ],
   "result": {
@@ -20102,11 +20102,11 @@
       "mode": "Similar cover",
       "use_cache": true
      },
-     "class": "ReviewSimilarChara",
+     "class": "ReviewSimilarCards",
      "enabled": true,
      "kind": "task",
      "run_kwargs": {},
-     "task": "ReviewSimilarChara"
+     "task": "ReviewSimilarCards"
     }
    ],
    "outcome": {
@@ -20116,9 +20116,9 @@
   },
   "world": "default"
  },
- "review-similar-chara --no-use-cache": {
+ "review-similar-cards --no-use-cache": {
   "argv": [
-   "review-similar-chara",
+   "review-similar-cards",
    "--no-use-cache"
   ],
   "result": {
@@ -20142,11 +20142,11 @@
       "mode": "Similar cover",
       "use_cache": false
      },
-     "class": "ReviewSimilarChara",
+     "class": "ReviewSimilarCards",
      "enabled": true,
      "kind": "task",
      "run_kwargs": {},
-     "task": "ReviewSimilarChara"
+     "task": "ReviewSimilarCards"
     }
    ],
    "outcome": {
@@ -20156,9 +20156,9 @@
   },
   "world": "default"
  },
- "review-similar-chara --scene-dir=<blank>": {
+ "review-similar-cards --scene-dir=<blank>": {
   "argv": [
-   "review-similar-chara",
+   "review-similar-cards",
    "--scene-dir",
    ""
   ],
@@ -20183,11 +20183,11 @@
       "mode": "Similar cover",
       "use_cache": true
      },
-     "class": "ReviewSimilarChara",
+     "class": "ReviewSimilarCards",
      "enabled": true,
      "kind": "task",
      "run_kwargs": {},
-     "task": "ReviewSimilarChara"
+     "task": "ReviewSimilarCards"
     }
    ],
    "outcome": {
@@ -20197,9 +20197,9 @@
   },
   "world": "default"
  },
- "review-similar-chara --scene-dir=S_scene_dir": {
+ "review-similar-cards --scene-dir=S_scene_dir": {
   "argv": [
-   "review-similar-chara",
+   "review-similar-cards",
    "--scene-dir",
    "S_scene_dir"
   ],
@@ -20224,11 +20224,11 @@
       "mode": "Similar cover",
       "use_cache": true
      },
-     "class": "ReviewSimilarChara",
+     "class": "ReviewSimilarCards",
      "enabled": true,
      "kind": "task",
      "run_kwargs": {},
-     "task": "ReviewSimilarChara"
+     "task": "ReviewSimilarCards"
     }
    ],
    "outcome": {
@@ -20238,9 +20238,9 @@
   },
   "world": "default"
  },
- "review-similar-chara --use-cache": {
+ "review-similar-cards --use-cache": {
   "argv": [
-   "review-similar-chara",
+   "review-similar-cards",
    "--use-cache"
   ],
   "result": {
@@ -20264,11 +20264,11 @@
       "mode": "Similar cover",
       "use_cache": true
      },
-     "class": "ReviewSimilarChara",
+     "class": "ReviewSimilarCards",
      "enabled": true,
      "kind": "task",
      "run_kwargs": {},
-     "task": "ReviewSimilarChara"
+     "task": "ReviewSimilarCards"
     }
    ],
    "outcome": {
@@ -20278,9 +20278,9 @@
   },
   "world": "default"
  },
- "review-similar-chara [all-first]": {
+ "review-similar-cards [all-first]": {
   "argv": [
-   "review-similar-chara",
+   "review-similar-cards",
    "--mode",
    "cover",
    "--check-shared-mods",
@@ -20318,11 +20318,11 @@
       "mode": "Similar cover",
       "use_cache": true
      },
-     "class": "ReviewSimilarChara",
+     "class": "ReviewSimilarCards",
      "enabled": true,
      "kind": "task",
      "run_kwargs": {},
-     "task": "ReviewSimilarChara"
+     "task": "ReviewSimilarCards"
     }
    ],
    "outcome": {
@@ -20332,9 +20332,9 @@
   },
   "world": "default"
  },
- "review-similar-chara [all-last]": {
+ "review-similar-cards [all-last]": {
   "argv": [
-   "review-similar-chara",
+   "review-similar-cards",
    "--mode",
    "filename",
    "--no-check-shared-mods",
@@ -20372,11 +20372,11 @@
       "mode": "Similar filename",
       "use_cache": false
      },
-     "class": "ReviewSimilarChara",
+     "class": "ReviewSimilarCards",
      "enabled": true,
      "kind": "task",
      "run_kwargs": {},
-     "task": "ReviewSimilarChara"
+     "task": "ReviewSimilarCards"
     }
    ],
    "outcome": {

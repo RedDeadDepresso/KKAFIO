@@ -1,4 +1,4 @@
-"""The Review Similar Characters window: one canvas that only draws the rows in view, no pages.
+"""The Review Similar Cards window: one canvas that only draws the rows in view, no pages.
 Needs a display (xvfb-run is enough); skipped where Tk can't open one."""
 
 import time
@@ -17,7 +17,7 @@ except tk.TclError:
 
 from PIL import Image
 
-from kkafio.dialogs import similar_chara as sc
+from kkafio.dialogs import similar_cards as sc
 
 
 def _walk(widget):

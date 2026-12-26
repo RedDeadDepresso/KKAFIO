@@ -1146,10 +1146,10 @@
         }
       ]
     },
-    "ReviewSimilarCharaDeleteOptions": {
+    "ReviewSimilarCardsDeleteOptions": {
       "type": "checkbox",
-      "label": "$option.ReviewSimilarCharaDeleteOptions.label",
-      "description": "$option.ReviewSimilarCharaDeleteOptions.description",
+      "label": "$option.ReviewSimilarCardsDeleteOptions.label",
+      "description": "$option.ReviewSimilarCardsDeleteOptions.description",
       "default_case": ["CheckSharedMods", "IncludeCoordinates"],
       "cases": [
         {
@@ -1531,15 +1531,15 @@
       ]
     },
     {
-      "name": "ReviewSimilarChara",
-      "label": "$task.ReviewSimilarChara.label",
-      "entry": "ReviewSimilarChara",
+      "name": "ReviewSimilarCards",
+      "label": "$task.ReviewSimilarCards.label",
+      "entry": "ReviewSimilarCards",
       "default_check": false,
-      "description": "$task.ReviewSimilarChara.description",
-      "group": ["chara-management"],
+      "description": "$task.ReviewSimilarCards.description",
+      "group": ["card-management"],
       "option": [
         "SimilarityMode",
-        "ReviewSimilarCharaDeleteOptions",
+        "ReviewSimilarCardsDeleteOptions",
         "AutoResolve",
         "UseCache",
         "SceneDir",
@@ -1656,7 +1656,7 @@
           "enabled": false
         },
         {
-          "name": "ReviewSimilarChara",
+          "name": "ReviewSimilarCards",
           "enabled": false
         },
         {
@@ -1747,7 +1747,7 @@
           "enabled": false
         },
         {
-          "name": "ReviewSimilarChara",
+          "name": "ReviewSimilarCards",
           "enabled": false
         },
         {

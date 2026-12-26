@@ -58,7 +58,7 @@ KKAFIO-dev/
 │   │   ├── install_content.py
 │   │   ├── organize_library.py
 │   │   ├── rename_chara.py
-│   │   ├── review_similar_chara.py
+│   │   ├── review_similar_cards.py
 │   │   ├── ungroup_cards.py
 │   │   └── uninstall_content.py
 │   │
@@ -135,7 +135,7 @@ KKAFIO-dev/
 │   │   │   ├── characters.py        # Character tab: scan, suggest, move into series folders
 │   │   │   ├── coordinates.py       # Outfit tab: scan, suggest, move into character folders
 │   │   │   └── scenes.py            # Scene tab: scan, suggest, move into author folders
-│   │   └── similar_chara.py         # Review dialog (Review Similar Characters)
+│   │   └── similar_cards.py         # Review dialog (Review Similar Cards)
 │   │
 │   └── system/                      # OS-facing helpers (mostly Windows)
 │       ├── special_tasks.py         # Generic MXU automation primitives (sleep/notify/launch/power/etc.)

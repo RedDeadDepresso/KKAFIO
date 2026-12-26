@@ -42,7 +42,7 @@ nav = [
     "tasks/delete-unused-mods.md",
     "tasks/group-scenes.md",
     "tasks/extract-chara-from-scenes.md",
-    "tasks/review-similar-characters.md",
+    "tasks/review-similar-cards.md",
     "tasks/organize-library.md",
   ] },
   { "Presets" = "presets.md" },

@@ -1,4 +1,4 @@
-"""Review Similar Characters: grouping, keep strategies, the dialog's selection
+"""Review Similar Cards: grouping, keep strategies, the dialog's selection
 state and the hand-off to Delete Cards. (The CustomTkinter window itself isn't
 exercised here — everything it decides lives in `ReviewState`.)"""
 
@@ -11,10 +11,10 @@ import pytest
 from PIL import Image
 
 from kkafio.dialogs.common import format_size
-from kkafio.dialogs.similar_chara import (
+from kkafio.dialogs.similar_cards import (
     ReviewGroup, ReviewState, fit_image, is_plain_key, reveal_command,
 )
-from kkafio.tasks import review_similar_chara as rsc
+from kkafio.tasks import review_similar_cards as rsc
 from kkafio.tasks.delete_duplicate_content import (
     KEEP_FIRST_LEX, KEEP_LAST_LEX, KEEP_NEWEST, KEEP_OLDEST,
 )
@@ -46,10 +46,10 @@ def _task(folder: Path, **kw):
     cfg = mock.Mock()
     game = folder.parent / (folder.name + "_game")      # elsewhere, so CharaDir isn't read as the game's chara folder
     cfg.game_path = {"charaFemale": str(game / "female"), "charaMale": str(game / "male")}
-    cfg.review_similar_chara = {"Mode": rsc.MODE_COVER, "CharaDir": str(folder), "UseCache": True,
+    cfg.review_similar_cards = {"Mode": rsc.MODE_COVER, "CharaDir": str(folder), "UseCache": True,
                                      "CheckSharedMods": False, "IncludeCoordinates": False,
                                      "AutoResolve": False, "ModsDir": "/mods", **kw}
-    return rsc.ReviewSimilarChara(cfg, None)
+    return rsc.ReviewSimilarCards(cfg, None)
 
 
 def _names(group: ReviewGroup) -> list[str]:
@@ -354,7 +354,7 @@ def test_selected_cards_are_handed_to_delete_cards_with_this_tasks_options(tmp_p
         return [tmp_path / "Rin_1.png", tmp_path / "Rin_2.png"]
 
     delete_cards = mock.Mock()
-    with mock.patch("kkafio.dialogs.similar_chara.review_dialog", fake_dialog), \
+    with mock.patch("kkafio.dialogs.similar_cards.review_dialog", fake_dialog), \
          mock.patch("kkafio.tasks.delete_cards.DeleteCards", delete_cards):
         _task(tmp_path, Mode=rsc.MODE_FILENAME, CheckSharedMods=True, ModsDir="/my/mods").run()
 
@@ -370,7 +370,7 @@ def test_nothing_is_deleted_when_the_dialog_returns_nothing_or_nothing_matches(t
     for name in ("Rin.png", "Rin_1.png"):
         _card(tmp_path / name)
     delete_cards = mock.Mock()
-    with mock.patch("kkafio.dialogs.similar_chara.review_dialog", return_value=[]), \
+    with mock.patch("kkafio.dialogs.similar_cards.review_dialog", return_value=[]), \
          mock.patch("kkafio.tasks.delete_cards.DeleteCards", delete_cards):
         _task(tmp_path, Mode=rsc.MODE_FILENAME).run()
     delete_cards.assert_not_called()
@@ -378,7 +378,7 @@ def test_nothing_is_deleted_when_the_dialog_returns_nothing_or_nothing_matches(t
     only = tmp_path / "only"
     _card(only / "Solo.png")
     dialog = mock.Mock()
-    with mock.patch("kkafio.dialogs.similar_chara.review_dialog", dialog):
+    with mock.patch("kkafio.dialogs.similar_cards.review_dialog", dialog):
         _task(only, Mode=rsc.MODE_FILENAME).run()
     dialog.assert_not_called()                           # no groups -> no dialog
 
@@ -431,17 +431,17 @@ def test_delete_options_are_one_checkbox_group_in_interface_json():
 
     root = Path(__file__).resolve().parents[3]
     interface = json.loads((root / "interface.json").read_text(encoding="utf-8"))
-    task = next(t for t in interface["task"] if t["name"] == "ReviewSimilarChara")
-    opt = interface["option"]["ReviewSimilarCharaDeleteOptions"]
+    task = next(t for t in interface["task"] if t["name"] == "ReviewSimilarCards")
+    opt = interface["option"]["ReviewSimilarCardsDeleteOptions"]
     assert opt["type"] == "checkbox" and opt["default_case"] == ["CheckSharedMods", "IncludeCoordinates"]
     assert [c["name"] for c in opt["cases"]] == ["CheckSharedMods", "IncludeCoordinates"]
-    assert "ReviewSimilarCharaDeleteOptions" in task["option"]
+    assert "ReviewSimilarCardsDeleteOptions" in task["option"]
     assert "CheckSharedMods" not in task["option"] and "IncludeCoordinates" not in task["option"]
 
-    defaults = _build_task_config("ReviewSimilarChara", True, {})
+    defaults = _build_task_config("ReviewSimilarCards", True, {})
     assert (defaults["CheckSharedMods"], defaults["IncludeCoordinates"]) == (True, True)
     for names, expected in ((["CheckSharedMods", "IncludeCoordinates"], (True, True)),
                             (["IncludeCoordinates"], (False, True)), ([], (False, False))):
-        cfg = _build_task_config("ReviewSimilarChara", True, {
-            "ReviewSimilarCharaDeleteOptions": {"type": "checkbox", "caseNames": names}})
+        cfg = _build_task_config("ReviewSimilarCards", True, {
+            "ReviewSimilarCardsDeleteOptions": {"type": "checkbox", "caseNames": names}})
         assert (cfg["CheckSharedMods"], cfg["IncludeCoordinates"]) == expected

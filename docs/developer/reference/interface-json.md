@@ -214,7 +214,7 @@ shipping.
 
 ### Text drawn by Python itself (`assets/i18n/runtime/`)
 
-The native dialogs (Copy/Paste, password prompt, Review Similar Characters)
+The native dialogs (Copy/Paste, password prompt, Review Similar Cards)
 are drawn by Python, not the GUI, so their text can't come from
 `interface.json`. It lives in `assets/i18n/runtime/<lang>.json` (the same six
 languages) and is looked up with `t("dialog.…", name=value)` from

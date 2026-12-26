@@ -19,7 +19,7 @@ It first removes any existing KKAFIO menu entries, then asks you to pick a langu
 | Group Characters           | `group-chara --chara-dir <folder>`                                                                                                     |
 | Ungroup Cards              | `ungroup-cards --input <folder>`                                                                                                       |
 | Rename Characters          | `rename-chara --chara-dir <folder>`                                                                                                    |
-| Review Similar Characters  | `review-similar-chara --chara-dir <folder>`                                                                                            |
+| Review Similar Cards  | `review-similar-cards --chara-dir <folder>`                                                                                            |
 | Organize Library (Game Folders) | `organize-library --game-folders` (the game's own folders, whatever the config has saved)                                                                         |
 | Run GUI                    | Opens GUI                                                                                                                              |
 

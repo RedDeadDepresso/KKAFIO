@@ -174,7 +174,7 @@
   "dialog.review.detail_status": "状態",
   "dialog.review.size_value": "{size}（{bytes}バイト）",
   "dialog.review.show_in_folder": "フォルダーで表示",
-  "dialog.review.title": "類似キャラを確認",
+  "dialog.review.title": "類似カードを確認",
   "dialog.review.group_cover": "似たカバー画像",
   "dialog.review.desc_cover": "カバー画像が似ています。同じポーズの別キャラが一致することもあるため、削除する前に確認してください。",
   "dialog.review.desc_name": "姓名が同じです。服装やオーバーレイ、編集内容は異なる場合があります。",

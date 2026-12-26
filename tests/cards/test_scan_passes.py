@@ -136,14 +136,14 @@ def test_group_chara_read_card_reads_each_file_once(tmp_path, monkeypatch):
     assert sorted(reads) == ["a.png", "b.png"]        # classified and loaded from the same bytes
 
 
-# --- review similar characters: a cold scan reads each card once ----------------------------------------
+# --- review similar cards: a cold scan reads each card once ----------------------------------------
 
 def test_review_similar_cold_scan_reads_each_card_once(tmp_path, monkeypatch):
     import io
     from pathlib import Path
     from PIL import Image
     from kkafio.cards.chara.similarity import png_preview_of_bytes, read_png_preview
-    from kkafio.tasks import review_similar_chara as rsc
+    from kkafio.tasks import review_similar_cards as rsc
 
     buf = io.BytesIO()
     Image.new("RGB", (16, 16), (200, 30, 30)).save(buf, "PNG")

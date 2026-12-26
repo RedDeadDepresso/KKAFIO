@@ -53,7 +53,7 @@ $FolderTasks = @(
     [ordered]@{ Id = 'GroupChara';              Cli = 'group-chara';               ArgsTemplate = '--chara-dir "{P}"' }
     [ordered]@{ Id = 'UngroupCards';            Cli = 'ungroup-cards';             ArgsTemplate = '--input "{P}"' }
     [ordered]@{ Id = 'RenameChara';             Cli = 'rename-chara';              ArgsTemplate = '--chara-dir "{P}"' }
-    [ordered]@{ Id = 'ReviewSimilarChara';      Cli = 'review-similar-chara';      ArgsTemplate = '--chara-dir "{P}"' }
+    [ordered]@{ Id = 'ReviewSimilarCards';      Cli = 'review-similar-cards';      ArgsTemplate = '--chara-dir "{P}"' }
 )
 
 # Always registered, not part of the numbered picker: GUI shortcut, plus the
@@ -85,7 +85,7 @@ $Labels = @{
         GroupChara              = "👥 Group Characters"
         UngroupCards            = "📂 Ungroup Cards"
         RenameChara             = "✏️ Rename Characters"
-        ReviewSimilarChara      = "🔎 Review Similar Characters"
+        ReviewSimilarCards      = "🔎 Review Similar Cards"
         OrganizeLibraryGame     = "🖼️ Organize Library (Game Folders)"
         RunGUI                  = "▶️ Run GUI"
         ArchiveCards            = "🎁 Archive Cards"
@@ -104,7 +104,7 @@ $Labels = @{
         GroupChara              = "👥 分组角色"
         UngroupCards            = "📂 取消分组卡片"
         RenameChara             = "✏️ 重命名角色"
-        ReviewSimilarChara      = "🔎 审查相似角色"
+        ReviewSimilarCards      = "🔎 审查相似卡片"
         OrganizeLibraryGame     = "🖼️ 整理图库（游戏文件夹）"
         RunGUI                  = "▶️ 启动图形界面"
         ArchiveCards            = "🎁 归档卡片"
@@ -123,7 +123,7 @@ $Labels = @{
         GroupChara              = "👥 分組角色"
         UngroupCards            = "📂 取消分組卡片"
         RenameChara             = "✏️ 重新命名角色"
-        ReviewSimilarChara      = "🔎 檢視相似角色"
+        ReviewSimilarCards      = "🔎 檢視相似卡片"
         OrganizeLibraryGame     = "🖼️ 整理圖庫（遊戲資料夾）"
         RunGUI                  = "▶️ 啟動圖形介面"
         ArchiveCards            = "🎁 歸檔卡片"
@@ -142,7 +142,7 @@ $Labels = @{
         GroupChara              = "👥 キャラをグループ化"
         UngroupCards            = "📂 カードのグループ化を解除"
         RenameChara             = "✏️ キャラをリネーム"
-        ReviewSimilarChara      = "🔎 類似キャラを確認"
+        ReviewSimilarCards      = "🔎 類似カードを確認"
         OrganizeLibraryGame     = "🖼️ ライブラリを整理（ゲームのフォルダー）"
         RunGUI                  = "▶️ GUIを起動"
         ArchiveCards            = "🎁 カードをアーカイブ"
@@ -161,7 +161,7 @@ $Labels = @{
         GroupChara              = "👥 캐릭터 그룹화"
         UngroupCards            = "📂 카드 그룹 해제"
         RenameChara             = "✏️ 캐릭터 이름 변경"
-        ReviewSimilarChara      = "🔎 비슷한 캐릭터 검토"
+        ReviewSimilarCards      = "🔎 비슷한 카드 검토"
         OrganizeLibraryGame     = "🖼️ 라이브러리 정리(게임 폴더)"
         RunGUI                  = "▶️ GUI 실행"
         ArchiveCards            = "🎁 카드 보관"
@@ -180,7 +180,7 @@ $Labels = @{
         GroupChara              = "👥 Группировать персонажей"
         UngroupCards            = "📂 Разгруппировать карточки"
         RenameChara             = "✏️ Переименовать персонажей"
-        ReviewSimilarChara      = "🔎 Проверить похожих персонажей"
+        ReviewSimilarCards      = "🔎 Проверить похожие карточки"
         OrganizeLibraryGame     = "🖼️ Упорядочить библиотеку (папки игры)"
         RunGUI                  = "▶️ Запустить графический интерфейс"
         ArchiveCards            = "🎁 Архивировать карточки"

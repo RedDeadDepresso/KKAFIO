@@ -228,7 +228,7 @@ regenerates itself if the folder's contents don't match what's cached.
 | `kkafio_chara_info_cache.json` | each scanned chara directory (one file per folder) | Group Characters, Rename Characters | each card's raw identity fields (names, personality, hair RGB, birthday); the key is built from them |
 | `kkafio_duplicate_png_cache.json` | the scanned folder | Delete Duplicate Content | XXH3 hash and category of every PNG |
 | `kkafio_duplicate_mods_cache.json` | the scanned folder | Delete Duplicate Content | XXH3 hash of every zipmod |
-| `kkafio_similar_chara_cache.json` | each scanned chara directory | Review Similar Characters | what the similarity scan computed per card |
+| `kkafio_similar_cards_cache.json` | each scanned chara directory | Review Similar Cards | what the similarity scan computed per card |
 | `kkafio_rename_cache.json` | the Rename Chara input folder | [Rename Chara](../../tasks/rename-characters.md) | which cards have already been renamed, and to what |
 
 None of these are meant to be edited by hand, and all are safe to delete —

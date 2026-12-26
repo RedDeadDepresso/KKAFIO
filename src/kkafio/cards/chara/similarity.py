@@ -1,7 +1,7 @@
 """
 similarity.py — Perceptual-hash helpers for comparing card cover images.
 
-Used by Review Similar Characters. (They used to live in
+Used by Review Similar Cards. (They used to live in
 delete_duplicate_content.py, back when that task had a fuzzy-matching option.)
 
 A Koikatsu card is a PNG preview image with the character data appended after

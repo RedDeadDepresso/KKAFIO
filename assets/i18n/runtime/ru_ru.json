@@ -174,7 +174,7 @@
   "dialog.review.detail_status": "Состояние",
   "dialog.review.size_value": "{size}  ({bytes} байт)",
   "dialog.review.show_in_folder": "Показать в папке",
-  "dialog.review.title": "Проверка похожих персонажей",
+  "dialog.review.title": "Проверка похожих карточек",
   "dialog.review.group_cover": "похожая обложка",
   "dialog.review.desc_cover": "Обложки похожи. Совпасть могут и разные персонажи в одинаковой позе — проверьте перед удалением.",
   "dialog.review.desc_name": "Одинаковые фамилия и имя. Наряды, оверлеи или правки могут отличаться.",

@@ -174,7 +174,7 @@
   "dialog.review.detail_status": "狀態",
   "dialog.review.size_value": "{size}（{bytes} 位元組）",
   "dialog.review.show_in_folder": "在資料夾中顯示",
-  "dialog.review.title": "檢視相似角色",
+  "dialog.review.title": "檢視相似卡片",
   "dialog.review.group_cover": "封面相似",
   "dialog.review.desc_cover": "封面圖相似。相同姿勢的不同角色也可能被比對到，移除前請先確認。",
   "dialog.review.desc_name": "姓和名相同。服裝、疊加層或編輯內容可能不同。",

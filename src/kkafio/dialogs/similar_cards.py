@@ -1,5 +1,5 @@
 """
-similar_chara.py — The review dialog of Review Similar Characters.
+similar_cards.py — The review dialog of Review Similar Cards.
 
 Shows groups of character cards that look like the same character saved more
 than once. For every card there is a lock, a checkbox ("remove this one"), a

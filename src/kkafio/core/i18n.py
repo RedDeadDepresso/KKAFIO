@@ -4,7 +4,7 @@ core/i18n.py — Translations for the text KKAFIO itself shows (the native dialo
 
 The GUI translates everything in ``interface.json`` through ``assets/i18n/<lang>.json``.
 Text that Python draws on its own — the Copy/Paste dialog, the password prompt,
-the Review Similar Characters window — can't go through that, so it has its own
+the Review Similar Cards window — can't go through that, so it has its own
 set of files with the same languages: ``assets/i18n/runtime/<lang>.json``. They
 are kept apart on purpose: ``tools/sync_i18n_keys.py`` deletes every key of the
 GUI files that ``interface.json`` doesn't reference.
