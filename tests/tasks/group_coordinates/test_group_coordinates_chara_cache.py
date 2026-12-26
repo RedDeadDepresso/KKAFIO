@@ -11,12 +11,11 @@ from kkafio.tasks import group_coordinates as gc
 def _scan(chara_dirs, use_cache=True):
     fake_loader = SimpleNamespace(KoikatuCharaData=SimpleNamespace(load=lambda path: object()))
     with mock.patch.object(gc, "get_card_type", return_value=next(iter(gc.CHARA_CARD_TYPES))), \
-         mock.patch.object(gc, "chara_outfit_digests", return_value={"d"}), \
-         mock.patch.object(gc, "chara_outfit_signatures", return_value=[]), \
+         mock.patch.object(gc, "chara_outfit_signatures", return_value=[("0:a",)]), \
          mock.patch.object(gc, "chara_outfit_hairs", return_value=[]), \
          mock.patch.object(gc, "chara_outfit_head_mods", return_value={}), \
          mock.patch.dict(sys.modules, {"kkloader": fake_loader}):
-        return gc._scan_charas(chara_dirs, use_cache, need_sigs=False)
+        return gc._scan_charas(chara_dirs, use_cache)
 
 
 def test_cache_written_per_chara_folder(tmp_path):

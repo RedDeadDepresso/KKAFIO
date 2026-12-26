@@ -4462,10 +4462,7 @@
     {
      "attrs": {
       "chara_dir_str": "/cfg/chara",
-      "clothes_tolerance_raw": 1,
       "coord_dir_str": "/cfg/coords",
-      "group_by_hair": true,
-      "ignore_accessories": true,
       "include_subfolders": true,
       "use_cache": false
      },
@@ -4494,10 +4491,7 @@
     {
      "attrs": {
       "chara_dir_str": "/cfg/chara",
-      "clothes_tolerance_raw": 1,
       "coord_dir_str": "/cfg/coords",
-      "group_by_hair": true,
-      "ignore_accessories": true,
       "include_subfolders": true,
       "use_cache": false
      },
@@ -4515,21 +4509,6 @@
   },
   "world": "configured"
  },
- "configured: group-coordinates --clothes-tolerance=<blank>": {
-  "argv": [
-   "group-coordinates",
-   "--clothes-tolerance",
-   ""
-  ],
-  "result": {
-   "events": [],
-   "outcome": {
-    "error": null,
-    "exit": 2
-   }
-  },
-  "world": "configured"
- },
  "configured: group-coordinates --coord-dir=<blank>": {
   "argv": [
    "group-coordinates",
@@ -4541,10 +4520,7 @@
     {
      "attrs": {
       "chara_dir_str": "/cfg/chara",
-      "clothes_tolerance_raw": 1,
       "coord_dir_str": "/cfg/coords",
-      "group_by_hair": true,
-      "ignore_accessories": true,
       "include_subfolders": true,
       "use_cache": false
      },
@@ -4567,10 +4543,6 @@
    "group-coordinates",
    "--use-cache",
    "--include-subfolders",
-   "--group-by-hair",
-   "--ignore-accessories",
-   "--clothes-tolerance",
-   "S_clothes_tolerance",
    "--chara-dir",
    "S_chara_dir",
    "--coord-dir",
@@ -4578,10 +4550,24 @@
    "--game-folders"
   ],
   "result": {
-   "events": [],
+   "events": [
+    {
+     "attrs": {
+      "chara_dir_str": "S_chara_dir",
+      "coord_dir_str": "S_coord_dir",
+      "include_subfolders": true,
+      "use_cache": true
+     },
+     "class": "GroupCoordinates",
+     "enabled": true,
+     "kind": "task",
+     "run_kwargs": {},
+     "task": "GroupCoordinates"
+    }
+   ],
    "outcome": {
     "error": null,
-    "exit": 2
+    "exit": null
    }
   },
   "world": "configured"
@@ -4591,10 +4577,6 @@
    "group-coordinates",
    "--no-use-cache",
    "--include-subfolders",
-   "--no-group-by-hair",
-   "--no-ignore-accessories",
-   "--clothes-tolerance",
-   "S_clothes_tolerance",
    "--chara-dir",
    "S_chara_dir",
    "--coord-dir",
@@ -4602,10 +4584,24 @@
    "--game-folders"
   ],
   "result": {
-   "events": [],
+   "events": [
+    {
+     "attrs": {
+      "chara_dir_str": "S_chara_dir",
+      "coord_dir_str": "S_coord_dir",
+      "include_subfolders": true,
+      "use_cache": false
+     },
+     "class": "GroupCoordinates",
+     "enabled": true,
+     "kind": "task",
+     "run_kwargs": {},
+     "task": "GroupCoordinates"
+    }
+   ],
    "outcome": {
     "error": null,
-    "exit": 2
+    "exit": null
    }
   },
   "world": "configured"
@@ -15028,10 +15024,7 @@
     {
      "attrs": {
       "chara_dir_str": "",
-      "clothes_tolerance_raw": 1,
       "coord_dir_str": "",
-      "group_by_hair": true,
-      "ignore_accessories": true,
       "include_subfolders": false,
       "use_cache": true
      },
@@ -15060,10 +15053,7 @@
     {
      "attrs": {
       "chara_dir_str": "",
-      "clothes_tolerance_raw": 1,
       "coord_dir_str": "",
-      "group_by_hair": true,
-      "ignore_accessories": true,
       "include_subfolders": false,
       "use_cache": true
      },
@@ -15092,10 +15082,7 @@
     {
      "attrs": {
       "chara_dir_str": "S_chara_dir",
-      "clothes_tolerance_raw": 1,
       "coord_dir_str": "",
-      "group_by_hair": true,
-      "ignore_accessories": true,
       "include_subfolders": false,
       "use_cache": true
      },
@@ -15113,36 +15100,6 @@
   },
   "world": "default"
  },
- "group-coordinates --clothes-tolerance=<blank>": {
-  "argv": [
-   "group-coordinates",
-   "--clothes-tolerance",
-   ""
-  ],
-  "result": {
-   "events": [],
-   "outcome": {
-    "error": null,
-    "exit": 2
-   }
-  },
-  "world": "default"
- },
- "group-coordinates --clothes-tolerance=S_clothes_tolerance": {
-  "argv": [
-   "group-coordinates",
-   "--clothes-tolerance",
-   "S_clothes_tolerance"
-  ],
-  "result": {
-   "events": [],
-   "outcome": {
-    "error": null,
-    "exit": 2
-   }
-  },
-  "world": "default"
- },
  "group-coordinates --coord-dir=<blank>": {
   "argv": [
    "group-coordinates",
@@ -15154,10 +15111,7 @@
     {
      "attrs": {
       "chara_dir_str": "",
-      "clothes_tolerance_raw": 1,
       "coord_dir_str": "",
-      "group_by_hair": true,
-      "ignore_accessories": true,
       "include_subfolders": false,
       "use_cache": true
      },
@@ -15186,10 +15140,7 @@
     {
      "attrs": {
       "chara_dir_str": "",
-      "clothes_tolerance_raw": 1,
       "coord_dir_str": "S_coord_dir",
-      "group_by_hair": true,
-      "ignore_accessories": true,
       "include_subfolders": false,
       "use_cache": true
      },
@@ -15217,72 +15168,7 @@
     {
      "attrs": {
       "chara_dir_str": "",
-      "clothes_tolerance_raw": 1,
       "coord_dir_str": "",
-      "group_by_hair": true,
-      "ignore_accessories": true,
-      "include_subfolders": false,
-      "use_cache": true
-     },
-     "class": "GroupCoordinates",
-     "enabled": true,
-     "kind": "task",
-     "run_kwargs": {},
-     "task": "GroupCoordinates"
-    }
-   ],
-   "outcome": {
-    "error": null,
-    "exit": null
-   }
-  },
-  "world": "default"
- },
- "group-coordinates --group-by-hair": {
-  "argv": [
-   "group-coordinates",
-   "--group-by-hair"
-  ],
-  "result": {
-   "events": [
-    {
-     "attrs": {
-      "chara_dir_str": "",
-      "clothes_tolerance_raw": 1,
-      "coord_dir_str": "",
-      "group_by_hair": true,
-      "ignore_accessories": true,
-      "include_subfolders": false,
-      "use_cache": true
-     },
-     "class": "GroupCoordinates",
-     "enabled": true,
-     "kind": "task",
-     "run_kwargs": {},
-     "task": "GroupCoordinates"
-    }
-   ],
-   "outcome": {
-    "error": null,
-    "exit": null
-   }
-  },
-  "world": "default"
- },
- "group-coordinates --ignore-accessories": {
-  "argv": [
-   "group-coordinates",
-   "--ignore-accessories"
-  ],
-  "result": {
-   "events": [
-    {
-     "attrs": {
-      "chara_dir_str": "",
-      "clothes_tolerance_raw": 1,
-      "coord_dir_str": "",
-      "group_by_hair": true,
-      "ignore_accessories": true,
       "include_subfolders": false,
       "use_cache": true
      },
@@ -15310,10 +15196,7 @@
     {
      "attrs": {
       "chara_dir_str": "",
-      "clothes_tolerance_raw": 1,
       "coord_dir_str": "",
-      "group_by_hair": true,
-      "ignore_accessories": true,
       "include_subfolders": true,
       "use_cache": true
      },
@@ -15342,72 +15225,7 @@
     {
      "attrs": {
       "chara_dir_str": "",
-      "clothes_tolerance_raw": 1,
       "coord_dir_str": "S_coord_dir",
-      "group_by_hair": true,
-      "ignore_accessories": true,
-      "include_subfolders": false,
-      "use_cache": true
-     },
-     "class": "GroupCoordinates",
-     "enabled": true,
-     "kind": "task",
-     "run_kwargs": {},
-     "task": "GroupCoordinates"
-    }
-   ],
-   "outcome": {
-    "error": null,
-    "exit": null
-   }
-  },
-  "world": "default"
- },
- "group-coordinates --no-group-by-hair": {
-  "argv": [
-   "group-coordinates",
-   "--no-group-by-hair"
-  ],
-  "result": {
-   "events": [
-    {
-     "attrs": {
-      "chara_dir_str": "",
-      "clothes_tolerance_raw": 1,
-      "coord_dir_str": "",
-      "group_by_hair": false,
-      "ignore_accessories": true,
-      "include_subfolders": false,
-      "use_cache": true
-     },
-     "class": "GroupCoordinates",
-     "enabled": true,
-     "kind": "task",
-     "run_kwargs": {},
-     "task": "GroupCoordinates"
-    }
-   ],
-   "outcome": {
-    "error": null,
-    "exit": null
-   }
-  },
-  "world": "default"
- },
- "group-coordinates --no-ignore-accessories": {
-  "argv": [
-   "group-coordinates",
-   "--no-ignore-accessories"
-  ],
-  "result": {
-   "events": [
-    {
-     "attrs": {
-      "chara_dir_str": "",
-      "clothes_tolerance_raw": 1,
-      "coord_dir_str": "",
-      "group_by_hair": true,
-      "ignore_accessories": false,
       "include_subfolders": false,
       "use_cache": true
      },
@@ -15435,10 +15253,7 @@
     {
      "attrs": {
       "chara_dir_str": "",
-      "clothes_tolerance_raw": 1,
       "coord_dir_str": "",
-      "group_by_hair": true,
-      "ignore_accessories": true,
       "include_subfolders": false,
       "use_cache": false
      },
@@ -15466,10 +15281,7 @@
     {
      "attrs": {
       "chara_dir_str": "",
-      "clothes_tolerance_raw": 1,
       "coord_dir_str": "",
-      "group_by_hair": true,
-      "ignore_accessories": true,
       "include_subfolders": false,
       "use_cache": true
      },
@@ -15498,10 +15310,7 @@
     {
      "attrs": {
       "chara_dir_str": "",
-      "clothes_tolerance_raw": 1,
       "coord_dir_str": "S_coord_dir",
-      "group_by_hair": true,
-      "ignore_accessories": true,
       "include_subfolders": false,
       "use_cache": true
      },
@@ -15524,10 +15333,6 @@
    "group-coordinates",
    "--use-cache",
    "--include-subfolders",
-   "--group-by-hair",
-   "--ignore-accessories",
-   "--clothes-tolerance",
-   "S_clothes_tolerance",
    "--chara-dir",
    "S_chara_dir",
    "--coord-dir",
@@ -15535,10 +15340,24 @@
    "--game-folders"
   ],
   "result": {
-   "events": [],
+   "events": [
+    {
+     "attrs": {
+      "chara_dir_str": "S_chara_dir",
+      "coord_dir_str": "S_coord_dir",
+      "include_subfolders": true,
+      "use_cache": true
+     },
+     "class": "GroupCoordinates",
+     "enabled": true,
+     "kind": "task",
+     "run_kwargs": {},
+     "task": "GroupCoordinates"
+    }
+   ],
    "outcome": {
     "error": null,
-    "exit": 2
+    "exit": null
    }
   },
   "world": "default"
@@ -15548,10 +15367,6 @@
    "group-coordinates",
    "--no-use-cache",
    "--include-subfolders",
-   "--no-group-by-hair",
-   "--no-ignore-accessories",
-   "--clothes-tolerance",
-   "S_clothes_tolerance",
    "--chara-dir",
    "S_chara_dir",
    "--coord-dir",
@@ -15559,10 +15374,24 @@
    "--game-folders"
   ],
   "result": {
-   "events": [],
+   "events": [
+    {
+     "attrs": {
+      "chara_dir_str": "S_chara_dir",
+      "coord_dir_str": "S_coord_dir",
+      "include_subfolders": true,
+      "use_cache": false
+     },
+     "class": "GroupCoordinates",
+     "enabled": true,
+     "kind": "task",
+     "run_kwargs": {},
+     "task": "GroupCoordinates"
+    }
+   ],
    "outcome": {
     "error": null,
-    "exit": 2
+    "exit": null
    }
   },
   "world": "default"

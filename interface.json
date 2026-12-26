@@ -638,53 +638,6 @@
         }
       ]
     },
-    "GroupCoordinatesGroupByHair": {
-      "type": "switch",
-      "label": "$option.GroupCoordinatesGroupByHair.label",
-      "description": "$option.GroupCoordinatesGroupByHair.description",
-      "default_case": "Yes",
-      "cases": [
-        {
-          "name": "Yes",
-          "label": "$option.GroupCoordinatesGroupByHair.case.Yes.label"
-        },
-        {
-          "name": "No",
-          "label": "$option.GroupCoordinatesGroupByHair.case.No.label"
-        }
-      ]
-    },
-    "GroupCoordinatesIgnoreAccessories": {
-      "type": "switch",
-      "label": "$option.GroupCoordinatesIgnoreAccessories.label",
-      "description": "$option.GroupCoordinatesIgnoreAccessories.description",
-      "default_case": "Yes",
-      "cases": [
-        {
-          "name": "Yes",
-          "label": "$option.GroupCoordinatesIgnoreAccessories.case.Yes.label"
-        },
-        {
-          "name": "No",
-          "label": "$option.GroupCoordinatesIgnoreAccessories.case.No.label"
-        }
-      ]
-    },
-    "GroupCoordinatesClothesTolerance": {
-      "type": "input",
-      "label": "$option.GroupCoordinatesClothesTolerance.label",
-      "description": "$option.GroupCoordinatesClothesTolerance.description",
-      "inputs": [
-        {
-          "name": "tolerance",
-          "label": "$option.GroupCoordinatesClothesTolerance.input.tolerance.label",
-          "default": "1",
-          "pipeline_type": "int",
-          "verify": "^\\d+$",
-          "pattern_msg": "$option.GroupCoordinatesClothesTolerance.input.tolerance.pattern_msg"
-        }
-      ]
-    },
     "DeleteEmptyFolders": {
       "type": "switch",
       "label": "$option.DeleteEmptyFolders.label",
@@ -1482,9 +1435,6 @@
       "group": ["coordinate-management"],
       "option": [
         "GroupCoordinatesIncludeSubfolders",
-        "GroupCoordinatesClothesTolerance",
-        "GroupCoordinatesIgnoreAccessories",
-        "GroupCoordinatesGroupByHair",
         "UseCache",
         "CharaDir",
         "CoordDir"

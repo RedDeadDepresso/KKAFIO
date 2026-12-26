@@ -7,7 +7,6 @@ import functools
 import json as _json
 import os
 import re
-from collections import Counter
 from collections.abc import Callable, Iterable
 from concurrent.futures import as_completed, ThreadPoolExecutor
 from pathlib import Path
@@ -55,7 +54,7 @@ COORD_CACHE_FILE = "kkafio_coord_cache.json"
 # JSON, which is what the on-disk cache stores (small, and independent of
 # floats surviving a JSON round-trip).
 
-COORD_CACHE_VERSION = 5
+COORD_CACHE_VERSION = 1
 
 # ---------------------------------------------------------------------------
 # Default coordinates
@@ -255,28 +254,23 @@ def chara_outfit_items(kc, *, kks_mods_as_builtin: bool = False) -> set[tuple]:
 #
 # An outfit digest is all-or-nothing, so it can't tell "the same outfit with one
 # accessory swapped" from a different outfit. For that, an outfit is also reduced
-# to a *signature*: (clothes tokens, sorted accessory tokens). Two outfits are then
-# compared by counting how many clothes parts and how many accessories differ.
+# to a *signature*: its clothes tokens. Two outfits are then
+# compared by counting how many clothes parts differ.
 #
 # Clothes tokens: one per clothes slot ("<slot>:<digest of that part>", so a part
 # differs if its item, colours, patterns or anything else differ) and one for the
 # rest of the clothes data (sub-parts, hide options). Clothes are compared slot by
 # slot, so wearing the same item in another slot is a difference.
 #
-# Accessory tokens: one digest per non-empty accessory, *without* its slot number,
-# so moving an accessory to another slot isn't a difference. A nudged or recoloured
-# accessory is a different token.
-#
 # Everything is digested *after* the same normalisation the outfit digest uses.
-# Only the clothes and accessory parts are compared (as for the digest); other
-# accessory-block fields are ignored.
+# Accessories are not part of a signature.
 
 SIG_CACHE_FILE = "kkafio_coord_sig_cache.json"
 
-SIG_CACHE_VERSION = 4
+SIG_CACHE_VERSION = 1   # 1: signatures no longer record accessories
 
-# (clothes tokens, sorted accessory tokens)
-OutfitSignature = tuple[tuple[str, ...], tuple[str, ...]]
+# one token per clothes slot, plus one for the rest of the clothes data
+OutfitSignature = tuple[str, ...]
 
 
 def _canonical(obj) -> bytes:
@@ -284,18 +278,17 @@ def _canonical(obj) -> bytes:
 
 
 def outfit_signature(outfit: dict, infos: list[dict], outfit_index: int | None = None) -> OutfitSignature:
-    """(clothes tokens, sorted accessory tokens) of an outfit; see the section comment above.
+    """The clothes tokens of an outfit; see the section comment above.
     `infos` / `outfit_index` are as for outfit_digest()."""
     import xxhash
 
     def token(obj) -> str:
         return xxhash.xxh3_64_hexdigest(_canonical(obj))
 
-    clothes, accessory = _normalize_outfit(outfit, _resolve_lookup(infos, outfit_index))
+    clothes, _ = _normalize_outfit(outfit, _resolve_lookup(infos, outfit_index))
     clothes_tokens = [f"{i}:{token(part)}" for i, part in enumerate(clothes.get("parts", []))]
     clothes_tokens.append("r:" + token({k: v for k, v in clothes.items() if k != "parts"}))
-    parts = [p for p in accessory.get("parts", []) if isinstance(p, dict) and not _is_empty_accessory(p)]
-    return tuple(clothes_tokens), tuple(sorted(token(p) for p in parts))
+    return tuple(clothes_tokens)
 
 
 def chara_outfit_signatures(kc) -> list[OutfitSignature]:
@@ -308,23 +301,11 @@ def chara_outfit_signatures(kc) -> list[OutfitSignature]:
                    for n, outfit in enumerate(kc["Coordinate"].data)})
 
 
-def accessory_difference(a: Iterable[str], b: Iterable[str]) -> int:
-    """How many accessories must be added, removed or swapped to turn accessory list
-    `a` into `b`: a swap counts once, as does an addition or a removal."""
-    ca, cb = Counter(a), Counter(b)
-    return max(sum((ca - cb).values()), sum((cb - ca).values()))
-
-
 def clothes_difference(a: Iterable[str], b: Iterable[str]) -> int:
     """How many clothes parts differ between two clothes token lists (a part of the
     outfit's remaining clothes data, such as sub-parts, counts as one more)."""
     sa, sb = set(a), set(b)
     return max(len(sa), len(sb)) - len(sa & sb)
-
-
-def signature_difference(a: OutfitSignature, b: OutfitSignature) -> tuple[int, int]:
-    """(clothes parts differing, accessories differing) between two outfits."""
-    return clothes_difference(a[0], b[0]), accessory_difference(a[1], b[1])
 
 
 # ---------------------------------------------------------------------------
@@ -347,7 +328,7 @@ def signature_difference(a: OutfitSignature, b: OutfitSignature) -> tuple[int, i
 
 HAIR_CACHE_FILE = "kkafio_coord_hair_cache.json"
 
-HAIR_CACHE_VERSION = 4
+HAIR_CACHE_VERSION = 1
 
 HAIR_ACCESSORY_TYPE = 122
 WIG_ACCESSORY_TYPE = 121
@@ -462,8 +443,7 @@ def _read_coord_outfit(path: Path) -> tuple[dict, list[dict]] | None:
 
 
 def _field_signature(outfit: dict, infos: list[dict]) -> list:
-    clothes, accessories = outfit_signature(outfit, infos)
-    return [list(clothes), list(accessories)]
+    return list(outfit_signature(outfit, infos))
 
 
 def _field_digest(outfit: dict, infos: list[dict]) -> str:
@@ -620,7 +600,7 @@ def build_coord_sig_cache(coord_dir: Path, use_cache: bool = True) -> dict[str, 
     coord_dir/kkafio_coord_sig_cache.json."""
     raw = _build_cache(coord_dir, use_cache, file_name=SIG_CACHE_FILE, version=SIG_CACHE_VERSION,
                        section="sigs", parse=_coord_file_signature, missing=None)
-    return {sp: (tuple(v[0]), tuple(v[1])) if v else None for sp, v in raw.items()}
+    return {sp: tuple(v) if v else None for sp, v in raw.items()}
 
 
 def find_matching_coords(kc, coord_map: dict[str, str]) -> list[Path]:

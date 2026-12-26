@@ -13,13 +13,14 @@ from kkafio.tasks import group_coordinates as gc
 
 
 def _outfit(hair=None, top=1, hair_parent="a_n_headtop", hair_type=122, extra=()):
-    """An outfit wearing a hair accessory (item id `hair`, if any) plus `extra` accessory parts."""
+    """An outfit wearing a hair accessory (item id `hair`, if any) plus `extra` accessory parts.
+    `top` fills two clothes slots, so different tops are too far apart to match each other."""
     parts = []
     if hair is not None:
         parts.append({"type": hair_type, "id": hair, "parentKey": hair_parent,
                       "addMove": [[[0, 0, 0], [0, 0, 0], [1, 1, 1]]] * 2, "color": [[1, 1, 1, 1]]})
     parts.extend(extra)
-    return {"clothes": {"version": "0.0.1", "parts": [{"id": top, "colorInfo": []}], "subPartsId": [0, 0, 0]},
+    return {"clothes": {"version": "0.0.1", "parts": [{"id": top, "colorInfo": []}, {"id": top, "colorInfo": []}], "subPartsId": [0, 0, 0]},
             "accessory": {"version": "0.0.0", "parts": parts}}
 
 
@@ -33,8 +34,8 @@ def _write_coord(path: Path, outfit: dict) -> None:
     entry.save(str(path))
 
 
-def _task(chara_dir, coord_dir, hair=True, use_cache=True, sub=False):
-    cfg = {"UseCache": use_cache, "IncludeSubfolders": sub, "GroupByHair": hair,
+def _task(chara_dir, coord_dir, use_cache=True, sub=False):
+    cfg = {"UseCache": use_cache, "IncludeSubfolders": sub,
            "CharaDir": str(chara_dir), "CoordDir": str(coord_dir)}
     config = SimpleNamespace(group_coordinates=cfg, game_path={
         "charaFemale": chara_dir, "charaMale": chara_dir, "coordinate": coord_dir})
@@ -206,14 +207,14 @@ def test_plan_ignores_folders_coordinates_without_hair(tmp_path):
 
 # --- the task, with real coordinate files -----------------------------------------------------------------
 
-def _run(tmp_path, files, hair=True, chara_digests=None, **kw):
+def _run(tmp_path, files, chara_sigs=None, **kw):
     coord_dir, chara_dir = tmp_path / "coord", tmp_path / "chara"
     chara_dir.mkdir(exist_ok=True)
     coord_dir.mkdir(exist_ok=True)
     for rel, outfit in files.items():
         _write_coord(coord_dir / rel, outfit)
-    with mock.patch.object(gc, "collect_chara_digests", return_value=chara_digests or {}):
-        _task(chara_dir, coord_dir, hair=hair, **kw).run()
+    with mock.patch.object(gc, "collect_chara_signatures", return_value=chara_sigs or {}):
+        _task(chara_dir, coord_dir, **kw).run()
     return coord_dir
 
 
@@ -242,12 +243,6 @@ def test_group_by_hair_end_to_end(tmp_path):
         "lone.png": "", "bald.png": "", "stray.png": ""}
 
 
-def test_hair_grouping_is_off_by_default(tmp_path):
-    files = {k: v for k, v in FILES.items() if v is not None}
-    coord_dir = _run(tmp_path, files, hair=False)
-    assert _layout(coord_dir)["joins_alice.png"] == "" and _layout(coord_dir)["new1.png"] == ""
-
-
 def test_later_runs_add_to_existing_unknown_folders_and_number_new_ones_after_them(tmp_path):
     coord_dir = _run(tmp_path, {"n1.png": _outfit(hair=33, top=1), "n2.png": _outfit(hair=33, top=2)})
     for name, outfit in {"n3.png": _outfit(hair=33, top=3),                       # joins UNKNOWN_1
@@ -272,9 +267,9 @@ def test_hair_pass_runs_after_outfit_matching(tmp_path):
     """A coordinate matching a character's outfit goes to that character's folder first; then a
     hair-mate of it (a different outfit) follows into the same folder."""
     matched = _outfit(hair=77, top=1)
-    chara = {tmp_path / "chara" / "Dana.png": {outfits.outfit_digest(matched, [])}}
+    chara = {tmp_path / "chara" / "Dana.png": [outfits.outfit_signature(matched, [])]}
     coord_dir = _run(tmp_path, {"matched.png": matched, "hairmate.png": _outfit(hair=77, top=2),
-                                "other.png": _outfit(hair=88, top=3)}, chara_digests=chara)
+                                "other.png": _outfit(hair=88, top=3)}, chara_sigs=chara)
     assert _layout(coord_dir) == {"matched.png": "Dana", "hairmate.png": "Dana", "other.png": ""}
 
 
@@ -315,15 +310,15 @@ def _chara_hairs(tmp_path, **hairs):
     return {tmp_path / "chara" / f"{name}.png": value for name, value in hairs.items()}
 
 
-def _run_hair_first(tmp_path, files, chara_hairs, chara_digests=None, **kw):
+def _run_hair_first(tmp_path, files, chara_hairs, chara_sigs=None, **kw):
     coord_dir, chara_dir = tmp_path / "coord", tmp_path / "chara"
     chara_dir.mkdir(exist_ok=True)
     coord_dir.mkdir(exist_ok=True)
     for rel, outfit in files.items():
         _write_coord(coord_dir / rel, outfit)
     with mock.patch.object(gc, "collect_chara_hairs", return_value=chara_hairs), \
-            mock.patch.object(gc, "collect_chara_digests", return_value=chara_digests or {}):
-        _task(chara_dir, coord_dir, hair=False, **kw).run()
+            mock.patch.object(gc, "collect_chara_signatures", return_value=chara_sigs or {}):
+        _task(chara_dir, coord_dir, **kw).run()
     return coord_dir
 
 
@@ -337,27 +332,29 @@ def test_coordinates_move_to_the_character_wearing_their_hair(tmp_path):
 
 def test_hair_shared_by_several_characters_is_left_for_outfit_matching(tmp_path):
     clothes_match = _outfit(hair=11, top=1)
-    chara = {tmp_path / "chara" / "Bob.png": {outfits.outfit_digest(clothes_match, [])}}
+    chara = {tmp_path / "chara" / "Bob.png": [outfits.outfit_signature(clothes_match, [])]}
     coord_dir = _run_hair_first(
         tmp_path, {"decided_by_clothes.png": clothes_match, "undecided.png": _outfit(hair=11, top=2)},
-        _chara_hairs(tmp_path, Alice=[("11",)], Bob=[("11",)]), chara_digests=chara)
-    assert _layout(coord_dir) == {"decided_by_clothes.png": "Bob", "undecided.png": ""}
+        _chara_hairs(tmp_path, Alice=[("11",)], Bob=[("11",)]), chara_sigs=chara)
+    # the hair pass and outfit matching can't place "undecided"; the final grouping by hair
+    # then moves it next to its hair-mate
+    assert _layout(coord_dir) == {"decided_by_clothes.png": "Bob", "undecided.png": "Bob"}
 
 
 def test_hair_pass_wins_over_an_outfit_match_for_another_character(tmp_path):
     coord = _outfit(hair=11, top=1)                                  # Bob's outfit, but Alice's hair
-    chara = {tmp_path / "chara" / "Bob.png": {outfits.outfit_digest(coord, [])}}
+    chara = {tmp_path / "chara" / "Bob.png": [outfits.outfit_signature(coord, [])]}
     coord_dir = _run_hair_first(tmp_path, {"c.png": coord}, _chara_hairs(tmp_path, Alice=[("11",)], Bob=[("22",)]),
-                                chara_digests=chara)
+                                chara_sigs=chara)
     assert _layout(coord_dir) == {"c.png": "Alice"}
 
 
 def test_outfit_pass_still_groups_what_the_hair_pass_left(tmp_path):
     clothes_match = _outfit(hair=77, top=1)
-    chara = {tmp_path / "chara" / "Dana.png": {outfits.outfit_digest(clothes_match, [])}}
+    chara = {tmp_path / "chara" / "Dana.png": [outfits.outfit_signature(clothes_match, [])]}
     coord_dir = _run_hair_first(
         tmp_path, {"hair.png": _outfit(hair=11, top=2), "clothes.png": clothes_match},
-        _chara_hairs(tmp_path, Alice=[("11",)], Dana=[("55",)]), chara_digests=chara)
+        _chara_hairs(tmp_path, Alice=[("11",)], Dana=[("55",)]), chara_sigs=chara)
     assert _layout(coord_dir) == {"hair.png": "Alice", "clothes.png": "Dana"}
 
 
@@ -412,8 +409,8 @@ def _run_mods(tmp_path, files, chara_mods, **kw):
     mods = {chara_dir / f"{name}.png": {m: 0.5 for m in value} for name, value in chara_mods.items()}
     with mock.patch.object(gc, "collect_chara_mods", return_value=mods), \
             mock.patch.object(gc, "collect_chara_hairs", return_value={}), \
-            mock.patch.object(gc, "collect_chara_digests", return_value={}):
-        _task(chara_dir, coord_dir, hair=False, **kw).run()
+            mock.patch.object(gc, "collect_chara_signatures", return_value={}):
+        _task(chara_dir, coord_dir, **kw).run()
     return coord_dir
 
 
@@ -437,12 +434,12 @@ def test_head_mod_pass_leaves_outfit_and_hair_matches_alone(tmp_path):
     coord_dir, chara_dir = tmp_path / "coord", tmp_path / "chara"
     chara_dir.mkdir()
     _write_coord(coord_dir / "c.png", coord)
-    digest = outfits.outfit_digest(coord, [])
+    signature = outfits.outfit_signature(coord, [])
     with mock.patch.object(gc, "collect_chara_mods", return_value={chara_dir / "An.png": {"mod.an": 0.5}}), \
             mock.patch.object(gc, "collect_chara_hairs", return_value={}), \
-            mock.patch.object(gc, "collect_chara_digests", return_value={chara_dir / "Bo.png": {digest}}):
-        _task(chara_dir, coord_dir, hair=False).run()
-    assert _layout(coord_dir) == {"c.png": "Bo"}                        # the exact outfit match came first
+            mock.patch.object(gc, "collect_chara_signatures", return_value={chara_dir / "Bo.png": [signature]}):
+        _task(chara_dir, coord_dir).run()
+    assert _layout(coord_dir) == {"c.png": "Bo"}                        # the outfit match came first
 
 
 def test_shared_head_mod_groups_coordinates_into_a_shared_folder():
@@ -502,8 +499,8 @@ def test_default_coordinates_are_left_alone_by_every_pass(tmp_path, monkeypatch)
     png = chara_dir / "An.png"
     with mock.patch.object(gc, "collect_chara_hairs", return_value={png: [("mod.hair:1",)]}), \
             mock.patch.object(gc, "collect_chara_mods", return_value={png: {"mod.an": 0.9}}), \
-            mock.patch.object(gc, "collect_chara_digests", return_value={png: {digest}}):
-        _task(chara_dir, coord_dir, hair=True).run()
+            mock.patch.object(gc, "collect_chara_signatures", return_value={png: [outfits.outfit_signature(default, [])]}):
+        _task(chara_dir, coord_dir).run()
     # the ordinary coordinate is placed by hair; both copies of the default one stay where they are
     assert _layout(coord_dir) == {"default.png": "", "renamed copy.png": "", "ordinary.png": "An"}
 
@@ -517,8 +514,8 @@ def test_without_default_coordinates_the_same_files_are_all_placed(tmp_path, mon
     png = chara_dir / "An.png"
     with mock.patch.object(gc, "collect_chara_hairs", return_value={png: [("mod.hair:1",)]}), \
             mock.patch.object(gc, "collect_chara_mods", return_value={}), \
-            mock.patch.object(gc, "collect_chara_digests", return_value={}):
-        _task(chara_dir, coord_dir, hair=False).run()
+            mock.patch.object(gc, "collect_chara_signatures", return_value={}):
+        _task(chara_dir, coord_dir).run()
     assert _layout(coord_dir) == {"default.png": "An"}
 
 
@@ -531,8 +528,8 @@ def test_default_coordinates_do_not_take_part_in_grouping_by_hair(tmp_path, monk
     _use_defaults(tmp_path, monkeypatch, [outfits.outfit_digest(_outfit(top=3, **shared), [])])
     with mock.patch.object(gc, "collect_chara_hairs", return_value={}), \
             mock.patch.object(gc, "collect_chara_mods", return_value={}), \
-            mock.patch.object(gc, "collect_chara_digests", return_value={}):
-        _task(chara_dir, coord_dir, hair=True).run()
+            mock.patch.object(gc, "collect_chara_signatures", return_value={}):
+        _task(chara_dir, coord_dir).run()
     layout = _layout(coord_dir)
     assert layout["stock.png"] == "" and layout["a.png"] == layout["b.png"] != ""     # a and b grouped together
 

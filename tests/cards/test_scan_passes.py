@@ -48,7 +48,7 @@ def _patched_outfits(reads):
 
     return (mock.patch.object(outfits, "_read_coord_outfit", fake_read),
             mock.patch.object(outfits, "outfit_digest", lambda o, i: "d:" + o["o"]),
-            mock.patch.object(outfits, "outfit_signature", lambda o, i: (("c",), ("a",))),
+            mock.patch.object(outfits, "outfit_signature", lambda o, i: ("c",)),
             mock.patch.object(outfits, "outfit_hair", lambda o, i: ("h",)),
             mock.patch.object(outfits, "outfit_head_mods", lambda o, i: ("m",)))
 
@@ -76,7 +76,7 @@ def test_coordinate_passes_share_one_read_per_file_in_a_session(tmp_path):
     digests, hairs, sigs, mods = inside
     key = str(tmp_path / "a.png")
     assert digests[key] == "d:a.png" and hairs[key] == ("h",)
-    assert sigs[key] == (("c",), ("a",)) and mods[key] == ("m",)
+    assert sigs[key] == ("c",) and mods[key] == ("m",)
 
 
 def test_a_field_that_fails_is_none_without_losing_the_others(tmp_path):
@@ -102,18 +102,17 @@ def test_chara_passes_share_one_parse_per_card_in_a_session(tmp_path):
     fake_loader = SimpleNamespace(KoikatuCharaData=SimpleNamespace(
         load=lambda raw: loads.append(type(raw)) or object()))
     with mock.patch.object(gc, "get_card_type", return_value=next(iter(gc.CHARA_CARD_TYPES))), \
-         mock.patch.object(gc, "chara_outfit_digests", return_value={"d"}), \
-         mock.patch.object(gc, "chara_outfit_signatures", return_value=[]), \
+         mock.patch.object(gc, "chara_outfit_signatures", return_value=[("0:a",)]), \
          mock.patch.object(gc, "chara_outfit_hairs", return_value=[]), \
          mock.patch.object(gc, "chara_outfit_head_mods", return_value={}), \
          mock.patch.dict(sys.modules, {"kkloader": fake_loader}):
         for _ in range(3):
-            gc._scan_charas([tmp_path], False, need_sigs=False)
+            gc._scan_charas([tmp_path], False)
         assert len(loads) == 3                        # no session: parsed again every pass
         loads.clear()
         with scan_session.scan_session():
             for _ in range(3):
-                assert gc._scan_charas([tmp_path], False, need_sigs=False)
+                assert gc._scan_charas([tmp_path], False)
         assert loads == [bytes]                       # one parse, from the bytes already read
 
 

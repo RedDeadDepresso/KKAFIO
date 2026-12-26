@@ -610,10 +610,7 @@
     {
      "attrs": {
       "chara_dir_str": "",
-      "clothes_tolerance_raw": 1,
       "coord_dir_str": "",
-      "group_by_hair": true,
-      "ignore_accessories": true,
       "include_subfolders": false,
       "use_cache": true
      },
@@ -1001,10 +998,7 @@
     {
      "attrs": {
       "chara_dir_str": "",
-      "clothes_tolerance_raw": 1,
       "coord_dir_str": "",
-      "group_by_hair": true,
-      "ignore_accessories": true,
       "include_subfolders": false,
       "use_cache": true
      },

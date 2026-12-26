@@ -15,14 +15,22 @@ def _task(chara_dir: Path, coord_dir: Path, use_cache=True, sub=True):
     return gc.GroupCoordinates(config, None)
 
 
-def _run(tmp_path, chara_digests, coord_map, use_cache=True, sub=True):
+def _sig(key):
+    """A signature whose clothes slots all depend on `key`, so only equal keys match."""
+    return f"0:{key}", f"1:{key}"
+
+
+def _run(tmp_path, chara_keys, coord_keys, use_cache=True, sub=True):
     chara_dir, coord_dir = tmp_path / "chara", tmp_path / "coord"
     chara_dir.mkdir(exist_ok=True)
     coord_dir.mkdir(exist_ok=True)
-    with mock.patch.object(gc, "collect_chara_digests",
-                           return_value={chara_dir / n: d for n, d in chara_digests.items()}), \
-         mock.patch.object(gc, "build_coord_cache",
-                           return_value={str(coord_dir / n): d for n, d in coord_map.items()}):
+    with mock.patch.object(gc, "collect_chara_signatures",
+                           return_value={chara_dir / n: [_sig(k) for k in keys]
+                                         for n, keys in chara_keys.items()}), \
+         mock.patch.object(gc, "build_coord_sig_cache",
+                           return_value={str(coord_dir / n): _sig(k) if k else None
+                                         for n, k in coord_keys.items()}), \
+         mock.patch.object(gc, "default_coordinate_digests", return_value=frozenset()):
         _task(chara_dir, coord_dir, use_cache, sub).run()
     return coord_dir
 
@@ -67,14 +75,14 @@ def test_name_collision_gets_suffix(tmp_path):
 def test_coord_cache_follows_moves(tmp_path):
     (tmp_path / "coord").mkdir()
     _coords(tmp_path / "coord", "a.png")
-    cache = tmp_path / "coord" / gc.COORD_CACHE_FILE
+    cache = tmp_path / "coord" / gc.SIG_CACHE_FILE
     old = str(tmp_path / "coord" / "a.png")
-    cache.write_text(json.dumps({"version": gc.COORD_CACHE_VERSION, "coord_dir": str(tmp_path / "coord"),
-                                 "files": {old: [1, 2]}, "coords": {old: "d"}}))
+    cache.write_text(json.dumps({"version": gc.SIG_CACHE_VERSION, "coord_dir": str(tmp_path / "coord"),
+                                 "files": {old: [1, 2]}, "sigs": {old: "d"}}))
     _run(tmp_path, {"Alice.png": {"d"}}, {"a.png": "d"})
     data = json.loads(cache.read_text())
     new = str(tmp_path / "coord" / "Alice" / "a.png")
-    assert new in data["coords"] and old not in data["coords"] and new in data["files"]
+    assert new in data["sigs"] and old not in data["sigs"] and new in data["files"]
 
 
 def test_folder_name_sanitised():
