@@ -444,7 +444,7 @@ def configured_tasks() -> list[dict]:
         t("DeleteCards", CompressInputPaths=opt_path_list("cfg1.png", "cfg2.png"), CheckSharedMods=sw(False),
           IncludeCoordinates=sw(False), UseCache=sw(False), AutoResolve=sw(False), ModsDir=f("/cfg/mods"),
           CharaDir=f("/cfg/chara"), SceneDir=f("/cfg/scene"), CoordDir=f("/cfg/coords")),
-        t("ReviewSimilarCards", SimilarityMode=opt_select("Same name"),
+        t("ReviewSimilarCards", CharaMode=opt_select("Same name"),
           ReviewSimilarCardsDeleteOptions=opt_checkbox(), UseCache=sw(False), AutoResolve=sw(False), ModsDir=f("/cfg/mods"),
           CharaDir=f("/cfg/chara"), SceneDir=f("/cfg/scene"), CoordDir=f("/cfg/coords")),
         t("ExportMods", ExportOutputPath=f("/cfg/export"), Guids=opt_text("cfg.guid"),

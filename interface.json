@@ -326,23 +326,23 @@
         }
       ]
     },
-    "SimilarityMode": {
+    "CharaMode": {
       "type": "select",
-      "label": "$option.SimilarityMode.label",
-      "description": "$option.SimilarityMode.description",
+      "label": "$option.CharaMode.label",
+      "description": "$option.CharaMode.description",
       "default_case": "Similar cover",
       "cases": [
         {
           "name": "Similar cover",
-          "label": "$option.SimilarityMode.case.Similar cover.label"
+          "label": "$option.CharaMode.case.Similar cover.label"
         },
         {
           "name": "Same name",
-          "label": "$option.SimilarityMode.case.Same name.label"
+          "label": "$option.CharaMode.case.Same name.label"
         },
         {
           "name": "Similar filename",
-          "label": "$option.SimilarityMode.case.Similar filename.label"
+          "label": "$option.CharaMode.case.Similar filename.label"
         }
       ]
     },
@@ -1538,7 +1538,7 @@
       "description": "$task.ReviewSimilarCards.description",
       "group": ["card-management"],
       "option": [
-        "SimilarityMode",
+        "CharaMode",
         "ReviewSimilarCardsDeleteOptions",
         "AutoResolve",
         "UseCache",

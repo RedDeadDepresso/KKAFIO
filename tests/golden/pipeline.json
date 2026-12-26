@@ -739,11 +739,11 @@
       "cfg": {
        "AutoResolve": true,
        "CharaDir": "",
+       "CharaMode": "Similar cover",
        "CheckSharedMods": true,
        "CoordDir": "",
        "Enable": true,
        "IncludeCoordinates": true,
-       "Mode": "Similar cover",
        "ModsDir": "",
        "SceneDir": "",
        "UseCache": true
@@ -863,11 +863,11 @@
       "cfg": {
        "AutoResolve": true,
        "CharaDir": "",
+       "CharaMode": "Similar cover",
        "CheckSharedMods": true,
        "CoordDir": "",
        "Enable": true,
        "IncludeCoordinates": true,
-       "Mode": "Similar cover",
        "ModsDir": "",
        "SceneDir": "",
        "UseCache": true

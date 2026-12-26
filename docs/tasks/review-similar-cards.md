@@ -1,7 +1,7 @@
 # Review Similar Cards
 
 - Finds character cards that were probably saved more than once and lets you decide, in a dialog, which ones to remove. It scans the game's female and male chara folders (or **Custom Chara Directory**) recursively and never deletes anything on its own — only the cards you tick and confirm with **Trash selected** are removed, and that removal is done by [Delete Cards](delete-cards.md).
-- **Match By** — how cards are grouped:
+- **Match Characters By** (CLI: `--chara-mode`) — how character cards are grouped:
   - **Similar cover image** _(default)_ — the cover pictures look alike (perceptual hash). Different characters in the same pose can match too, so check before removing.
   - **Same first & last name** — the card's first and last name (read from the card) are both the same, ignoring case. Cards without a name are never grouped.
   - **Similar filename** — file names are equal once a trailing number is removed, so `Rin`, `Rin_1`, `Rin (2)` and `Rin-03` form one group. **Recommended after running Group Characters and Rename Characters**, so the cards have consistent names and sit in their own folders. Only files in the *same folder* are grouped, even though subfolders are scanned. Only 1–3 digit numbers count: a long number such as the timestamp in the game's own file names isn't stripped.

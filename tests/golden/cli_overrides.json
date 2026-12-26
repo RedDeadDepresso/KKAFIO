@@ -5559,11 +5559,11 @@
       "cfg": {
        "AutoResolve": false,
        "CharaDir": "/cfg/chara",
+       "CharaMode": "Same name",
        "CheckSharedMods": false,
        "CoordDir": "/cfg/coords",
        "Enable": true,
        "IncludeCoordinates": false,
-       "Mode": "Same name",
        "ModsDir": "/cfg/mods",
        "SceneDir": "/cfg/scene",
        "UseCache": false
@@ -5600,11 +5600,11 @@
       "cfg": {
        "AutoResolve": false,
        "CharaDir": "",
+       "CharaMode": "Same name",
        "CheckSharedMods": false,
        "CoordDir": "/cfg/coords",
        "Enable": true,
        "IncludeCoordinates": false,
-       "Mode": "Same name",
        "ModsDir": "/cfg/mods",
        "SceneDir": "/cfg/scene",
        "UseCache": false
@@ -5641,11 +5641,11 @@
       "cfg": {
        "AutoResolve": false,
        "CharaDir": "/cfg/chara",
+       "CharaMode": "Same name",
        "CheckSharedMods": false,
        "CoordDir": "",
        "Enable": true,
        "IncludeCoordinates": false,
-       "Mode": "Same name",
        "ModsDir": "/cfg/mods",
        "SceneDir": "/cfg/scene",
        "UseCache": false
@@ -5682,11 +5682,11 @@
       "cfg": {
        "AutoResolve": false,
        "CharaDir": "/cfg/chara",
+       "CharaMode": "Same name",
        "CheckSharedMods": false,
        "CoordDir": "/cfg/coords",
        "Enable": true,
        "IncludeCoordinates": false,
-       "Mode": "Same name",
        "ModsDir": "",
        "SceneDir": "/cfg/scene",
        "UseCache": false
@@ -5723,11 +5723,11 @@
       "cfg": {
        "AutoResolve": false,
        "CharaDir": "/cfg/chara",
+       "CharaMode": "Same name",
        "CheckSharedMods": false,
        "CoordDir": "/cfg/coords",
        "Enable": true,
        "IncludeCoordinates": false,
-       "Mode": "Same name",
        "ModsDir": "/cfg/mods",
        "SceneDir": "",
        "UseCache": false
@@ -5753,7 +5753,7 @@
  "configured: review-similar-cards [all-first]": {
   "argv": [
    "review-similar-cards",
-   "--mode",
+   "--chara-mode",
    "cover",
    "--check-shared-mods",
    "--auto-resolve",
@@ -5777,11 +5777,11 @@
       "cfg": {
        "AutoResolve": true,
        "CharaDir": "S_chara_dir",
+       "CharaMode": "Similar cover",
        "CheckSharedMods": true,
        "CoordDir": "S_coord_dir",
        "Enable": true,
        "IncludeCoordinates": true,
-       "Mode": "Similar cover",
        "ModsDir": "S_mods_dir",
        "SceneDir": "S_scene_dir",
        "UseCache": true
@@ -5807,7 +5807,7 @@
  "configured: review-similar-cards [all-last]": {
   "argv": [
    "review-similar-cards",
-   "--mode",
+   "--chara-mode",
    "filename",
    "--no-check-shared-mods",
    "--no-auto-resolve",
@@ -5831,11 +5831,11 @@
       "cfg": {
        "AutoResolve": false,
        "CharaDir": "S_chara_dir",
+       "CharaMode": "Similar filename",
        "CheckSharedMods": false,
        "CoordDir": "S_coord_dir",
        "Enable": true,
        "IncludeCoordinates": false,
-       "Mode": "Similar filename",
        "ModsDir": "S_mods_dir",
        "SceneDir": "S_scene_dir",
        "UseCache": false
@@ -19440,11 +19440,11 @@
       "cfg": {
        "AutoResolve": true,
        "CharaDir": "",
+       "CharaMode": "Similar cover",
        "CheckSharedMods": true,
        "CoordDir": "",
        "Enable": true,
        "IncludeCoordinates": true,
-       "Mode": "Similar cover",
        "ModsDir": "",
        "SceneDir": "",
        "UseCache": true
@@ -19480,11 +19480,11 @@
       "cfg": {
        "AutoResolve": true,
        "CharaDir": "",
+       "CharaMode": "Similar cover",
        "CheckSharedMods": true,
        "CoordDir": "",
        "Enable": true,
        "IncludeCoordinates": true,
-       "Mode": "Similar cover",
        "ModsDir": "",
        "SceneDir": "",
        "UseCache": true
@@ -19521,11 +19521,11 @@
       "cfg": {
        "AutoResolve": true,
        "CharaDir": "",
+       "CharaMode": "Similar cover",
        "CheckSharedMods": true,
        "CoordDir": "",
        "Enable": true,
        "IncludeCoordinates": true,
-       "Mode": "Similar cover",
        "ModsDir": "",
        "SceneDir": "",
        "UseCache": true
@@ -19562,17 +19562,140 @@
       "cfg": {
        "AutoResolve": true,
        "CharaDir": "S_chara_dir",
+       "CharaMode": "Similar cover",
        "CheckSharedMods": true,
        "CoordDir": "",
        "Enable": true,
        "IncludeCoordinates": true,
-       "Mode": "Similar cover",
        "ModsDir": "",
        "SceneDir": "",
        "UseCache": true
       },
       "chara_dir_str": "S_chara_dir",
       "mode": "Similar cover",
+      "use_cache": true
+     },
+     "class": "ReviewSimilarCards",
+     "enabled": true,
+     "kind": "task",
+     "run_kwargs": {},
+     "task": "ReviewSimilarCards"
+    }
+   ],
+   "outcome": {
+    "error": null,
+    "exit": null
+   }
+  },
+  "world": "default"
+ },
+ "review-similar-cards --chara-mode=cover": {
+  "argv": [
+   "review-similar-cards",
+   "--chara-mode",
+   "cover"
+  ],
+  "result": {
+   "events": [
+    {
+     "attrs": {
+      "_scan_folders": [],
+      "cfg": {
+       "AutoResolve": true,
+       "CharaDir": "",
+       "CharaMode": "Similar cover",
+       "CheckSharedMods": true,
+       "CoordDir": "",
+       "Enable": true,
+       "IncludeCoordinates": true,
+       "ModsDir": "",
+       "SceneDir": "",
+       "UseCache": true
+      },
+      "chara_dir_str": "",
+      "mode": "Similar cover",
+      "use_cache": true
+     },
+     "class": "ReviewSimilarCards",
+     "enabled": true,
+     "kind": "task",
+     "run_kwargs": {},
+     "task": "ReviewSimilarCards"
+    }
+   ],
+   "outcome": {
+    "error": null,
+    "exit": null
+   }
+  },
+  "world": "default"
+ },
+ "review-similar-cards --chara-mode=filename": {
+  "argv": [
+   "review-similar-cards",
+   "--chara-mode",
+   "filename"
+  ],
+  "result": {
+   "events": [
+    {
+     "attrs": {
+      "_scan_folders": [],
+      "cfg": {
+       "AutoResolve": true,
+       "CharaDir": "",
+       "CharaMode": "Similar filename",
+       "CheckSharedMods": true,
+       "CoordDir": "",
+       "Enable": true,
+       "IncludeCoordinates": true,
+       "ModsDir": "",
+       "SceneDir": "",
+       "UseCache": true
+      },
+      "chara_dir_str": "",
+      "mode": "Similar filename",
+      "use_cache": true
+     },
+     "class": "ReviewSimilarCards",
+     "enabled": true,
+     "kind": "task",
+     "run_kwargs": {},
+     "task": "ReviewSimilarCards"
+    }
+   ],
+   "outcome": {
+    "error": null,
+    "exit": null
+   }
+  },
+  "world": "default"
+ },
+ "review-similar-cards --chara-mode=name": {
+  "argv": [
+   "review-similar-cards",
+   "--chara-mode",
+   "name"
+  ],
+  "result": {
+   "events": [
+    {
+     "attrs": {
+      "_scan_folders": [],
+      "cfg": {
+       "AutoResolve": true,
+       "CharaDir": "",
+       "CharaMode": "Same name",
+       "CheckSharedMods": true,
+       "CoordDir": "",
+       "Enable": true,
+       "IncludeCoordinates": true,
+       "ModsDir": "",
+       "SceneDir": "",
+       "UseCache": true
+      },
+      "chara_dir_str": "",
+      "mode": "Same name",
       "use_cache": true
      },
      "class": "ReviewSimilarCards",
@@ -19602,11 +19725,11 @@
       "cfg": {
        "AutoResolve": true,
        "CharaDir": "",
+       "CharaMode": "Similar cover",
        "CheckSharedMods": true,
        "CoordDir": "",
        "Enable": true,
        "IncludeCoordinates": true,
-       "Mode": "Similar cover",
        "ModsDir": "",
        "SceneDir": "",
        "UseCache": true
@@ -19643,11 +19766,11 @@
       "cfg": {
        "AutoResolve": true,
        "CharaDir": "",
+       "CharaMode": "Similar cover",
        "CheckSharedMods": true,
        "CoordDir": "",
        "Enable": true,
        "IncludeCoordinates": true,
-       "Mode": "Similar cover",
        "ModsDir": "",
        "SceneDir": "",
        "UseCache": true
@@ -19684,11 +19807,11 @@
       "cfg": {
        "AutoResolve": true,
        "CharaDir": "",
+       "CharaMode": "Similar cover",
        "CheckSharedMods": true,
        "CoordDir": "S_coord_dir",
        "Enable": true,
        "IncludeCoordinates": true,
-       "Mode": "Similar cover",
        "ModsDir": "",
        "SceneDir": "",
        "UseCache": true
@@ -19724,11 +19847,11 @@
       "cfg": {
        "AutoResolve": true,
        "CharaDir": "",
+       "CharaMode": "Similar cover",
        "CheckSharedMods": true,
        "CoordDir": "",
        "Enable": true,
        "IncludeCoordinates": true,
-       "Mode": "Similar cover",
        "ModsDir": "",
        "SceneDir": "",
        "UseCache": true
@@ -19764,140 +19887,17 @@
       "cfg": {
        "AutoResolve": true,
        "CharaDir": "",
+       "CharaMode": "Similar cover",
        "CheckSharedMods": true,
        "CoordDir": "",
        "Enable": true,
        "IncludeCoordinates": true,
-       "Mode": "Similar cover",
        "ModsDir": "",
        "SceneDir": "",
        "UseCache": true
       },
       "chara_dir_str": "",
       "mode": "Similar cover",
-      "use_cache": true
-     },
-     "class": "ReviewSimilarCards",
-     "enabled": true,
-     "kind": "task",
-     "run_kwargs": {},
-     "task": "ReviewSimilarCards"
-    }
-   ],
-   "outcome": {
-    "error": null,
-    "exit": null
-   }
-  },
-  "world": "default"
- },
- "review-similar-cards --mode=cover": {
-  "argv": [
-   "review-similar-cards",
-   "--mode",
-   "cover"
-  ],
-  "result": {
-   "events": [
-    {
-     "attrs": {
-      "_scan_folders": [],
-      "cfg": {
-       "AutoResolve": true,
-       "CharaDir": "",
-       "CheckSharedMods": true,
-       "CoordDir": "",
-       "Enable": true,
-       "IncludeCoordinates": true,
-       "Mode": "Similar cover",
-       "ModsDir": "",
-       "SceneDir": "",
-       "UseCache": true
-      },
-      "chara_dir_str": "",
-      "mode": "Similar cover",
-      "use_cache": true
-     },
-     "class": "ReviewSimilarCards",
-     "enabled": true,
-     "kind": "task",
-     "run_kwargs": {},
-     "task": "ReviewSimilarCards"
-    }
-   ],
-   "outcome": {
-    "error": null,
-    "exit": null
-   }
-  },
-  "world": "default"
- },
- "review-similar-cards --mode=filename": {
-  "argv": [
-   "review-similar-cards",
-   "--mode",
-   "filename"
-  ],
-  "result": {
-   "events": [
-    {
-     "attrs": {
-      "_scan_folders": [],
-      "cfg": {
-       "AutoResolve": true,
-       "CharaDir": "",
-       "CheckSharedMods": true,
-       "CoordDir": "",
-       "Enable": true,
-       "IncludeCoordinates": true,
-       "Mode": "Similar filename",
-       "ModsDir": "",
-       "SceneDir": "",
-       "UseCache": true
-      },
-      "chara_dir_str": "",
-      "mode": "Similar filename",
-      "use_cache": true
-     },
-     "class": "ReviewSimilarCards",
-     "enabled": true,
-     "kind": "task",
-     "run_kwargs": {},
-     "task": "ReviewSimilarCards"
-    }
-   ],
-   "outcome": {
-    "error": null,
-    "exit": null
-   }
-  },
-  "world": "default"
- },
- "review-similar-cards --mode=name": {
-  "argv": [
-   "review-similar-cards",
-   "--mode",
-   "name"
-  ],
-  "result": {
-   "events": [
-    {
-     "attrs": {
-      "_scan_folders": [],
-      "cfg": {
-       "AutoResolve": true,
-       "CharaDir": "",
-       "CheckSharedMods": true,
-       "CoordDir": "",
-       "Enable": true,
-       "IncludeCoordinates": true,
-       "Mode": "Same name",
-       "ModsDir": "",
-       "SceneDir": "",
-       "UseCache": true
-      },
-      "chara_dir_str": "",
-      "mode": "Same name",
       "use_cache": true
      },
      "class": "ReviewSimilarCards",
@@ -19928,11 +19928,11 @@
       "cfg": {
        "AutoResolve": true,
        "CharaDir": "",
+       "CharaMode": "Similar cover",
        "CheckSharedMods": true,
        "CoordDir": "",
        "Enable": true,
        "IncludeCoordinates": true,
-       "Mode": "Similar cover",
        "ModsDir": "",
        "SceneDir": "",
        "UseCache": true
@@ -19969,11 +19969,11 @@
       "cfg": {
        "AutoResolve": true,
        "CharaDir": "",
+       "CharaMode": "Similar cover",
        "CheckSharedMods": true,
        "CoordDir": "",
        "Enable": true,
        "IncludeCoordinates": true,
-       "Mode": "Similar cover",
        "ModsDir": "S_mods_dir",
        "SceneDir": "",
        "UseCache": true
@@ -20009,11 +20009,11 @@
       "cfg": {
        "AutoResolve": false,
        "CharaDir": "",
+       "CharaMode": "Similar cover",
        "CheckSharedMods": true,
        "CoordDir": "",
        "Enable": true,
        "IncludeCoordinates": true,
-       "Mode": "Similar cover",
        "ModsDir": "",
        "SceneDir": "",
        "UseCache": true
@@ -20049,11 +20049,11 @@
       "cfg": {
        "AutoResolve": true,
        "CharaDir": "",
+       "CharaMode": "Similar cover",
        "CheckSharedMods": false,
        "CoordDir": "",
        "Enable": true,
        "IncludeCoordinates": true,
-       "Mode": "Similar cover",
        "ModsDir": "",
        "SceneDir": "",
        "UseCache": true
@@ -20089,11 +20089,11 @@
       "cfg": {
        "AutoResolve": true,
        "CharaDir": "",
+       "CharaMode": "Similar cover",
        "CheckSharedMods": true,
        "CoordDir": "",
        "Enable": true,
        "IncludeCoordinates": false,
-       "Mode": "Similar cover",
        "ModsDir": "",
        "SceneDir": "",
        "UseCache": true
@@ -20129,11 +20129,11 @@
       "cfg": {
        "AutoResolve": true,
        "CharaDir": "",
+       "CharaMode": "Similar cover",
        "CheckSharedMods": true,
        "CoordDir": "",
        "Enable": true,
        "IncludeCoordinates": true,
-       "Mode": "Similar cover",
        "ModsDir": "",
        "SceneDir": "",
        "UseCache": false
@@ -20170,11 +20170,11 @@
       "cfg": {
        "AutoResolve": true,
        "CharaDir": "",
+       "CharaMode": "Similar cover",
        "CheckSharedMods": true,
        "CoordDir": "",
        "Enable": true,
        "IncludeCoordinates": true,
-       "Mode": "Similar cover",
        "ModsDir": "",
        "SceneDir": "",
        "UseCache": true
@@ -20211,11 +20211,11 @@
       "cfg": {
        "AutoResolve": true,
        "CharaDir": "",
+       "CharaMode": "Similar cover",
        "CheckSharedMods": true,
        "CoordDir": "",
        "Enable": true,
        "IncludeCoordinates": true,
-       "Mode": "Similar cover",
        "ModsDir": "",
        "SceneDir": "S_scene_dir",
        "UseCache": true
@@ -20251,11 +20251,11 @@
       "cfg": {
        "AutoResolve": true,
        "CharaDir": "",
+       "CharaMode": "Similar cover",
        "CheckSharedMods": true,
        "CoordDir": "",
        "Enable": true,
        "IncludeCoordinates": true,
-       "Mode": "Similar cover",
        "ModsDir": "",
        "SceneDir": "",
        "UseCache": true
@@ -20281,7 +20281,7 @@
  "review-similar-cards [all-first]": {
   "argv": [
    "review-similar-cards",
-   "--mode",
+   "--chara-mode",
    "cover",
    "--check-shared-mods",
    "--auto-resolve",
@@ -20305,11 +20305,11 @@
       "cfg": {
        "AutoResolve": true,
        "CharaDir": "S_chara_dir",
+       "CharaMode": "Similar cover",
        "CheckSharedMods": true,
        "CoordDir": "S_coord_dir",
        "Enable": true,
        "IncludeCoordinates": true,
-       "Mode": "Similar cover",
        "ModsDir": "S_mods_dir",
        "SceneDir": "S_scene_dir",
        "UseCache": true
@@ -20335,7 +20335,7 @@
  "review-similar-cards [all-last]": {
   "argv": [
    "review-similar-cards",
-   "--mode",
+   "--chara-mode",
    "filename",
    "--no-check-shared-mods",
    "--no-auto-resolve",
@@ -20359,11 +20359,11 @@
       "cfg": {
        "AutoResolve": false,
        "CharaDir": "S_chara_dir",
+       "CharaMode": "Similar filename",
        "CheckSharedMods": false,
        "CoordDir": "S_coord_dir",
        "Enable": true,
        "IncludeCoordinates": false,
-       "Mode": "Similar filename",
        "ModsDir": "S_mods_dir",
        "SceneDir": "S_scene_dir",
        "UseCache": false

@@ -72,7 +72,7 @@ kkafio_cli ungroup-cards   [--input DIR]
                            [--chara | --no-chara] [--scenes | --no-scenes] [--coords | --no-coords]
                            [--delete-empty | --no-delete-empty]
 
-kkafio_cli review-similar-cards [--mode cover|name|filename]
+kkafio_cli review-similar-cards [--chara-mode cover|name|filename]
                            [--check-shared-mods | --no-check-shared-mods]
                            [--include-coordinates | --no-include-coordinates]
                            [--auto-resolve | --no-auto-resolve]

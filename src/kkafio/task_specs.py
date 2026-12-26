@@ -467,7 +467,7 @@ TASK_SPECS: tuple[TaskSpec, ...] = (
              "then send them to the recycle bin with Delete Cards",
         description=(
             "Scans the game's chara folders (or --chara-dir) recursively for character cards that "
-            "were probably saved more than once, and groups them by --mode: 'cover' = similar cover "
+            "were probably saved more than once, and groups them by --chara-mode: 'cover' = similar cover "
             "image (perceptual hash), 'name' = same first and last name, 'filename' = same file name "
             "once trailing numbers like _1, -05 or (2) are removed (only files in the same folder "
             "are grouped). The groups are shown in a dialog where you choose what to remove; the "
@@ -476,9 +476,9 @@ TASK_SPECS: tuple[TaskSpec, ...] = (
         ),
         target="kkafio.tasks.review_similar_cards:ReviewSimilarCards",
         options=(
-            Value("--mode", key="Mode", transform=_SIMILARITY_MODES.__getitem__,
+            Value("--chara-mode", key="CharaMode", transform=_SIMILARITY_MODES.__getitem__,
                   choices=["cover", "name", "filename"], default=None,
-                  help="How to group cards: similar cover image, same first & last name, or "
+                  help="How to group character cards: similar cover image, same first & last name, or "
                        "similar filename (overrides config)"),
             Toggle("check-shared-mods", key="CheckSharedMods",
                    help="Before deleting a zipmod, verify no other installed character/scene/coordinate "

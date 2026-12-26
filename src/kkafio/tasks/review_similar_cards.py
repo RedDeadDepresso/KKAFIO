@@ -3,7 +3,7 @@ review_similar_cards.py — Find similar character cards (probably the
 same character saved more than once), let the user pick which to remove in a dialog,
 then send the picked cards to the Recycle Bin through Delete Cards.
 
-Cards are grouped one of three ways (the "Mode" option):
+Cards are grouped one of three ways (the "CharaMode" option):
 
   Similar cover     the cover images are perceptually similar (pHash, the same
                     kind of comparison the old fuzzy matching of Filter
@@ -45,7 +45,7 @@ from kkafio.tasks.delete_duplicate_content import (
 TAG = "SIMILAR"
 
 # ---------------------------------------------------------------------------
-# Modes — must match the SimilarityMode case names in interface.json
+# Modes — must match the CharaMode case names in interface.json
 # ---------------------------------------------------------------------------
 
 MODE_COVER    = "Similar cover"
@@ -297,7 +297,7 @@ class ReviewSimilarCards(BaseTask):
     def __init__(self, config, file_manager):
         super().__init__(config, file_manager)
         self.cfg = self.config.review_similar_cards
-        self.mode      : str  = self.cfg.get("Mode", MODE_COVER)
+        self.mode      : str  = self.cfg.get("CharaMode", MODE_COVER)
         self.use_cache : bool = self.cfg.get("UseCache", True)
         self.chara_dir_str : str = self.cfg.get("CharaDir", "")
         self._scan_folders : list[Path] = []

@@ -86,7 +86,6 @@ CONFIG_KEYS: dict[str, str] = {
     "CompressMode": "Mode",
     "ArchivePassword": "Password",
     "KeepStrategy": "Keep",
-    "SimilarityMode": "Mode",
     "RenameCharaResolveLocally": "ResolveLocally",
     "RenameCharaPrompt": "Prompt",
     "GroupCharaPrompt": "Prompt",

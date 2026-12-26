@@ -46,7 +46,7 @@ def _task(folder: Path, **kw):
     cfg = mock.Mock()
     game = folder.parent / (folder.name + "_game")      # elsewhere, so CharaDir isn't read as the game's chara folder
     cfg.game_path = {"charaFemale": str(game / "female"), "charaMale": str(game / "male")}
-    cfg.review_similar_cards = {"Mode": rsc.MODE_COVER, "CharaDir": str(folder), "UseCache": True,
+    cfg.review_similar_cards = {"CharaMode": rsc.MODE_COVER, "CharaDir": str(folder), "UseCache": True,
                                      "CheckSharedMods": False, "IncludeCoordinates": False,
                                      "AutoResolve": False, "ModsDir": "/mods", **kw}
     return rsc.ReviewSimilarCards(cfg, None)
@@ -356,7 +356,7 @@ def test_selected_cards_are_handed_to_delete_cards_with_this_tasks_options(tmp_p
     delete_cards = mock.Mock()
     with mock.patch("kkafio.dialogs.similar_cards.review_dialog", fake_dialog), \
          mock.patch("kkafio.tasks.delete_cards.DeleteCards", delete_cards):
-        _task(tmp_path, Mode=rsc.MODE_FILENAME, CheckSharedMods=True, ModsDir="/my/mods").run()
+        _task(tmp_path, CharaMode=rsc.MODE_FILENAME, CheckSharedMods=True, ModsDir="/my/mods").run()
 
     assert seen["groups"] == [["Rin.png", "Rin_1.png", "Rin_2.png"]]
     settings = delete_cards.call_args.kwargs["settings"]
@@ -372,14 +372,14 @@ def test_nothing_is_deleted_when_the_dialog_returns_nothing_or_nothing_matches(t
     delete_cards = mock.Mock()
     with mock.patch("kkafio.dialogs.similar_cards.review_dialog", return_value=[]), \
          mock.patch("kkafio.tasks.delete_cards.DeleteCards", delete_cards):
-        _task(tmp_path, Mode=rsc.MODE_FILENAME).run()
+        _task(tmp_path, CharaMode=rsc.MODE_FILENAME).run()
     delete_cards.assert_not_called()
 
     only = tmp_path / "only"
     _card(only / "Solo.png")
     dialog = mock.Mock()
     with mock.patch("kkafio.dialogs.similar_cards.review_dialog", dialog):
-        _task(only, Mode=rsc.MODE_FILENAME).run()
+        _task(only, CharaMode=rsc.MODE_FILENAME).run()
     dialog.assert_not_called()                           # no groups -> no dialog
 
 
@@ -409,7 +409,7 @@ def test_delete_cards_uses_an_explicit_chara_dir_list_for_the_shared_mod_check()
 def test_unknown_mode_is_a_config_error(tmp_path):
     from kkafio.core.errors import ConfigError
     with pytest.raises(ConfigError):
-        _task(tmp_path, Mode="Fuzzy")
+        _task(tmp_path, CharaMode="Fuzzy")
 
 
 def test_delete_cards_accepts_explicit_settings():
