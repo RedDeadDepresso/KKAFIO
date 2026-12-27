@@ -1,10 +1,13 @@
 """
-review_similar_cards.py — Find similar character cards (probably the
-same character saved more than once), let the user pick which to remove in a dialog,
-then send the picked cards to the Recycle Bin through Delete Cards.
+review_similar_cards.py — Find similar scenes, character cards and outfit
+(coordinate) cards, let the user pick which to remove in a dialog with a tab for
+each, then send the picked cards to the Recycle Bin through Delete Cards.
 
-Cards are grouped one of three ways (the "CharaMode" option):
+Scenes and outfits are always matched on their settings (cards/similar_assets.py).
+Character cards are grouped one of four ways (the "CharaMode" option):
 
+  Similar character (default) identical character definitions, and face/body
+                    similarity
   Similar cover     the cover images are perceptually similar (pHash, the same
                     kind of comparison the old fuzzy matching of Filter
                     Duplicate Content used)
@@ -13,7 +16,7 @@ Cards are grouped one of three ways (the "CharaMode" option):
                     ("file_1", "file_2", "data-05", "Rin (2)" -> "file", "data",
                     "Rin"). Only files in the same folder are grouped.
 
-All modes scan the chara folder(s) recursively. This task never deletes
+All folders are scanned recursively. This task never deletes
 anything itself: the dialog returns the chosen cards and DeleteCards, with this
 task's own copy of its options, does the deleting (shared-mod check, matching
 coordinates, ...).
@@ -25,17 +28,20 @@ import os
 import re
 import unicodedata
 from collections import defaultdict
+from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 
+from kkafio.cards import similar_assets
 from kkafio.cards.cache_io import file_fp
 from kkafio.cards.classifier import CHARA_CARD_TYPES, get_card_type
 from kkafio.cards.chara.similarity import fuzzy_group, phash_of_file
-from kkafio.core.errors import ConfigError
+from kkafio.core.errors import ConfigError, InputError
 from kkafio.core.i18n import t
 from kkafio.core.logger import logger
-from kkafio.dialogs.similar_cards import ReviewGroup
+from kkafio.dialogs.common import format_size
+from kkafio.dialogs.similar_cards import ReviewGroup, ReviewTab, SimilaritySlider
 from kkafio.tasks.base_task import BaseTask, resolve_chara_dirs
 from kkafio.tasks.delete_duplicate_content import (
     KEEP_FIRST_LEX, KEEP_LAST_LEX, KEEP_NEWEST, KEEP_OLDEST,
@@ -48,10 +54,14 @@ TAG = "SIMILAR"
 # Modes — must match the CharaMode case names in interface.json
 # ---------------------------------------------------------------------------
 
+MODE_CHARACTER = "Similar character"
 MODE_COVER    = "Similar cover"
 MODE_NAME     = "Same name"
 MODE_FILENAME = "Similar filename"
-MODES = (MODE_COVER, MODE_NAME, MODE_FILENAME)
+# The dialog's "Similarity" slider, in percent.
+SIMILARITY_MIN, SIMILARITY_DEFAULT, SIMILARITY_MAX = 70, 75, 95
+
+MODES = (MODE_CHARACTER, MODE_COVER, MODE_NAME, MODE_FILENAME)
 
 # ---------------------------------------------------------------------------
 # Keep strategies for the dialog's Auto-select: the ones Delete Duplicate
@@ -285,6 +295,79 @@ def build_groups(mode: str, cards: list[_Card]) -> list[ReviewGroup]:
 
 
 # ---------------------------------------------------------------------------
+# Matches -> dialog groups
+# ---------------------------------------------------------------------------
+
+def _counts(accessories: int, hair: int) -> list[str]:
+    return [t("dialog.review.match_accessory_one", count=accessories) if accessories == 1
+            else t("dialog.review.match_accessory_many", count=accessories),
+            t("dialog.review.match_hair_one", count=hair) if hair == 1
+            else t("dialog.review.match_hair_many", count=hair)]
+
+
+def _outfit_note(note: tuple) -> str:
+    comparison, accessories, hair = note
+    parts = _counts(accessories, hair)
+    if comparison:
+        same, shared, total = comparison
+        parts.insert(0, t("dialog.review.match_same_clothes") if same
+                     else t("dialog.review.match_garments", shared=shared, total=total))
+    return " · ".join(parts)
+
+
+def _paths(match: similar_assets.Match) -> tuple[Path, ...]:
+    return tuple(card.path for card in match.cards)
+
+
+def character_groups(cards: list[similar_assets.Card], threshold: float
+                     ) -> tuple[list[ReviewGroup], str]:
+    """(groups, the tab's summary line) matched on the character definition."""
+    identical, similar = similar_assets.match_characters(cards, threshold)
+    groups = [ReviewGroup(
+        "", t("dialog.review.match_desc_identical"), _paths(m), tab=similar_assets.CHARACTER,
+        header=t("dialog.review.match_identical", count=len(m.cards)), style="identical")
+        for m in identical]
+    for m in similar:
+        notes = tuple("" if n is None else t("dialog.review.match_face_body", face=n[0], body=n[1])
+                      for n in m.notes)
+        groups.append(ReviewGroup(
+            "", t("dialog.review.match_desc_similar"), _paths(m), tab=similar_assets.CHARACTER,
+            header=t("dialog.review.match_similar", count=len(m.cards), percent=m.percent),
+            style="similar", notes=notes,
+            auto=False))        # chained matches can hold quite different characters
+    summary = t("dialog.review.match_summary_character", characters=f"{len(identical):,}",
+                files=f"{sum(len(m.cards) for m in identical):,}", similar=f"{len(similar):,}")
+    return groups, summary
+
+
+def scene_groups(cards: list[similar_assets.Card], threshold: float
+                 ) -> tuple[list[ReviewGroup], str]:
+    matches = similar_assets.match_scenes(cards, threshold)
+    groups = [ReviewGroup(
+        "", "", _paths(m), tab=similar_assets.SCENE, style="similar",
+        header=t("dialog.review.match_scene", count=len(m.cards), percent=m.percent,
+                 size=format_size(similar_assets.reclaimable(m))))
+        for m in matches]
+    summary = t("dialog.review.match_summary_scene", clusters=f"{len(matches):,}",
+                scenes=f"{sum(len(m.cards) for m in matches):,}",
+                size=format_size(sum(map(similar_assets.reclaimable, matches))))
+    return groups, summary
+
+
+def outfit_groups(cards: list[similar_assets.Card], threshold: float
+                 ) -> tuple[list[ReviewGroup], str]:
+    matches = similar_assets.match_outfits(cards, threshold)
+    groups = [ReviewGroup(
+        "", t("dialog.review.match_desc_outfit"), _paths(m), tab=similar_assets.OUTFIT, style="similar",
+        header=t("dialog.review.match_similar", count=len(m.cards), percent=m.percent),
+        notes=tuple(map(_outfit_note, m.notes)))
+        for m in matches]
+    summary = t("dialog.review.match_summary_outfit", groups=f"{len(matches):,}",
+                files=f"{sum(len(m.cards) for m in matches):,}")
+    return groups, summary
+
+
+# ---------------------------------------------------------------------------
 # Task
 # ---------------------------------------------------------------------------
 
@@ -297,9 +380,11 @@ class ReviewSimilarCards(BaseTask):
     def __init__(self, config, file_manager):
         super().__init__(config, file_manager)
         self.cfg = self.config.review_similar_cards
-        self.mode      : str  = self.cfg.get("CharaMode", MODE_COVER)
+        self.mode      : str  = self.cfg.get("CharaMode", MODE_CHARACTER)
         self.use_cache : bool = self.cfg.get("UseCache", True)
         self.chara_dir_str : str = self.cfg.get("CharaDir", "")
+        self.scene_dir_str : str = self.cfg.get("SceneDir", "")
+        self.coord_dir_str : str = self.cfg.get("CoordDir", "")
         self._scan_folders : list[Path] = []
         if self.mode not in MODES:
             raise ConfigError(f"Unknown match mode '{self.mode}' (expected one of: {', '.join(MODES)})",
@@ -324,10 +409,53 @@ class ReviewSimilarCards(BaseTask):
 
     @staticmethod
     def _extra_details(path: Path) -> list[tuple[str, str]]:
-        """Character name, for the dialog's Details window."""
+        """Character name, for the dialog's Details window (other cards have none)."""
         first, last = _read_names(path)
         return [(t("dialog.review.detail_character"),
                  f"{last} {first}".strip() or t("dialog.review.no_name"))]
+
+    def _other_folder(self, custom: str, key: str) -> Path | None:
+        """The scene or coordinate folder: the custom one, else the game's."""
+        if custom and custom.strip():
+            folder = Path(custom)
+            if not folder.is_dir():
+                raise InputError(f"Custom directory does not exist: {folder}", tag=TAG)
+            return folder
+        default = self.config.game_path.get(key)
+        return Path(default) if default else None
+
+    def _scan(self, chara_folders: list[Path]) -> Callable[[int], tuple[list[ReviewGroup], list[ReviewTab]]]:
+        """Read the cards once. Returns percent -> (groups, tabs), which only matches them."""
+        scene_dir = self._other_folder(self.scene_dir_str, "scene")
+        coord_dir = self._other_folder(self.coord_dir_str, "coordinate")
+
+        other_mode = None       # the other character modes don't depend on the similarity
+        if self.mode == MODE_CHARACTER:
+            charas = similar_assets.scan(chara_folders, similar_assets.CHARACTER, self.use_cache)
+        else:
+            other_mode = [replace(g, tab=similar_assets.CHARACTER) for g in build_groups(
+                self.mode, _Scanner(self.mode, self.use_cache).scan(chara_folders))]
+        scenes = similar_assets.scan(
+            [scene_dir] if scene_dir else [], similar_assets.SCENE, self.use_cache)
+        outfits = similar_assets.scan(
+            [coord_dir] if coord_dir else [], similar_assets.OUTFIT, self.use_cache)
+
+        def find(percent: int) -> tuple[list[ReviewGroup], list[ReviewTab]]:
+            threshold = percent / 100
+            if other_mode is None:
+                chara, chara_summary = character_groups(charas, threshold)
+            else:
+                chara = other_mode
+                chara_summary = t("dialog.review.summary", total=len(chara),
+                                  files=sum(len(g.paths) for g in chara))
+            scene, scene_summary = scene_groups(scenes, threshold)
+            outfit, outfit_summary = outfit_groups(outfits, threshold)
+            tabs = [ReviewTab(similar_assets.SCENE, t("dialog.review.tab_scene"), scene_summary),
+                    ReviewTab(similar_assets.CHARACTER, t("dialog.review.tab_character"), chara_summary),
+                    ReviewTab(similar_assets.OUTFIT, t("dialog.review.tab_outfit"), outfit_summary)]
+            return scene + chara + outfit, tabs
+
+        return find
 
     def run(self) -> None:
         folders = resolve_chara_dirs(self.config.game_path, self.chara_dir_str, TAG)
@@ -336,18 +464,23 @@ class ReviewSimilarCards(BaseTask):
         logger.info(TAG, f"Match by  : {self.mode}")
         logger.info(TAG, f"Use cache : {self.use_cache}")
 
-        cards = _Scanner(self.mode, self.use_cache).scan(folders)
-        groups = build_groups(self.mode, cards)
+        find = self._scan(folders)
+        groups, tabs = find(SIMILARITY_DEFAULT)
+        # Nothing at the default may still match further down the slider.
+        if not groups and not find(SIMILARITY_MIN)[0]:
+            groups = None
         logger.line()
-        if not groups:
-            logger.success(TAG, f"No similar cards found among {len(cards)} card(s)")
+        if groups is None:
+            logger.success(TAG, "No similar cards found")
             return
-        logger.info(TAG, f"{len(groups)} group(s) of similar cards "
-                         f"({sum(len(g.paths) for g in groups)} cards) - opening the review dialog...")
+        counts = ", ".join(f"{sum(g.tab == tab.key for g in groups)} {tab.key}" for tab in tabs)
+        logger.info(TAG, f"Groups of similar cards: {counts} - opening the review dialog...")
 
         from kkafio.dialogs.similar_cards import review_dialog
         selected = review_dialog(t("dialog.review.title"), groups, keep_choices(), select_keep,
-                                 self._extra_details)
+                                 self._extra_details, tabs, similar_assets.CHARACTER,
+                                 SimilaritySlider(find, SIMILARITY_DEFAULT,
+                                                  SIMILARITY_MIN, SIMILARITY_MAX))
         if not selected:
             logger.info(TAG, "Nothing selected - nothing was deleted")
             return

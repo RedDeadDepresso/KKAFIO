@@ -182,7 +182,7 @@ def _create_backup_folders_override(args: argparse.Namespace) -> dict[str, Any]:
     return out
 
 
-_SIMILARITY_MODES = {"cover": "Similar cover", "name": "Same name", "filename": "Similar filename"}
+_SIMILARITY_MODES = {"character": "Similar character", "cover": "Similar cover", "name": "Same name", "filename": "Similar filename"}
 
 
 # ---------------------------------------------------------------------------
@@ -466,8 +466,10 @@ TASK_SPECS: tuple[TaskSpec, ...] = (
         help="Find cards that look like duplicates, pick which to remove in a dialog, "
              "then send them to the recycle bin with Delete Cards",
         description=(
-            "Scans the game's chara folders (or --chara-dir) recursively for character cards that "
-            "were probably saved more than once, and groups them by --chara-mode: 'cover' = similar cover "
+            "Scans the game's chara, scene and coordinate folders recursively and shows similar cards "
+            "in Scene, Character and Outfit tabs. Scenes and outfits are matched on their settings; "
+            " character cards are grouped by --chara-mode: 'character' (default) = identical "
+            "characters and face/body similarity, 'cover' = similar cover "
             "image (perceptual hash), 'name' = same first and last name, 'filename' = same file name "
             "once trailing numbers like _1, -05 or (2) are removed (only files in the same folder "
             "are grouped). The groups are shown in a dialog where you choose what to remove; the "
@@ -477,8 +479,8 @@ TASK_SPECS: tuple[TaskSpec, ...] = (
         target="kkafio.tasks.review_similar_cards:ReviewSimilarCards",
         options=(
             Value("--chara-mode", key="CharaMode", transform=_SIMILARITY_MODES.__getitem__,
-                  choices=["cover", "name", "filename"], default=None,
-                  help="How to group character cards: similar cover image, same first & last name, or "
+                  choices=["character", "cover", "name", "filename"], default=None,
+                  help="How to group character cards: same or similar character (default), similar cover image, same first & last name, or "
                        "similar filename (overrides config)"),
             Toggle("check-shared-mods", key="CheckSharedMods",
                    help="Before deleting a zipmod, verify no other installed character/scene/coordinate "

@@ -104,3 +104,35 @@ def test_search_filters_the_list_and_scrolls_back_to_the_top(monkeypatch, tmp_pa
     _run(monkeypatch, tmp_path, 40, script)
     assert seen["view"][0] == 0.0
     assert any("1" in s and "40" in s for s in seen["summary"]), seen["summary"]
+
+def test_find_regroups_at_the_slider_value_and_drops_old_ticks(monkeypatch, tmp_path):
+    asked, seen = [], {}
+
+    def group(name):
+        return sc.ReviewGroup(name, "", (tmp_path / f"{name}1.png", tmp_path / f"{name}2.png"))
+
+    def find(percent):
+        asked.append(percent)
+        return [group("new"), group("other")], []
+
+    def driver(root, *args, **kwargs):
+        root.deiconify()
+        root.update()
+        ctk = pytest.importorskip("customtkinter")
+        slider = next(w for w in _walk(root) if isinstance(w, ctk.CTkSlider))
+        button = next(w for w in _walk(root) if isinstance(w, ctk.CTkButton) and w.cget("text") == "Find")
+        slider.set(90)
+        button.invoke()
+        for _ in range(100):
+            time.sleep(0.02)
+            root.update()
+            if button.cget("state") == "normal":
+                break
+        seen["texts"] = [w.cget("text") for w in _walk(root) if isinstance(w, ctk.CTkLabel)]
+        root.quit()
+
+    monkeypatch.setattr(sc, "show_and_wait", driver)
+    result = sc.review_dialog("Review", [group("old")], [("Keep first", "first")], lambda p, k: p[0],
+                              similarity=sc.SimilaritySlider(find, 75, 70, 95))
+    assert result == [] and asked == [90]
+    assert any("2 groups" in text for text in seen["texts"])

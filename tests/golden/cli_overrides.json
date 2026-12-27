@@ -5569,7 +5569,9 @@
        "UseCache": false
       },
       "chara_dir_str": "/cfg/chara",
+      "coord_dir_str": "/cfg/coords",
       "mode": "Same name",
+      "scene_dir_str": "/cfg/scene",
       "use_cache": false
      },
      "class": "ReviewSimilarCards",
@@ -5610,7 +5612,9 @@
        "UseCache": false
       },
       "chara_dir_str": "",
+      "coord_dir_str": "/cfg/coords",
       "mode": "Same name",
+      "scene_dir_str": "/cfg/scene",
       "use_cache": false
      },
      "class": "ReviewSimilarCards",
@@ -5651,7 +5655,9 @@
        "UseCache": false
       },
       "chara_dir_str": "/cfg/chara",
+      "coord_dir_str": "",
       "mode": "Same name",
+      "scene_dir_str": "/cfg/scene",
       "use_cache": false
      },
      "class": "ReviewSimilarCards",
@@ -5692,7 +5698,9 @@
        "UseCache": false
       },
       "chara_dir_str": "/cfg/chara",
+      "coord_dir_str": "/cfg/coords",
       "mode": "Same name",
+      "scene_dir_str": "/cfg/scene",
       "use_cache": false
      },
      "class": "ReviewSimilarCards",
@@ -5733,7 +5741,9 @@
        "UseCache": false
       },
       "chara_dir_str": "/cfg/chara",
+      "coord_dir_str": "/cfg/coords",
       "mode": "Same name",
+      "scene_dir_str": "",
       "use_cache": false
      },
      "class": "ReviewSimilarCards",
@@ -5754,7 +5764,7 @@
   "argv": [
    "review-similar-cards",
    "--chara-mode",
-   "cover",
+   "character",
    "--check-shared-mods",
    "--auto-resolve",
    "--use-cache",
@@ -5777,7 +5787,7 @@
       "cfg": {
        "AutoResolve": true,
        "CharaDir": "S_chara_dir",
-       "CharaMode": "Similar cover",
+       "CharaMode": "Similar character",
        "CheckSharedMods": true,
        "CoordDir": "S_coord_dir",
        "Enable": true,
@@ -5787,7 +5797,9 @@
        "UseCache": true
       },
       "chara_dir_str": "S_chara_dir",
-      "mode": "Similar cover",
+      "coord_dir_str": "S_coord_dir",
+      "mode": "Similar character",
+      "scene_dir_str": "S_scene_dir",
       "use_cache": true
      },
      "class": "ReviewSimilarCards",
@@ -5841,7 +5853,9 @@
        "UseCache": false
       },
       "chara_dir_str": "S_chara_dir",
+      "coord_dir_str": "S_coord_dir",
       "mode": "Similar filename",
+      "scene_dir_str": "S_scene_dir",
       "use_cache": false
      },
      "class": "ReviewSimilarCards",
@@ -19440,7 +19454,7 @@
       "cfg": {
        "AutoResolve": true,
        "CharaDir": "",
-       "CharaMode": "Similar cover",
+       "CharaMode": "Similar character",
        "CheckSharedMods": true,
        "CoordDir": "",
        "Enable": true,
@@ -19450,7 +19464,9 @@
        "UseCache": true
       },
       "chara_dir_str": "",
-      "mode": "Similar cover",
+      "coord_dir_str": "",
+      "mode": "Similar character",
+      "scene_dir_str": "",
       "use_cache": true
      },
      "class": "ReviewSimilarCards",
@@ -19480,7 +19496,7 @@
       "cfg": {
        "AutoResolve": true,
        "CharaDir": "",
-       "CharaMode": "Similar cover",
+       "CharaMode": "Similar character",
        "CheckSharedMods": true,
        "CoordDir": "",
        "Enable": true,
@@ -19490,7 +19506,9 @@
        "UseCache": true
       },
       "chara_dir_str": "",
-      "mode": "Similar cover",
+      "coord_dir_str": "",
+      "mode": "Similar character",
+      "scene_dir_str": "",
       "use_cache": true
      },
      "class": "ReviewSimilarCards",
@@ -19521,7 +19539,7 @@
       "cfg": {
        "AutoResolve": true,
        "CharaDir": "",
-       "CharaMode": "Similar cover",
+       "CharaMode": "Similar character",
        "CheckSharedMods": true,
        "CoordDir": "",
        "Enable": true,
@@ -19531,7 +19549,9 @@
        "UseCache": true
       },
       "chara_dir_str": "",
-      "mode": "Similar cover",
+      "coord_dir_str": "",
+      "mode": "Similar character",
+      "scene_dir_str": "",
       "use_cache": true
      },
      "class": "ReviewSimilarCards",
@@ -19562,7 +19582,7 @@
       "cfg": {
        "AutoResolve": true,
        "CharaDir": "S_chara_dir",
-       "CharaMode": "Similar cover",
+       "CharaMode": "Similar character",
        "CheckSharedMods": true,
        "CoordDir": "",
        "Enable": true,
@@ -19572,7 +19592,52 @@
        "UseCache": true
       },
       "chara_dir_str": "S_chara_dir",
-      "mode": "Similar cover",
+      "coord_dir_str": "",
+      "mode": "Similar character",
+      "scene_dir_str": "",
+      "use_cache": true
+     },
+     "class": "ReviewSimilarCards",
+     "enabled": true,
+     "kind": "task",
+     "run_kwargs": {},
+     "task": "ReviewSimilarCards"
+    }
+   ],
+   "outcome": {
+    "error": null,
+    "exit": null
+   }
+  },
+  "world": "default"
+ },
+ "review-similar-cards --chara-mode=character": {
+  "argv": [
+   "review-similar-cards",
+   "--chara-mode",
+   "character"
+  ],
+  "result": {
+   "events": [
+    {
+     "attrs": {
+      "_scan_folders": [],
+      "cfg": {
+       "AutoResolve": true,
+       "CharaDir": "",
+       "CharaMode": "Similar character",
+       "CheckSharedMods": true,
+       "CoordDir": "",
+       "Enable": true,
+       "IncludeCoordinates": true,
+       "ModsDir": "",
+       "SceneDir": "",
+       "UseCache": true
+      },
+      "chara_dir_str": "",
+      "coord_dir_str": "",
+      "mode": "Similar character",
+      "scene_dir_str": "",
       "use_cache": true
      },
      "class": "ReviewSimilarCards",
@@ -19613,7 +19678,9 @@
        "UseCache": true
       },
       "chara_dir_str": "",
+      "coord_dir_str": "",
       "mode": "Similar cover",
+      "scene_dir_str": "",
       "use_cache": true
      },
      "class": "ReviewSimilarCards",
@@ -19654,7 +19721,9 @@
        "UseCache": true
       },
       "chara_dir_str": "",
+      "coord_dir_str": "",
       "mode": "Similar filename",
+      "scene_dir_str": "",
       "use_cache": true
      },
      "class": "ReviewSimilarCards",
@@ -19695,7 +19764,9 @@
        "UseCache": true
       },
       "chara_dir_str": "",
+      "coord_dir_str": "",
       "mode": "Same name",
+      "scene_dir_str": "",
       "use_cache": true
      },
      "class": "ReviewSimilarCards",
@@ -19725,7 +19796,7 @@
       "cfg": {
        "AutoResolve": true,
        "CharaDir": "",
-       "CharaMode": "Similar cover",
+       "CharaMode": "Similar character",
        "CheckSharedMods": true,
        "CoordDir": "",
        "Enable": true,
@@ -19735,7 +19806,9 @@
        "UseCache": true
       },
       "chara_dir_str": "",
-      "mode": "Similar cover",
+      "coord_dir_str": "",
+      "mode": "Similar character",
+      "scene_dir_str": "",
       "use_cache": true
      },
      "class": "ReviewSimilarCards",
@@ -19766,7 +19839,7 @@
       "cfg": {
        "AutoResolve": true,
        "CharaDir": "",
-       "CharaMode": "Similar cover",
+       "CharaMode": "Similar character",
        "CheckSharedMods": true,
        "CoordDir": "",
        "Enable": true,
@@ -19776,7 +19849,9 @@
        "UseCache": true
       },
       "chara_dir_str": "",
-      "mode": "Similar cover",
+      "coord_dir_str": "",
+      "mode": "Similar character",
+      "scene_dir_str": "",
       "use_cache": true
      },
      "class": "ReviewSimilarCards",
@@ -19807,7 +19882,7 @@
       "cfg": {
        "AutoResolve": true,
        "CharaDir": "",
-       "CharaMode": "Similar cover",
+       "CharaMode": "Similar character",
        "CheckSharedMods": true,
        "CoordDir": "S_coord_dir",
        "Enable": true,
@@ -19817,7 +19892,9 @@
        "UseCache": true
       },
       "chara_dir_str": "",
-      "mode": "Similar cover",
+      "coord_dir_str": "S_coord_dir",
+      "mode": "Similar character",
+      "scene_dir_str": "",
       "use_cache": true
      },
      "class": "ReviewSimilarCards",
@@ -19847,7 +19924,7 @@
       "cfg": {
        "AutoResolve": true,
        "CharaDir": "",
-       "CharaMode": "Similar cover",
+       "CharaMode": "Similar character",
        "CheckSharedMods": true,
        "CoordDir": "",
        "Enable": true,
@@ -19857,7 +19934,9 @@
        "UseCache": true
       },
       "chara_dir_str": "",
-      "mode": "Similar cover",
+      "coord_dir_str": "",
+      "mode": "Similar character",
+      "scene_dir_str": "",
       "use_cache": true
      },
      "class": "ReviewSimilarCards",
@@ -19887,7 +19966,7 @@
       "cfg": {
        "AutoResolve": true,
        "CharaDir": "",
-       "CharaMode": "Similar cover",
+       "CharaMode": "Similar character",
        "CheckSharedMods": true,
        "CoordDir": "",
        "Enable": true,
@@ -19897,7 +19976,9 @@
        "UseCache": true
       },
       "chara_dir_str": "",
-      "mode": "Similar cover",
+      "coord_dir_str": "",
+      "mode": "Similar character",
+      "scene_dir_str": "",
       "use_cache": true
      },
      "class": "ReviewSimilarCards",
@@ -19928,7 +20009,7 @@
       "cfg": {
        "AutoResolve": true,
        "CharaDir": "",
-       "CharaMode": "Similar cover",
+       "CharaMode": "Similar character",
        "CheckSharedMods": true,
        "CoordDir": "",
        "Enable": true,
@@ -19938,7 +20019,9 @@
        "UseCache": true
       },
       "chara_dir_str": "",
-      "mode": "Similar cover",
+      "coord_dir_str": "",
+      "mode": "Similar character",
+      "scene_dir_str": "",
       "use_cache": true
      },
      "class": "ReviewSimilarCards",
@@ -19969,7 +20052,7 @@
       "cfg": {
        "AutoResolve": true,
        "CharaDir": "",
-       "CharaMode": "Similar cover",
+       "CharaMode": "Similar character",
        "CheckSharedMods": true,
        "CoordDir": "",
        "Enable": true,
@@ -19979,7 +20062,9 @@
        "UseCache": true
       },
       "chara_dir_str": "",
-      "mode": "Similar cover",
+      "coord_dir_str": "",
+      "mode": "Similar character",
+      "scene_dir_str": "",
       "use_cache": true
      },
      "class": "ReviewSimilarCards",
@@ -20009,7 +20094,7 @@
       "cfg": {
        "AutoResolve": false,
        "CharaDir": "",
-       "CharaMode": "Similar cover",
+       "CharaMode": "Similar character",
        "CheckSharedMods": true,
        "CoordDir": "",
        "Enable": true,
@@ -20019,7 +20104,9 @@
        "UseCache": true
       },
       "chara_dir_str": "",
-      "mode": "Similar cover",
+      "coord_dir_str": "",
+      "mode": "Similar character",
+      "scene_dir_str": "",
       "use_cache": true
      },
      "class": "ReviewSimilarCards",
@@ -20049,7 +20136,7 @@
       "cfg": {
        "AutoResolve": true,
        "CharaDir": "",
-       "CharaMode": "Similar cover",
+       "CharaMode": "Similar character",
        "CheckSharedMods": false,
        "CoordDir": "",
        "Enable": true,
@@ -20059,7 +20146,9 @@
        "UseCache": true
       },
       "chara_dir_str": "",
-      "mode": "Similar cover",
+      "coord_dir_str": "",
+      "mode": "Similar character",
+      "scene_dir_str": "",
       "use_cache": true
      },
      "class": "ReviewSimilarCards",
@@ -20089,7 +20178,7 @@
       "cfg": {
        "AutoResolve": true,
        "CharaDir": "",
-       "CharaMode": "Similar cover",
+       "CharaMode": "Similar character",
        "CheckSharedMods": true,
        "CoordDir": "",
        "Enable": true,
@@ -20099,7 +20188,9 @@
        "UseCache": true
       },
       "chara_dir_str": "",
-      "mode": "Similar cover",
+      "coord_dir_str": "",
+      "mode": "Similar character",
+      "scene_dir_str": "",
       "use_cache": true
      },
      "class": "ReviewSimilarCards",
@@ -20129,7 +20220,7 @@
       "cfg": {
        "AutoResolve": true,
        "CharaDir": "",
-       "CharaMode": "Similar cover",
+       "CharaMode": "Similar character",
        "CheckSharedMods": true,
        "CoordDir": "",
        "Enable": true,
@@ -20139,7 +20230,9 @@
        "UseCache": false
       },
       "chara_dir_str": "",
-      "mode": "Similar cover",
+      "coord_dir_str": "",
+      "mode": "Similar character",
+      "scene_dir_str": "",
       "use_cache": false
      },
      "class": "ReviewSimilarCards",
@@ -20170,7 +20263,7 @@
       "cfg": {
        "AutoResolve": true,
        "CharaDir": "",
-       "CharaMode": "Similar cover",
+       "CharaMode": "Similar character",
        "CheckSharedMods": true,
        "CoordDir": "",
        "Enable": true,
@@ -20180,7 +20273,9 @@
        "UseCache": true
       },
       "chara_dir_str": "",
-      "mode": "Similar cover",
+      "coord_dir_str": "",
+      "mode": "Similar character",
+      "scene_dir_str": "",
       "use_cache": true
      },
      "class": "ReviewSimilarCards",
@@ -20211,7 +20306,7 @@
       "cfg": {
        "AutoResolve": true,
        "CharaDir": "",
-       "CharaMode": "Similar cover",
+       "CharaMode": "Similar character",
        "CheckSharedMods": true,
        "CoordDir": "",
        "Enable": true,
@@ -20221,7 +20316,9 @@
        "UseCache": true
       },
       "chara_dir_str": "",
-      "mode": "Similar cover",
+      "coord_dir_str": "",
+      "mode": "Similar character",
+      "scene_dir_str": "S_scene_dir",
       "use_cache": true
      },
      "class": "ReviewSimilarCards",
@@ -20251,7 +20348,7 @@
       "cfg": {
        "AutoResolve": true,
        "CharaDir": "",
-       "CharaMode": "Similar cover",
+       "CharaMode": "Similar character",
        "CheckSharedMods": true,
        "CoordDir": "",
        "Enable": true,
@@ -20261,7 +20358,9 @@
        "UseCache": true
       },
       "chara_dir_str": "",
-      "mode": "Similar cover",
+      "coord_dir_str": "",
+      "mode": "Similar character",
+      "scene_dir_str": "",
       "use_cache": true
      },
      "class": "ReviewSimilarCards",
@@ -20282,7 +20381,7 @@
   "argv": [
    "review-similar-cards",
    "--chara-mode",
-   "cover",
+   "character",
    "--check-shared-mods",
    "--auto-resolve",
    "--use-cache",
@@ -20305,7 +20404,7 @@
       "cfg": {
        "AutoResolve": true,
        "CharaDir": "S_chara_dir",
-       "CharaMode": "Similar cover",
+       "CharaMode": "Similar character",
        "CheckSharedMods": true,
        "CoordDir": "S_coord_dir",
        "Enable": true,
@@ -20315,7 +20414,9 @@
        "UseCache": true
       },
       "chara_dir_str": "S_chara_dir",
-      "mode": "Similar cover",
+      "coord_dir_str": "S_coord_dir",
+      "mode": "Similar character",
+      "scene_dir_str": "S_scene_dir",
       "use_cache": true
      },
      "class": "ReviewSimilarCards",
@@ -20369,7 +20470,9 @@
        "UseCache": false
       },
       "chara_dir_str": "S_chara_dir",
+      "coord_dir_str": "S_coord_dir",
       "mode": "Similar filename",
+      "scene_dir_str": "S_scene_dir",
       "use_cache": false
      },
      "class": "ReviewSimilarCards",

@@ -1,8 +1,7 @@
 """
 similar_cards.py — The review dialog of Review Similar Cards.
 
-Shows groups of character cards that look like the same character saved more
-than once. For every card there is a lock, a checkbox ("remove this one"), a
+Shows groups of similar cards, in Scene / Character / Outfit tabs. For every card there is a lock, a checkbox ("remove this one"), a
 thumbnail of its cover, its file details and a Details button.
 
 How the lock works (one lock per group, in the group's header):
@@ -15,6 +14,9 @@ How the lock works (one lock per group, in the group's header):
     it can be re-applied with another strategy until the user is happy.
   * "Undo auto-select" steps back one Auto-select at a time. It only touches groups
     that are still unlocked, so choices you made by hand since then are kept.
+  * With tabs, Auto-select only works on the tab being shown, and it never touches
+    groups marked `auto=False` (cards that are only similar and may well differ).
+    Ticks and "Trash selected" cover all tabs.
   * Keys: Left / Right (A / D) scroll a page, Up / Down (W / S) scroll a little.
 
 The list is drawn like the Organize Library grid: one plain Tk canvas, only the rows in view exist
@@ -53,11 +55,33 @@ from kkafio.dialogs.common import format_size, maximize, new_window, show_and_wa
 
 @dataclass(frozen=True)
 class ReviewGroup:
-    """One set of cards that look like the same character."""
+    """One set of cards that look alike."""
 
     label: str                 # shown after "N files · " in the group header
-    description: str           # one line under the header
+    description: str           # one line under the header ("" for none)
     paths: tuple[Path, ...]
+    tab: str = ""              # which tab it is on, when the dialog has tabs
+    header: str = ""           # the whole header line, instead of "N files · label"
+    style: str = ""            # "identical" / "similar": label colours and font of matched groups
+    notes: tuple[str, ...] = ()      # per card, a line saying how it matches ("" for none)
+    auto: bool = True          # whether Auto-select may tick cards in this group
+
+
+@dataclass(frozen=True)
+class ReviewTab:
+    key: str
+    title: str
+    summary: str               # shown at the top right while this tab is open
+
+
+@dataclass(frozen=True)
+class SimilaritySlider:
+    """The "Similarity" slider and its Find button."""
+
+    find: Callable[[int], tuple[list[ReviewGroup], list[ReviewTab]]]   # percent -> new results
+    value: int                 # percent the dialog opens with
+    minimum: int
+    maximum: int
 
 
 class ReviewState:
@@ -70,12 +94,23 @@ class ReviewState:
         self.selected = [[False] * len(g.paths) for g in self.groups]
         self.locked = [False] * len(self.groups)         # one lock per group
         self._undo: list[dict[int, list[bool]]] = []     # per Auto-select: group -> ticks before it
+        self._places: dict[Path, list[tuple[int, int]]] = {}
+        for gi, g in enumerate(self.groups):
+            for ci, path in enumerate(g.paths):
+                self._places.setdefault(path, []).append((gi, ci))
 
     def set_selected(self, gi: int, ci: int, value: bool, *, lock: bool = True) -> None:
         """Tick/untick a card. By default this also locks its group: the user made a choice."""
         self.selected[gi][ci] = bool(value)
+        self._mirror(gi, ci)
         if lock:
             self.locked[gi] = True
+
+    def _mirror(self, gi: int, ci: int) -> None:
+        """A card listed in two groups (identical and similar) has one tick, shown in both."""
+        path, value = self.groups[gi].paths[ci], self.selected[gi][ci]
+        for other, ci2 in self._places.get(path, ()):
+            self.selected[other][ci2] = value
 
     def set_locked(self, gi: int, value: bool) -> None:
         self.locked[gi] = bool(value)
@@ -84,16 +119,19 @@ class ReviewState:
         """A group is still open for Auto-select while it isn't locked."""
         return not self.locked[gi]
 
-    def apply_keep(self, keep: str) -> tuple[int, int, int]:
+    def apply_keep(self, keep: str, tab: str | None = None) -> tuple[int, int, int]:
         """Auto-select every remaining group using strategy `keep`: the card the
         strategy picks stays unticked, all the others are ticked (`None` -> the
         strategy picks nothing, so every card is ticked).
 
         Returns (groups updated, groups skipped because they're locked,
-        groups that couldn't be evaluated, e.g. a file vanished)."""
+        groups that couldn't be evaluated, e.g. a file vanished). With `tab`, only that
+        tab's groups are considered. Groups with `auto=False` are never touched."""
         applied = skipped = failed = 0
         before: dict[int, list[bool]] = {}
         for gi, group in enumerate(self.groups):
+            if not group.auto or (tab is not None and group.tab != tab):
+                continue
             if not self.is_remaining(gi):
                 skipped += 1
                 continue
@@ -104,6 +142,8 @@ class ReviewState:
                 continue
             before[gi] = list(self.selected[gi])
             self.selected[gi] = [p != keep_path for p in group.paths]
+            for ci in range(len(group.paths)):
+                self._mirror(gi, ci)
             applied += 1
         if before:
             self._undo.append(before)
@@ -124,17 +164,19 @@ class ReviewState:
                 kept += 1
             else:
                 self.selected[gi] = ticks
+                for ci in range(len(ticks)):
+                    self._mirror(gi, ci)
                 restored += 1
         return restored, kept
 
     # -- results ------------------------------------------------------------
 
     def selected_paths(self) -> list[Path]:
-        return [p for gi, g in enumerate(self.groups)
-                for ci, p in enumerate(g.paths) if self.selected[gi][ci]]
+        return list(dict.fromkeys(p for gi, g in enumerate(self.groups)
+                                  for ci, p in enumerate(g.paths) if self.selected[gi][ci]))
 
     def selected_count(self) -> int:
-        return sum(sum(row) for row in self.selected)
+        return len(self.selected_paths())
 
     def fully_selected_groups(self) -> list[int]:
         """Groups where *every* card is ticked, i.e. no copy would survive."""
@@ -146,6 +188,7 @@ class ReviewState:
 # ---------------------------------------------------------------------------
 
 THUMB_MAX = (100, 140)
+SCENE_THUMB_MAX = (180, 140)   # scene covers are wide
 DETAILS_MAX = (340, 460)       # the cover in the Details window is scaled to fit this box
 
 THUMB_CACHE_MAX = 600          # cover images kept as PhotoImages (least recently drawn go first)
@@ -239,15 +282,21 @@ def review_dialog(
     keep_choices: Sequence[tuple[str, str]],
     select_keep: Callable[[list[Path], str], Path | None],
     extra_details: Callable[[Path], list[tuple[str, str]]] | None = None,
+    tabs: Sequence[ReviewTab] = (),
+    start_tab: str = "",
+    similarity: SimilaritySlider | None = None,
 ) -> list[Path]:
     """Show the review dialog and return the cards the user chose to trash.
 
     keep_choices   (menu label, strategy key) pairs for the Auto-select dropdown
     select_keep    (paths, strategy key) -> the path to keep, or None to keep none
     extra_details  optional (path -> [(label, value), ...]) for the Details window
+    tabs           optional tabs; each group is shown on the tab its `tab` names
+    similarity     optional slider that regroups the cards (this clears the ticks)
     """
     try:
-        return _ctk_dialog(title, groups, keep_choices, select_keep, extra_details)
+        return _ctk_dialog(title, groups, keep_choices, select_keep, extra_details, tabs, start_tab,
+                           similarity)
     except ImportError as e:                       # tkinter / customtkinter missing
         raise TaskFailedError(f"The review dialog needs tkinter and customtkinter: {e}") from e
 
@@ -257,13 +306,19 @@ _MUTED = ("gray40", "gray65")
 _LOCK_ON = ("#b45309", "#fbbf24")        # (light, dark); the canvas picks the one for the theme
 _LOCK_OFF = ("gray45", "gray60")
 _ACCENT = ("#15803d", "#4ade80")
+# Colours of the labels saying how cards match, as (light, dark).
+_LABEL_IDENTICAL = ("#1e7f4f", "#6fcf97")     # "N files · same character"
+_LABEL_SIMILAR = ("#2b62c4", "#8ab4f8")       # "N similar · P% match"
+_LABEL_DESCRIPTION = ("#565d6e", "#a7adbb")
+_LABEL_NOTE = ("#7b45c0", "#c7a6f0")          # "62% face · 82% body ...", "Same clothes ..."
 _BTN_GREY = ("gray75", "gray30")
 _BTN_GREY_HOVER = ("gray68", "gray38")
 _TRASH = ("#b91c1c", "#dc2626")
 _TRASH_HOVER = ("#991b1b", "#b91c1c")
 
 
-def _ctk_dialog(title, groups, keep_choices, select_keep, extra_details) -> list[Path]:
+def _ctk_dialog(title, groups, keep_choices, select_keep, extra_details,
+                tabs=(), start_tab="", similarity=None) -> list[Path]:
     import tkinter as tk
     from bisect import bisect_right
     from collections import OrderedDict
@@ -272,6 +327,11 @@ def _ctk_dialog(title, groups, keep_choices, select_keep, extra_details) -> list
     import customtkinter as ctk
     from PIL import ImageTk
     from kkafio.dialogs.library.window import _DARK, _LIGHT, ellipsize, round_corners, rounded_rect_points
+
+    tabs = list(tabs)
+    tab_by_title = {tab.title: tab for tab in tabs}
+    finding: dict = {"job": None}             # the running Find, if any
+    current = {"tab": (start_tab or tabs[0].key) if tabs else None}
 
     state = ReviewState(groups, select_keep)
     result: list[Path] = []
@@ -299,11 +359,11 @@ def _ctk_dialog(title, groups, keep_choices, select_keep, extra_details) -> list
     def px(n: float) -> int:
         return max(1, int(round(n * scale)))
 
-    family = tkfont.nametofont("TkDefaultFont").actual("family")
+    family = ctk.CTkFont().cget("family")    # CustomTkinter's default font, like the widgets
     f_group = tkfont.Font(root=root, family=family, size=13, weight="bold")
     f_name = tkfont.Font(root=root, family=family, size=12, weight="bold")
     f_small = tkfont.Font(root=root, family=family, size=11)
-    f_lock = tkfont.Font(root=root, family=family, size=15)
+    f_lock = tkfont.Font(root=root, family=family, size=20)
     # The file name and the green group line use the font size of a card's file name in the Manage
     # Library grid (a button's font size, scaled like the widgets are), so both windows read alike.
     try:
@@ -315,6 +375,13 @@ def _ctk_dialog(title, groups, keep_choices, select_keep, extra_details) -> list
     lh_group = f_group.metrics("linespace")
     lh_name = f_name.metrics("linespace") + px(2)
     lh_small = f_small.metrics("linespace") + px(1)
+
+    # Label type: 16 px bold headers, 16 px names, 13 px descriptions and notes.
+    def label_font(size: int, bold: bool = False):
+        return tkfont.Font(root=root, family=family, size=-px(size), weight="bold" if bold else "normal")
+
+    l_group, l_name, l_small = label_font(16, True), label_font(16), label_font(13)
+    theme = 1 if dark else 0
 
     # ---- geometry of the rows (all fixed, so a row's position is plain arithmetic) --------
     thumb_w, thumb_h = px(THUMB_MAX[0]), px(THUMB_MAX[1])
@@ -354,8 +421,29 @@ def _ctk_dialog(title, groups, keep_choices, select_keep, extra_details) -> list
                  font=ctk.CTkFont(size=22, weight="bold")).grid(row=0, column=0, sticky="w")
     summary = ctk.CTkLabel(header, text="", anchor="e", text_color=_MUTED)
     summary.grid(row=0, column=1, sticky="e")
+    if similarity is not None:                # the slider takes the corner, the counts move down
+        summary.grid(row=2, column=1, sticky="se")
+        finder = ctk.CTkFrame(header, fg_color="transparent")
+        finder.grid(row=0, column=1, sticky="e")
+        ctk.CTkLabel(finder, text=t("dialog.review.similarity"), text_color=_MUTED).grid(row=0, column=0)
+        percent_label = ctk.CTkLabel(finder, text=f"{similarity.value}%", width=44, anchor="e")
+        percent_label.grid(row=0, column=2, padx=(0, 12))
+        slider = ctk.CTkSlider(finder, from_=similarity.minimum, to=similarity.maximum, width=190,
+                               number_of_steps=similarity.maximum - similarity.minimum,
+                               command=lambda v: percent_label.configure(text=f"{round(v)}%"))
+        slider.set(similarity.value)
+        slider.grid(row=0, column=1, padx=8)
+        find_btn = ctk.CTkButton(finder, text=t("dialog.review.find"), width=80,
+                                 command=lambda: on_find())
+        find_btn.grid(row=0, column=3)
     ctk.CTkLabel(header, text=t("dialog.review.hint"), anchor="w", justify="left", wraplength=840,
                  text_color=_MUTED).grid(row=1, column=0, columnspan=2, sticky="w", pady=(4, 0))
+
+    if tabs:
+        tab_bar = ctk.CTkSegmentedButton(header, values=list(tab_by_title),
+                                         command=lambda choice: on_tab(tab_by_title[choice].key))
+        tab_bar.set(next(tab.title for tab in tabs if tab.key == current["tab"]))
+        tab_bar.grid(row=2, column=0, sticky="w", pady=(8, 0))
 
     search = ctk.CTkEntry(root, placeholder_text=t("dialog.review.search_placeholder"))
     search.grid(row=1, column=0, sticky="ew", padx=16, pady=(10, 8))
@@ -403,10 +491,17 @@ def _ctk_dialog(title, groups, keep_choices, select_keep, extra_details) -> list
                             state="normal" if n else "disabled")
         undo_btn.configure(state="normal" if state.can_undo() else "disabled")
 
+    def tab_groups() -> list[int]:
+        return [gi for gi, g in enumerate(state.groups)
+                if current["tab"] is None or g.tab == current["tab"]]
+
     def update_summary(shown: int) -> None:
-        total = len(state.groups)
-        files = sum(len(g.paths) for g in state.groups)
-        if shown != total:
+        mine = tab_groups()
+        total = len(mine)
+        files = len({p for gi in mine for p in state.groups[gi].paths})
+        if tabs and shown == total:
+            text = next(tab.summary for tab in tabs if tab.key == current["tab"])
+        elif shown != total:
             text = t("dialog.review.summary_filtered", shown=shown, total=total, files=files)
         else:
             text = t("dialog.review.summary", total=total, files=files)
@@ -415,6 +510,9 @@ def _ctk_dialog(title, groups, keep_choices, select_keep, extra_details) -> list
     # -----------------------------------------------------------------------
     # layout + drawing (only the rows in view exist on the canvas)
     # -----------------------------------------------------------------------
+    def header_height(gi: int) -> int:
+        return hdr_h if state.groups[gi].description else max(px(44), hdr_h - lh_small)
+
     def build_rows() -> None:
         """The list of rows for the groups in `build["order"]` and where each one starts."""
         rows: list[tuple[int, int, int]] = []
@@ -423,7 +521,7 @@ def _ctk_dialog(title, groups, keep_choices, select_keep, extra_details) -> list
         for gi in build["order"]:
             rows.append((ROW_HEADER, gi, -1))
             tops.append(y)
-            y += hdr_h
+            y += header_height(gi)
             for ci in range(len(state.groups[gi].paths)):
                 rows.append((ROW_CARD, gi, ci))
                 tops.append(y)
@@ -487,6 +585,9 @@ def _ctk_dialog(title, groups, keep_choices, select_keep, extra_details) -> list
             meta_cache[path] = meta
         return meta
 
+    def thumb_box(group: ReviewGroup) -> tuple[int, int]:
+        return SCENE_THUMB_MAX if group.tab == "scene" else THUMB_MAX
+
     def panel(x0: float, y0: float, x1: float, y1: float) -> int:
         return canvas.create_polygon(rounded_rect_points(x0, y0, x1, y1, radius), smooth=True,
                                      fill=pal["tile"], outline="")
@@ -501,7 +602,14 @@ def _ctk_dialog(title, groups, keep_choices, select_keep, extra_details) -> list
             return
         group = state.groups[gi]
         n = len(group.paths)
+        styled = bool(group.style)
+        head_font = l_group if styled else f_group
+        name_font = l_name if styled else f_name
+        small_font = l_small if styled else f_small
         if kind == ROW_HEADER:
+            hdr_h = header_height(gi)
+            head_color = {"identical": _LABEL_IDENTICAL[theme], "similar": _LABEL_SIMILAR[theme]}.get(
+                group.style, accent)
             # the panel's top corners are rounded: the polygon reaches into the first card row's padding
             ids.append(panel(x0, top, x1, top + hdr_h + (radius if n else 0)))
             locked = state.locked[gi]
@@ -510,12 +618,14 @@ def _ctk_dialog(title, groups, keep_choices, select_keep, extra_details) -> list
             text_x = x0 + px(54)
             text_w = x1 - text_x - px(14)
             ids.append(canvas.create_text(
-                text_x, top + px(10), anchor="nw", fill=accent, font=f_group,
-                text=ellipsize(f_group.measure,
+                text_x, top + px(10), anchor="nw", fill=head_color, font=head_font,
+                text=ellipsize(head_font.measure, group.header or
                                t("dialog.review.group_header", count=n, label=group.label), text_w)))
-            ids.append(canvas.create_text(
-                text_x, top + px(10) + lh_group + px(2), anchor="nw", fill=pal["muted"], font=f_small,
-                text=ellipsize(f_small.measure, " ".join(group.description.split()), text_w)))
+            if group.description:
+                ids.append(canvas.create_text(
+                    text_x, top + px(10) + lh_group + px(2), anchor="nw",
+                    fill=_LABEL_DESCRIPTION[theme] if styled else pal["muted"], font=small_font,
+                    text=ellipsize(small_font.measure, " ".join(group.description.split()), text_w)))
             return
         path = group.paths[ci]
         if ci == n - 1:                                   # the last card: the panel's bottom corners
@@ -535,9 +645,10 @@ def _ctk_dialog(title, groups, keep_choices, select_keep, extra_details) -> list
         # the cover
         tx = check_x + check_size + px(14)
         ty = top + px(8)
+        thumb_w = px(thumb_box(group)[0])
         ids.append(canvas.create_polygon(rounded_rect_points(tx, ty, tx + thumb_w, ty + thumb_h, px(4)),
                                          smooth=True, fill=pal["cover"], outline=""))
-        request_thumb(path)
+        request_thumb(path, (thumb_w, thumb_h))
         photo = photos.get(path)
         if photo is not None:
             photos.move_to_end(path)
@@ -552,13 +663,17 @@ def _ctk_dialog(title, groups, keep_choices, select_keep, extra_details) -> list
         # the file's details
         info_x = tx + thumb_w + px(14)
         info_w = max(px(60), x1 - btn_w - px(30) - info_x)
-        y = top + (card_h - (lh_name + 2 * lh_small)) // 2
-        ids.append(canvas.create_text(info_x, y, anchor="nw", fill=pal["text"], font=f_name,
-                                      text=ellipsize(f_name.measure, path.name, info_w)))
-        ids.append(canvas.create_text(info_x, y + lh_name, anchor="nw", fill=pal["muted"], font=f_small,
-                                      text=ellipsize(f_small.measure, card_meta(path), info_w)))
-        ids.append(canvas.create_text(info_x, y + lh_name + lh_small, anchor="nw", fill=pal["muted"],
-                                      font=f_small, text=ellipsize(f_small.measure, str(path.parent), info_w)))
+        note = group.notes[ci] if ci < len(group.notes) else ""
+        lines = [(path.name, name_font, pal["text"], lh_name)]
+        if note:                        # right under the file name
+            lines.append((note, small_font, _LABEL_NOTE[theme], lh_small))
+        lines += [(card_meta(path), small_font, pal["muted"], lh_small),
+                  (str(path.parent), small_font, pal["muted"], lh_small)]
+        y = top + (card_h - sum(line[3] for line in lines)) // 2
+        for text, font, color, height in lines:
+            ids.append(canvas.create_text(info_x, y, anchor="nw", fill=color, font=font,
+                                          text=ellipsize(font.measure, text, info_w)))
+            y += height
         # the Details button
         bx0, by0 = x1 - px(14) - btn_w, top + (card_h - btn_h) // 2
         ids.append(canvas.create_polygon(rounded_rect_points(bx0, by0, bx0 + btn_w, by0 + btn_h, px(8)),
@@ -594,7 +709,7 @@ def _ctk_dialog(title, groups, keep_choices, select_keep, extra_details) -> list
         kind, gi, ci = lay["rows"][idx]
         top = tops[idx]
         if kind == ROW_HEADER:
-            if margin + px(6) <= x <= margin + px(46) and y <= top + hdr_h:
+            if margin + px(6) <= x <= margin + px(46) and y <= top + header_height(gi):
                 return ("lock", gi)
         elif kind == ROW_CARD:
             if margin + px(6) <= x <= check_x + check_size + px(8):
@@ -607,6 +722,8 @@ def _ctk_dialog(title, groups, keep_choices, select_keep, extra_details) -> list
 
     def on_click(event) -> None:
         canvas.focus_set()                      # the keys work on the list again (the search box lets go)
+        if finding["job"] is not None:
+            return                              # these groups are about to be replaced
         hit = locate(event.x, event.y)
         if hit is None:
             return
@@ -643,14 +760,15 @@ def _ctk_dialog(title, groups, keep_choices, select_keep, extra_details) -> list
         canvas.yview_scroll(step * 3, "units")
 
     def haystack(group: ReviewGroup) -> str:
-        return " ".join([group.label, group.description, *map(str, group.paths)]).lower()
+        return " ".join([group.label, group.header, group.description, *group.notes,
+                         *map(str, group.paths)]).lower()
 
     def rebuild() -> None:
         """Re-apply the search filter and go back to the top of the list."""
         timers["search"] = None
         needle = search.get().strip().lower()
-        build["order"] = [gi for gi, g in enumerate(state.groups)
-                          if not needle or needle in haystack(g)]
+        build["order"] = [gi for gi in tab_groups()
+                          if not needle or needle in haystack(state.groups[gi])]
         build_rows()
         update_summary(len(build["order"]))
         update_counts()
@@ -720,14 +838,14 @@ def _ctk_dialog(title, groups, keep_choices, select_keep, extra_details) -> list
             except tk.TclError:
                 pass  # the window is closing
 
-    def request_thumb(path: Path) -> None:
+    def request_thumb(path: Path, box: tuple[int, int]) -> None:
         if path in photos or path in no_preview or path in requested:
             return
         requested.add(path)
 
         def work() -> None:
             try:
-                pil = load_thumbnail(path, (thumb_w, thumb_h))
+                pil = load_thumbnail(path, box)
                 if pil is not None:
                     pil = round_corners(pil, px(4))
             except Exception:
@@ -767,7 +885,8 @@ def _ctk_dialog(title, groups, keep_choices, select_keep, extra_details) -> list
 
     def on_auto(choice: str) -> None:
         auto_menu.set(t("dialog.review.auto_placeholder"))
-        applied, skipped, failed = state.apply_keep(keep_by_label[choice])
+        applied, skipped, failed = state.apply_keep(keep_by_label[choice], current["tab"])
+        protected = sum(not state.groups[gi].auto for gi in tab_groups())
         redraw_all()
         update_counts()
         parts = [t("dialog.review.status_applied", choice=choice, count=applied)]
@@ -775,7 +894,55 @@ def _ctk_dialog(title, groups, keep_choices, select_keep, extra_details) -> list
             parts.append(t("dialog.review.status_skipped", count=skipped))
         if failed:
             parts.append(t("dialog.review.status_failed", count=failed))
+        if protected:
+            parts.append(t("dialog.review.status_manual", count=protected))
         status.configure(text=t("dialog.review.status_sep").join(parts))
+
+    def set_busy(busy: bool) -> None:
+        for widget in (find_btn, slider, auto_menu):
+            widget.configure(state="disabled" if busy else "normal")
+        if busy:
+            trash_btn.configure(state="disabled")
+            undo_btn.configure(state="disabled")
+
+    def on_find() -> None:
+        if finding["job"] is not None:
+            return
+        n = state.selected_count()
+        if n and not messagebox.askyesno(t("dialog.review.confirm_find_title"),
+                                         t("dialog.review.confirm_find_body", count=n), parent=root):
+            return
+        set_busy(True)
+        status.configure(text=t("dialog.review.finding"))
+        # matching a large library takes a few seconds: keep the window responsive
+        finding["job"] = executor.submit(similarity.find, round(slider.get()))
+        timers["find"] = root.after(50, poll_find)
+
+    def poll_find() -> None:
+        nonlocal state
+        job = finding["job"]
+        if not job.done():
+            timers["find"] = root.after(50, poll_find)
+            return
+        timers["find"] = None
+        finding["job"] = None
+        set_busy(False)
+        try:
+            new_groups, new_tabs = job.result()
+        except Exception as e:
+            status.configure(text=str(e))
+            update_counts()
+            return
+        state = ReviewState(new_groups, select_keep)
+        tabs[:] = new_tabs
+        status.configure(text="")
+        rebuild()
+
+    def on_tab(key: str) -> None:
+        current["tab"] = key
+        status.configure(text="")
+        rebuild()
+        canvas.focus_set()
 
     def on_undo() -> None:
         restored, kept = state.undo_auto()
@@ -793,7 +960,8 @@ def _ctk_dialog(title, groups, keep_choices, select_keep, extra_details) -> list
         everything = state.fully_selected_groups()
         if everything and not messagebox.askyesno(
                 t("dialog.review.confirm_all_title"),
-                t("dialog.review.confirm_all_body", count=len(everything)),
+                t("dialog.review.confirm_all_cards", count=len(everything)) if tabs
+                else t("dialog.review.confirm_all_body", count=len(everything)),
                 parent=root):
             return
         result.extend(paths)

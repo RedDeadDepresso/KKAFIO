@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Added
+
+- **Review Similar Cards** has **Scene**, **Character** and **Outfit** tabs, and a new **Same or similar character** mode for characters, now the default for new settings.
+
 ### Changed
 
 - **Review Similar Characters** is renamed to **Review Similar Cards** (CLI: `review-similar-cards`; config key: `ReviewSimilarCards`) and moved to the **Card Management** group. Saved settings for this task need to be set again, and the context-menu entries registered again. The scan cache is now `kkafio_similar_cards_cache.json`; old `kkafio_similar_chara_cache.json` files can be deleted.

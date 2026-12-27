@@ -330,8 +330,12 @@
       "type": "select",
       "label": "$option.CharaMode.label",
       "description": "$option.CharaMode.description",
-      "default_case": "Similar cover",
+      "default_case": "Similar character",
       "cases": [
+        {
+          "name": "Similar character",
+          "label": "$option.CharaMode.case.Similar character.label"
+        },
         {
           "name": "Similar cover",
           "label": "$option.CharaMode.case.Similar cover.label"

@@ -349,7 +349,7 @@ def test_selected_cards_are_handed_to_delete_cards_with_this_tasks_options(tmp_p
         _card(tmp_path / name)
     seen = {}
 
-    def fake_dialog(title, groups, keep_choices, select_keep, extra_details=None):
+    def fake_dialog(title, groups, keep_choices, select_keep, extra_details=None, tabs=(), start_tab="", similarity=None):
         seen["groups"] = [[p.name for p in g.paths] for g in groups]
         return [tmp_path / "Rin_1.png", tmp_path / "Rin_2.png"]
 

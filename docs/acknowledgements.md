@@ -8,3 +8,4 @@
 - [FlYiNGPoTAToChiP](https://github.com/FlYiNGPoTAToChiP) for KK_SunshineCardFilter and the chara/coordinate distinction method.
 - [maguro-alternative](https://github.com/maguro-alternative) for [KoikatsuSceneConverter](https://github.com/maguro-alternative/KoikatsuSceneConverter), whose KKS → KK scene conversion logic was ported to Python for Filter & Convert KKS Cards.
 - [Evaanxd](https://www.patreon.com/user?u=3125561) and [GaryuX](https://www.patreon.com/GaryuX) for the [Ryuko Matoi card and image](https://www.pixiv.net/en/artworks/77738576).
+
