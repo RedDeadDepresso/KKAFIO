@@ -18,12 +18,17 @@ colour buckets, the personality names, ...) therefore never needs a card to be r
 
 from __future__ import annotations
 
+import io
+from collections import Counter
 from dataclasses import dataclass
 
+import msgpack
+from PIL import Image
 from kkloader import KoikatuCharaData
 
 from kkafio.cards.chara.hair_color import hair_color_name
 from kkafio.cards.classifier import PERSONALITIES
+from kkafio.core.logger import logger
 
 
 def unity_to_rgb(r: float, g: float, b: float) -> tuple[int, int, int]:
@@ -32,27 +37,86 @@ def unity_to_rgb(r: float, g: float, b: float) -> tuple[int, int, int]:
     return (round(r * 255), round(g * 255), round(b * 255))
 
 
+# Accessory hair packs known to take their colour from the card. Other mods often ship their own
+# textures, so their colour fields say nothing about what is seen.
+_RECOLOURABLE_HAIR = ("com.deathweasel.accessoryhair", "yamadamod.acchair")
+_HAIR_ACCESSORY_TYPES = (122, 123)
+
+
+def _mod_items(kc) -> dict[str, str]:
+    """Sideloader property name -> mod id, for every mod item on the card."""
+    try:
+        entries = kc["KKEx"]["com.bepis.sideloader.universalautoresolver"][1]["info"]
+        items = (msgpack.unpackb(e, strict_map_key=False) for e in entries)
+        return {str(e.get("Property")): str(e.get("ModID")).lower() for e in items}
+    except (KeyError, IndexError, TypeError, ValueError):
+        return {}
+
+
+def _hair_textures(kc) -> dict[int, list[float]]:
+    """Accessory slot -> median colour (0.0-1.0) of a hair texture stored on the card with
+    Material Editor, for the first outfit. It shows what the colour fields don't."""
+    def unpack(v):
+        return msgpack.unpackb(v, strict_map_key=False) if isinstance(v, bytes) else v
+    try:
+        data = kc["KKEx"]["com.deathweasel.bepinex.materialeditor"][1]
+        textures = unpack(data["TextureDictionary"])
+        found = {}
+        for e in unpack(data["MaterialTexturePropertyList"]):
+            if (e.get("ObjectType") != 2 or e.get("CoordinateIndex") != 0
+                    or e.get("Property") != "MainTex" or e.get("TexID") is None
+                    or "hair" not in str(e.get("MaterialName")).lower()):
+                continue
+            image = Image.open(io.BytesIO(textures[e["TexID"]])).convert("RGBA")
+            image.thumbnail((64, 64))
+            raw = image.tobytes()
+            pixels = sorted((raw[i:i + 3] for i in range(0, len(raw), 4) if raw[i + 3] > 200), key=sum)
+            if pixels:
+                found[e["Slot"]] = [c / 255 for c in pixels[len(pixels) // 2]]
+        return found
+    except (KeyError, IndexError, TypeError, ValueError, OSError):
+        return {}
+
+
 def hair_color(kc: KoikatuCharaData) -> tuple[int, int, int] | None:
-    """Best-effort base hair color for a loaded chara card, as 0-255 RGB; None when the card has
-    no hair colour to read (it is not reported as black)."""
-    parts = kc["Custom"]["hair"]["parts"]
-    for i, part in enumerate(parts):
-        if part.get("id", 0) == 0 and i != 1:
+    """The most common colour of the visible hair, as 0-255 RGB; None when it can't be told.
+
+    Reads ordinary hair parts and, for cards that replace them with "no hair" mods, the hair
+    accessories of the first outfit. Root, base and tip colours each get a vote."""
+    mods = _mod_items(kc)
+    slot_names = ("HairBack", "HairFront", "HairSide")
+    replaced = any("nohair" in mods.get(f"ChaFileHair.{n}", "") for n in slot_names)
+    parts = []
+    for i, part in enumerate(kc["Custom"]["hair"]["parts"][:3]):
+        if "nohair" in mods.get(f"ChaFileHair.{slot_names[i]}", ""):
             continue
-        if i == 3:
+        elif part.get("id", 0) != 0 or (i == 1 and not replaced):
+            parts.append(part)
+    textures = _hair_textures(kc)
+    try:
+        accessories = kc["Coordinate"][0]["accessory"]["parts"]
+    except (KeyError, IndexError, TypeError):
+        accessories = []
+    for i, acc in enumerate(accessories):
+        if acc.get("type") not in _HAIR_ACCESSORY_TYPES:
             continue
-        base = part.get("baseColor")
-        if not base:
+        if i in textures:
+            parts.append({"baseColor": textures[i]})
             continue
-        # baseColor is a list [r, g, b, a] of 0.0-1.0 floats
-        if isinstance(base, (list, tuple)) and len(base) >= 3:
-            return unity_to_rgb(base[0], base[1], base[2])
-        # Fallback: dict with r/g/b keys
-        if isinstance(base, dict):
-            vals = list(base.values())
-            if len(vals) >= 3:
-                return unity_to_rgb(vals[0], vals[1], vals[2])
-    return None
+        mod = mods.get(f"outfit0.accessory{i}.ChaFileAccessory.PartsInfo.id")
+        if mod is None or mod.startswith(_RECOLOURABLE_HAIR):
+            color = acc.get("color") or []
+            if len(color) >= 3:
+                parts.append(dict(zip(("baseColor", "startColor", "endColor"), color)))
+        elif replaced:
+            logger.debug("CACHE", f"Hair from {mod}: colour not readable")
+
+    colors = [unity_to_rgb(*p[f][:3]) for p in parts
+              for f in ("baseColor", "startColor", "endColor") if p.get(f)]
+    if not colors:
+        return None
+    winner = Counter(map(hair_color_name, colors)).most_common(1)[0][0]
+    return next(c for c in colors if hair_color_name(c) == winner)
 
 
 def _name_part(value) -> str:

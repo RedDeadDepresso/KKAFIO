@@ -66,7 +66,7 @@ def hair_color_name(rgb: tuple[int, int, int] | None) -> str:
         return "black"
 
     # --- (almost) no colour: black / grey / silver / white -------------------------------
-    if s < 0.12:
+    if s < 0.12 and not (v >= 0.85 and s >= 0.05):
         if v >= 0.93:
             return "white"
         if v >= 0.72:
@@ -119,6 +119,8 @@ def _warm(hue: float, s: float, v: float) -> str:
         return "dark brown"
     if v < 0.55:
         return "brown"
+    if hue >= 30 and v >= 0.85:                                  # bright peach-gold
+        return "blonde"
     if hue >= 36:                                                # yellow-ish brown
         return "blonde" if v >= 0.8 else "dark blonde"
     return "light brown"
