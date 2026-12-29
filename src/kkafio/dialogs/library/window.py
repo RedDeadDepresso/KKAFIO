@@ -50,6 +50,7 @@ import queue
 import time
 from collections import OrderedDict
 from collections.abc import Callable, Sequence
+import gc
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
 from pathlib import Path
@@ -413,6 +414,7 @@ def library_dialog(title: str, tabs: Sequence[LibraryTab], initial: int = 0,
     except ImportError as e:                       # tkinter / customtkinter missing
         raise TaskFailedError(f"The character library needs tkinter and customtkinter: {e}") from e
     finally:
+        gc.collect()      # the rest of the window's Tk objects, on the Tk thread
         for tab in tabs:                           # one tab failing to tidy up must not stop the others
             if tab.finish is not None:
                 try:
@@ -574,6 +576,7 @@ def _ctk_dialog(title: str, tabs: list[LibraryTab], initial: int, mods=None,
             sidebar.dispose()
         view_state.remember(keys[current["index"]], {k: g.view() for k, g in zip(keys, libraries)},
                             mods_open=sidebar.is_open if sidebar is not None else None)
+    gc.collect()      # free the window's dead Tk objects here, before the callbacks start worker threads
     to_delete = [item for g in libraries for item in g.to_delete_items()]          # only a window that closed normally
     to_archive = [item for g in libraries for item in g.to_archive_items()]
     to_extract = [item for g in libraries for item in g.to_extract_items()]

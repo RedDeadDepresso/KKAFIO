@@ -33,6 +33,7 @@ is built inside `_ctk_dialog()`.
 
 from __future__ import annotations
 
+import gc
 import io
 import os
 import queue
@@ -299,6 +300,8 @@ def review_dialog(
                            similarity)
     except ImportError as e:                       # tkinter / customtkinter missing
         raise TaskFailedError(f"The review dialog needs tkinter and customtkinter: {e}") from e
+    finally:
+        gc.collect()      # free the dialog's Tk objects on the Tk thread
 
 
 # (light, dark) colour pairs, as CustomTkinter expects
