@@ -5,8 +5,9 @@ with a "website token": a sha256 over the user agent, language, account
 token, a 4-hour time bucket and a secret ("salt"). Gofile rotates that secret
 every few months, so it is NOT pinned: like HeapLeach, it is read out of
 gofile's own script (/js/wt.obf.js), where it is hidden in an RC4-encrypted,
-shuffled-base64 string table (see _gofile_secret_from). If that fails, set
-the GOFILE_SALT environment variable to the current secret. GOFILE_TOKEN may
+shuffled-base64 string table (see _gofile_secret_from). If that fails, the
+pinned GOFILE_FALLBACK_SECRET signs instead, as in HeapLeach; the GOFILE_SALT
+environment variable overrides both. GOFILE_TOKEN may
 hold the token of a real account instead of using a throw-away guest account.
 
 Signing badly is worse than not signing: gofile blocks an address that keeps
@@ -40,6 +41,8 @@ GOFILE_API         = "https://api.gofile.io"
 GOFILE_DOMAIN      = ".gofile.io"
 GOFILE_SCRIPT_URL  = "https://gofile.io/js/wt.obf.js"
 GOFILE_SECRET_TTL      = 3600          # reuse a recovered secret this long (s)
+GOFILE_FALLBACK_SECRET = "12af056dacea0b"  # signs when the script can't be read (HeapLeach's FallbackGofileSecret)
+GOFILE_FALLBACK_TTL    = 300           # then try the script again (s)
 GOFILE_REJECTION_COOLDOWN = 900        # stop signing this long after a rejection (s)
 GOFILE_TIME_BUCKET = 14400            # seconds
 GOFILE_LANG        = "en-US"
@@ -188,13 +191,13 @@ def _gofile_secret_from(script: str) -> str:
     raise ValueError(f"the signing script holds {len(candidates)} strings shaped like a secret")
 
 
-_gofile_secret_cache: dict = {"secret": "", "until": 0.0, "rejected_at": 0.0,
-                              "error": "", "error_until": 0.0}
+_gofile_secret_cache: dict = {"secret": "", "until": 0.0, "rejected_at": 0.0}
 
 
 async def _gofile_ensure_secret(client) -> str:
     """The secret to sign with: the GOFILE_SALT env override, else the one read
-    from gofile's script (cached). Raises RuntimeError if neither is available."""
+    from gofile's script, else the pinned fallback (both cached). Raises
+    RuntimeError during the cooldown after a rejected signature."""
     cache = _gofile_secret_cache
     now = time.time()
     rejected_at = max(cache["rejected_at"], float(_gofile_load_state().get("rejected_at") or 0))
@@ -212,23 +215,19 @@ async def _gofile_ensure_secret(client) -> str:
     if cache["secret"] and now < cache["until"]:
         return cache["secret"]
 
-    # A failed read is held briefly so a failing script isn't re-fetched per request.
-    if cache.get("error") and now < cache["error_until"]:
-        raise RuntimeError(cache["error"])
-
     try:
         r = await client.get(GOFILE_SCRIPT_URL, headers={"Referer": "https://gofile.io/"})
         r.raise_for_status()
         cache["secret"] = _gofile_secret_from(r.text)
         cache["until"] = now + GOFILE_SECRET_TTL
-        cache["error"] = ""
         logger.info("DLOAD", "  Read Gofile signing secret from its script.")
     except Exception as e:
-        cache["error"] = (
-            f"Could not read Gofile's signing secret from its script ({e}). "
-            "Set the GOFILE_SALT environment variable to the current secret.")
-        cache["error_until"] = now + 60
-        raise RuntimeError(cache["error"]) from e
+        # Held briefly so a failing script isn't re-fetched per request.
+        cache["secret"] = GOFILE_FALLBACK_SECRET
+        cache["until"] = now + GOFILE_FALLBACK_TTL
+        logger.warning("DLOAD",
+            f"  Could not read Gofile's signing secret from its script ({e}); "
+            "using the built-in one.")
     return cache["secret"]
 
 
@@ -276,7 +275,7 @@ def _gofile_status_message(status: str | None) -> str:
         "error-wrongToken": "Gofile rejected the account token.",
         "error-notPremium":
             "Gofile rejected the request signature (error-notPremium). The signing secret "
-            "read from gofile's script was refused; it will be read again after a short "
+            "was refused; it will be read again after a short "
             "cooldown. Set the GOFILE_SALT environment variable to override it.",
     }.get(status or "", f"Gofile API error: {status}")
 

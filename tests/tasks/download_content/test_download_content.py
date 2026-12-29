@@ -352,9 +352,9 @@ def test_gofile_url_parsing():
 @pytest.fixture(autouse=True)
 def _reset_gofile_secret_cache(tmp_path, monkeypatch):
     monkeypatch.setattr(gofile.GOFILE_STORE, "path", tmp_path / "gofile.json")   # never touch the real one
-    gofile._gofile_secret_cache.update(secret="", until=0.0, rejected_at=0.0, error="", error_until=0.0)
+    gofile._gofile_secret_cache.update(secret="", until=0.0, rejected_at=0.0)
     yield
-    gofile._gofile_secret_cache.update(secret="", until=0.0, rejected_at=0.0, error="", error_until=0.0)
+    gofile._gofile_secret_cache.update(secret="", until=0.0, rejected_at=0.0)
 
 
 def test_gofile_website_token_formula():
@@ -369,6 +369,23 @@ def test_gofile_website_token_formula():
         assert gofile._gofile_website_token("tok", "other") != expect
     finally:
         time.time = orig
+
+
+def test_gofile_falls_back_to_the_pinned_secret(monkeypatch):
+    import httpx
+    monkeypatch.delenv("GOFILE_SALT", raising=False)
+    fetched = []
+
+    def handler(request):
+        fetched.append(request.url)
+        return httpx.Response(200, text="var nothing = 1;")
+
+    async def run():
+        async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as client:
+            return [await gofile._gofile_ensure_secret(client) for _ in range(2)]
+
+    assert asyncio.run(run()) == [gofile.GOFILE_FALLBACK_SECRET] * 2
+    assert len(fetched) == 1     # the fallback is held, not re-fetched per request
 
 
 def test_gofile_secret_is_decoded_from_the_script():

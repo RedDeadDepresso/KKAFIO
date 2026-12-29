@@ -62,7 +62,7 @@ accepts three kinds of link, each converted to the matching API endpoint (`/api/
 
 paste a folder link such as `https://gofile.io/d/AbC123`. Every file in the folder is downloaded; nested folders are downloaded into subfolders of the output directory named after them, so same-named files never overwrite each other. No login is needed: like megaloader, KKAFIO creates a throw-away guest account for each run (set the `GOFILE_TOKEN` environment variable to use your own account token instead). For a password-protected folder append `?password=...` to the link. The page directive is ignored.
 
-- Gofile signs its API requests with a website token that includes a secret which gofile changes every few months. KKAFIO reads the current secret from gofile's own script (the same method as HeapLeach), so rotations are picked up automatically. If that ever fails, set the `GOFILE_SALT` environment variable to the current secret. After a rejected signature (`error-notPremium`) KKAFIO stops sending signed requests for 15 minutes (this also survives restarting the app), because gofile blocks addresses that keep signing badly.
+- Gofile signs its API requests with a website token that includes a secret which gofile changes every few months. KKAFIO reads the current secret from gofile's own script (the same method as HeapLeach), so rotations are picked up automatically. If that fails, KKAFIO logs a warning and uses a built-in copy of the secret, as HeapLeach does. If gofile rejects it, set the `GOFILE_SALT` environment variable to the current secret. After a rejected signature (`error-notPremium`) KKAFIO stops sending signed requests for 15 minutes (this also survives restarting the app), because gofile blocks addresses that keep signing badly.
 
 ### catbox.moe
 
