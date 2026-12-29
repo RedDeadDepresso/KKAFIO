@@ -46,6 +46,7 @@ sidebar, search text, sort, selection and scroll position. `manual_dialog()` is 
 from __future__ import annotations
 
 import io
+from functools import lru_cache
 import queue
 import time
 from collections import OrderedDict
@@ -102,18 +103,23 @@ def load_cover(path: Path):
         return im.convert("RGBA")
 
 
-def round_corners(img, radius: int):
-    """`img` as RGBA with all four corners rounded by `radius` px (transparent outside the curve),
-    smoothed by drawing the mask at 4x size."""
+@lru_cache(maxsize=8)
+def _corner_mask(w: int, h: int, radius: int):
+    """The rounded-corner mask for one cover size, smoothed by drawing it at 4x size. Cached:
+    every cover in the grid has the same size, and drawing it is slow enough to stall scrolling."""
     from PIL import Image, ImageDraw
 
-    img = img.convert("RGBA")
-    w, h = img.size
     k = 4
     mask = Image.new("L", (w * k, h * k), 0)
     ImageDraw.Draw(mask).rounded_rectangle((0, 0, w * k - 1, h * k - 1), radius=min(radius, w // 2, h // 2) * k,
                                            fill=255)
-    img.putalpha(mask.resize((w, h), Image.LANCZOS))
+    return mask.resize((w, h), Image.LANCZOS)
+
+
+def round_corners(img, radius: int):
+    """`img` as RGBA with all four corners rounded by `radius` px (transparent outside the curve)."""
+    img = img.convert("RGBA")
+    img.putalpha(_corner_mask(*img.size, radius))
     return img
 
 
@@ -691,7 +697,8 @@ def _build_library(root, parent, tab: LibraryTab, txt: DialogText, search_entry,
     edit: dict = {"idx": None, "entry": None, "lb": None, "suggestions": [], "after": None,
                   "field": "series"}                 # field: "series" (move) or "name" (rename the file)
     timers: dict[str, str | None] = {"poll": None, "search": None, "layout": None,
-                                     "sidebar": None, "draw": None, "sidenav": None}
+                                     "sidebar": None, "draw": None, "sidenav": None, "glide": None}
+    glide: dict = {"target": 0.0, "at": 0.0}       # the wheel's eased scroll
 
     # ---- covers: decoded on worker threads, applied on the Tk thread --------
     pil_cache: OrderedDict[Path, object] = OrderedDict()     # Path -> PIL image, or False
@@ -723,7 +730,7 @@ def _build_library(root, parent, tab: LibraryTab, txt: DialogText, search_entry,
         key = (path, lay["img_w"])
         photo = photos.get(key)
         if photo is None:
-            fitted = ImageOps.fit(pil, (lay["img_w"], lay["img_h"]), Image.LANCZOS)    # fills the tile's width
+            fitted = ImageOps.fit(pil, (lay["img_w"], lay["img_h"]), Image.BILINEAR)    # fills the tile's width
             photo = ImageTk.PhotoImage(round_corners(fitted, radius))
             photos[key] = photo
             while len(photos) > _PHOTO_CACHE_MAX:
@@ -861,9 +868,9 @@ def _build_library(root, parent, tab: LibraryTab, txt: DialogText, search_entry,
         mods_menu = None
 
     canvas = tk.Canvas(main, bg=pal["bg"], highlightthickness=0, borderwidth=0,
-                       width=px(900), height=px(540), yscrollincrement=px(40), takefocus=1)
+                       width=px(900), height=px(540), yscrollincrement=1, takefocus=1)
     canvas.grid(row=1, column=0, sticky="nsew")
-    scroll_sb = ctk.CTkScrollbar(main, command=canvas.yview)
+    scroll_sb = ctk.CTkScrollbar(main, command=lambda *a: on_scrollbar(*a))
     scroll_sb.grid(row=1, column=1, sticky="ns", padx=(4, 0))
 
     # status line: under the card grid only (not under its scrollbar)
@@ -933,8 +940,8 @@ def _build_library(root, parent, tab: LibraryTab, txt: DialogText, search_entry,
         y_top = canvas.canvasy(0)
         y_bottom = y_top + canvas.winfo_height()
         step = lay["tile_h"] + lay["gap"]
-        first_row = max(0, int((y_top - lay["gap"]) // step) - 1)
-        last_row = int((y_bottom - lay["gap"]) // step) + 1
+        first_row = max(0, int((y_top - lay["gap"]) // step) - 2)      # two rows ready either side
+        last_row = int((y_bottom - lay["gap"]) // step) + 2
         lo, hi = first_row * lay["cols"], min(n, (last_row + 1) * lay["cols"])
         for idx in [i for i in drawn if i < lo or i >= hi]:
             for cid in drawn.pop(idx):
@@ -2020,12 +2027,47 @@ def _build_library(root, parent, tab: LibraryTab, txt: DialogText, search_entry,
         if target is not canvas:                       # the lists scroll themselves
             return
         if getattr(event, "num", 0) == 4:
-            step = -1
+            distance = -px(120)
         elif getattr(event, "num", 0) == 5:
-            step = 1
+            distance = px(120)
+        elif windowing == "aqua":                      # macOS: many small deltas
+            distance = -event.delta * px(10)
+        else:                                          # 120 per notch; touchpads send less
+            distance = -event.delta / 120 * px(120)
+        glide_by(distance)
+
+    def glide_by(distance: float) -> None:
+        """Scroll `distance` px, eased over a few frames. Notches that arrive meanwhile add up."""
+        here = canvas.canvasy(0)
+        bottom = max(0, lay["region_h"] - canvas.winfo_height())
+        running = timers["glide"] is not None
+        start = glide["target"] if running else here
+        glide["target"] = min(max(0, start + distance), bottom)
+        if not running:
+            glide["at"] = here
+            glide_step()
+
+    def glide_step() -> None:
+        timers["glide"] = None
+        here = canvas.canvasy(0)
+        if abs(here - glide["at"]) > 1:                # something else scrolled: let it win
+            return
+        left = glide["target"] - here
+        if abs(left) < 1:
+            return
+        move = left * 0.3
+        if abs(move) < 1:
+            move = 1 if left > 0 else -1
+        canvas.yview_moveto((here + round(move)) / lay["region_h"])
+        glide["at"] = canvas.canvasy(0)
+        if glide["at"] != here:
+            timers["glide"] = root.after(12, glide_step)
+
+    def on_scrollbar(*args) -> None:
+        if args[0] == "scroll" and args[2] == "units":      # the wheel over the scrollbar
+            canvas.yview_scroll(int(float(args[1]) * px(40)), "units")
         else:
-            step = -1 if event.delta > 0 else 1
-        canvas.yview_scroll(step * 3, "units")
+            canvas.yview(*args)
 
     def scroll_key(units=None, pages=None, home=None):
         def handler(_event=None) -> str | None:
@@ -2036,7 +2078,7 @@ def _build_library(root, parent, tab: LibraryTab, txt: DialogText, search_entry,
             elif pages is not None:
                 canvas.yview_scroll(pages, "pages")
             else:
-                canvas.yview_scroll(units, "units")
+                canvas.yview_scroll(units * px(40), "units")
             return "break"
         return handler
 
@@ -2114,6 +2156,7 @@ def _build_library(root, parent, tab: LibraryTab, txt: DialogText, search_entry,
             model.search = search_entry.get()
 
     canvas.configure(yscrollcommand=on_yscroll)
+    windowing = root.tk.call("tk", "windowingsystem")
     canvas.bind("<Button-1>", on_click)
     canvas.bind("<Button-3>", on_context_menu)                   # right click
     if root.tk.call("tk", "windowingsystem") == "aqua":
