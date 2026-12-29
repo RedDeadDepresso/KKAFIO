@@ -226,3 +226,94 @@ def test_all_indices_default_to_the_indices_folder():
     assert (agv.INDEX_FILE, agv_series.INDEX_FILE, gacha.INDEX_FILE, mod.INDEX_FILENAME,
             password.INDEX_FILENAME, scene.INDEX_FILENAME) == (
         "agv.json", "agv_series.json", "gacha.json", "mod.json", "password.json", "scene.json")
+
+
+def test_chara_lookup_falls_back_to_cleaned_variants(index_file):
+    from kkafio.indices import chara, gacha
+    gacha.set_index_path(None)
+    got = chara.lookup("Ltsuki_Tohsaka | Rin V2.5 |  | x | y hair", fallback=True)
+    assert got and got[0].series == ("Fate/stay night",)
+    got = chara.lookup("Rin | Tohsaka (swimsuit) |  | x | y hair", fallback=True)
+    assert got and got[0].lastname == "Tohsaka"
+
+
+def test_chara_lookup_long_vowels_and_typos(tmp_path):
+    from agv_index import make_index
+    from kkafio.indices import chara, gacha
+    from kkafio.indices.text import norm
+    idx = make_index([[["Hyuuga, Hinata", ""], [0], 100], [["Aensland, Morrigan", ""], [0], 100]])
+    idx["names"] = {norm("Hyuuga, Hinata"): [0], norm("HyuugaHinata"): [0], norm("HinataHyuuga"): [0],
+                    norm("AenslandMorrigan"): [1], norm("MorriganAensland"): [1]}
+    p = tmp_path / "agv.json"
+    p.write_text(json.dumps(idx, ensure_ascii=False), encoding="utf-8")
+    agv.set_index_path(p)
+    gacha.set_index_path(tmp_path / "none.json")
+    try:
+        assert chara.lookup("Hyuga | Hinata |  | x | y hair", fallback=True)[0].lastname == "Hyuuga"
+        assert chara.lookup("Aesland | Morrigan |  | x | y hair", fallback=True)[0].lastname == "Aensland"
+        assert chara.lookup("Zzzzzz | Qqqqqq |  | x | y hair", fallback=True) == ()
+        # Resolve Locally must not act on a fuzzy / respelled match
+        assert chara.lookup("Hyuga | Hinata |  | x | y hair") == ()
+    finally:
+        agv.set_index_path(None)
+        gacha.set_index_path(None)
+
+
+def test_adaptive_hints_cap():
+    from kkafio.indices.chara import Candidate, adaptive_hints
+
+    def c(name, series, score=1):
+        return Candidate(name, "", name, (series,), score)
+
+    one = [c("A", "Fate"), c("B", "Fate"), c("C", "Fate: Extra")]
+    assert len(adaptive_hints(one)) == 2
+    two = [c("A", "Fate"), c("B", "Fate"), c("C", "Arknights"), c("D", "Arknights")]
+    assert len(adaptive_hints(two)) == 3
+    many = [c(f"N{i}", f"S{i % 4}") for i in range(10)]
+    got = adaptive_hints(many)
+    assert len(got) == 5 and {x.series[0] for x in got} == {"S0", "S1", "S2", "S3"}   # diverse first
+    assert [x.name for x in adaptive_hints(many, ["s2"])] == ["N2", "N6"]            # franchise named in the key
+
+
+def test_hints_drop_ambiguous_single_name_and_use_franchise(tmp_path):
+    from agv_index import make_index
+    from kkafio.indices import chara, gacha
+    from kkafio.indices.text import norm
+    chars = [[[f"Kana{i}", ""], [i], 100] for i in range(3)]
+    idx = make_index(chars)
+    idx["names"] = {norm("Kana"): [0, 1, 2]}
+    p = tmp_path / "agv.json"
+    p.write_text(json.dumps(idx, ensure_ascii=False), encoding="utf-8")
+    agv.set_index_path(p)
+    gacha.set_index_path(tmp_path / "none.json")
+    try:
+        assert chara.hints("Fujisaki | Kana |  | x | y hair", "en_us") == []
+        assert chara.hints(" | ブラストワンピース KKUTS |  | x | y hair") == ["? (Umamusume: Pretty Derby)"]
+    finally:
+        agv.set_index_path(None)
+        gacha.set_index_path(None)
+
+
+def test_hints_keep_single_name_match_with_matching_surname(tmp_path):
+    from agv_index import make_index
+    from kkafio.indices import chara, gacha
+    from kkafio.indices.text import norm
+    chars = [[["Yuki, Asuna", ""], [0], 100]] + [[[f"Asuna{i}", ""], [i % 3], 50] for i in range(1, 4)]
+    idx = make_index(chars)
+    idx["names"] = {norm("Asuna"): [0, 1, 2, 3]}
+    p = tmp_path / "agv.json"
+    p.write_text(json.dumps(idx, ensure_ascii=False), encoding="utf-8")
+    agv.set_index_path(p)
+    gacha.set_index_path(tmp_path / "none.json")
+    try:
+        assert chara.hints("Yuuki | Asuna |  | x | y hair", "en_us") == ["Yuki, Asuna (Fate/stay night)"]
+        assert chara.hints("Sato | Asuna |  | x | y hair", "en_us") == []
+    finally:
+        agv.set_index_path(None)
+        gacha.set_index_path(None)
+
+
+def test_same_name_in_two_scripts_is_not_a_namesake():
+    from kkafio.indices.chara import _same_name_two_scripts as f
+    assert f(["Hoshino", "星野"]) and f(["Iori", "伊织"])
+    assert not f(["Haruno", "Chika"]) and not f(["渕上", "コトネ"])

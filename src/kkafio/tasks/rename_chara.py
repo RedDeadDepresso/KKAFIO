@@ -31,7 +31,7 @@ from kkafio.tasks.base_task import BaseTask, DEFAULT_LLM_WEBSITE_URL, resolve_ch
 from kkafio.cards.cache_io import file_fp
 from kkafio.cards.chara.chara_key import chara_info, key_of
 from kkafio.cards.chara.chara_info_cache import CharaInfoCache
-from kkafio.cards.chara import hint_language, prompt_language
+from kkafio.cards.chara import hint_language, prompt_language, key_norm
 from kkafio.cards.classifier import CHARA_CARD_TYPES, get_card_type
 from kkafio.core.i18n import t
 from kkafio.core.logger import logger
@@ -163,6 +163,28 @@ def add_index_hints(json_str: str, lang: str, narrowed: dict | None = None) -> s
         out[key] = {**value, "hints": h}
     logger.info("RENAME", f"Character index: {hinted} of {len(out)} character(s) have hints")
     return json.dumps(out, indent=4, ensure_ascii=False)
+
+
+# ---------------------------------------------------------------------------
+# Collapse keys that are the same character (outfit / creator / version variants)
+# ---------------------------------------------------------------------------
+
+def collapse_for_llm(json_str: str, birthdays: dict | None = None) -> tuple[str, dict[str, list[str]]]:
+    """Keep one key per character in the JSON sent to the LLM; its answer is copied to the
+    other keys afterwards (key_norm.expand_json). The nickname counts for the match, since every
+    key gets its own translated nickname. `birthdays` (from export) is updated in place so a kept
+    key also carries the birthdays of the keys merged into it (Resolve Locally weighs them all).
+    Returns (json, {representative key: every key it stands for})."""
+    out, members = key_norm.collapse_json(json_str, include_nick=True)
+    before = len(json.loads(json_str))
+    if birthdays is not None:
+        for rep, keys in members.items():
+            for k in keys[1:]:
+                birthdays.setdefault(rep, set()).update(birthdays.get(k, ()))
+    if before != len(members):
+        logger.info("RENAME", f"Merged {before - len(members)} variant key(s) of the same character "
+                              f"({before} -> {len(members)} sent to the LLM)")
+    return out, members
 
 
 # ---------------------------------------------------------------------------
@@ -560,6 +582,8 @@ class RenameChara(BaseTask):
         if not json_str:
             return
 
+        json_str, members = collapse_for_llm(json_str, birthdays)
+
         if hint_lang:
             from kkafio.indices import chara
             chara.refresh("RENAME")
@@ -584,6 +608,7 @@ class RenameChara(BaseTask):
         if not response or not response.strip():
             logger.warning("RENAME", "Dialog cancelled or empty response — nothing to do.")
             return
+        response = key_norm.expand_json(response, members)
 
         process(folders, response,
                 skip_already_renamed=self.skip_already_renamed,

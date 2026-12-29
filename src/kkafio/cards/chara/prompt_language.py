@@ -62,6 +62,9 @@ Rules:
 - Use the personality and hair colour as additional hints to identify the character.
 - If you do not recognise a character and can search the web, look it up online first.
 - If you are still not sure or the character is an original creation, leave the value as an empty string "".
+- If "hints" is empty, the name was not found in the database; that does not make the character original, so use your own knowledge.
+- A hint written "? (Series)" is not a character match: it only says the card's name carries a tag of that series (for example KKUTS = Umamusume). Use that series unless the character is clearly from another one.
+- Names may carry creator, pack or costume tags (Ltsuki_, fin, KKUTS, V2.5, DLC, swimsuit ...): ignore them. Chinese-only names are often fan spellings of characters from games such as Genshin Impact, Honkai, Arknights, Azur Lane, Blue Archive or Fate/Grand Order.
 - Return ONLY a JSON object that maps every key to the series name as a plain string \
 (do not repeat "hints") — no explanation, no markdown code fences, no extra text \
 before or after.
@@ -95,6 +98,9 @@ Rules:
 - Some characters may be VTubers (virtual YouTubers); their hints are written with the series
   "VTubers". Use the name from the hint.
 - If you use a hint whose name is not in English, translate it into English.
+- If "hints" is empty, the name was not found in the database; use your own knowledge.
+- A hint written "? (Series)" only names the series the card belongs to, not a character: do not take a name from it.
+- Names may carry creator, pack or costume tags (Ltsuki_, fin, KKUTS, V2.5, DLC, swimsuit ...): ignore them.
 - Return ONLY the completed JSON object — no explanation, no markdown fences,
   no extra text before or after.
 
@@ -126,6 +132,9 @@ If it has none, translate or transliterate its original title into {language}.
 - Use the personality and hair colour as additional hints to identify the character.
 - If you do not recognise a character and can search the web, look it up online first.
 - If you are still not sure or the character is an original creation, leave the value as an empty string "".
+- If "hints" is empty, the name was not found in the database; that does not make the character original, so use your own knowledge.
+- A hint written "? (Series)" is not a character match: it only says the card's name carries a tag of that series (for example KKUTS = Umamusume). Use that series unless the character is clearly from another one.
+- Names may carry creator, pack or costume tags (Ltsuki_, fin, KKUTS, V2.5, DLC, swimsuit ...): ignore them. Chinese-only names are often fan spellings of characters from games such as Genshin Impact, Honkai, Arknights, Azur Lane, Blue Archive or Fate/Grand Order.
 - Return ONLY a JSON object that maps every key to the series name as a plain string \
 (do not repeat "hints") — no explanation, no markdown code fences, no extra text \
 before or after.
@@ -158,6 +167,9 @@ Rules:
 - Some characters may be VTubers (virtual YouTubers); their hints are written with the series
   "VTubers". Use the name from the hint.
 - If you use a hint whose name is not in {language}, translate it into {language}.
+- If "hints" is empty, the name was not found in the database; use your own knowledge.
+- A hint written "? (Series)" only names the series the card belongs to, not a character: do not take a name from it.
+- Names may carry creator, pack or costume tags (Ltsuki_, fin, KKUTS, V2.5, DLC, swimsuit ...): ignore them.
 - Return ONLY the completed JSON object — no explanation, no markdown fences,
   no extra text before or after.
 

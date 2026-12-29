@@ -34,7 +34,7 @@ from kkafio.cards.cache_io import file_fp
 from kkafio.cards.chara.chara_key import chara_info, key_of
 from kkafio.cards.chara.chara_info_cache import CharaInfoCache
 from kkafio.indices.agv import Candidate
-from kkafio.cards.chara import hint_language, prompt_language
+from kkafio.cards.chara import hint_language, prompt_language, key_norm
 from kkafio.cards.classifier import CHARA_CARD_TYPES, get_card_type
 from kkafio.core.folder_names import safe_folder_name
 from kkafio.core.i18n import t
@@ -122,6 +122,26 @@ def keys_left_for_llm(json_str: str, cards: dict[str, set[Birth]],
     keep = {k for k, births in cards.items() if any((k, b) not in resolved for b in births)}
     return json.dumps({k: v for k, v in json.loads(json_str).items() if k in keep},
                       indent=4, ensure_ascii=False)
+
+
+# ---------------------------------------------------------------------------
+# Collapse keys that are the same character (outfit / creator / version variants)
+# ---------------------------------------------------------------------------
+
+def collapse_for_llm(json_str: str) -> tuple[str, dict[str, list[str]]]:
+    """Keep one key per character (see key_norm.collapse_keys) in the JSON sent to the LLM.
+    Returns (json, {representative key: every key it stands for})."""
+    out, members = key_norm.collapse_json(json_str)
+    before = len(json.loads(json_str))
+    if before != len(members):
+        logger.info(TAG, f"Merged {before - len(members)} variant key(s) of the same character "
+                         f"({before} -> {len(members)} sent to the LLM)")
+    return out, members
+
+
+def expand_llm_response(response: str, members: dict[str, list[str]]) -> str:
+    """Fan the LLM's answer for a representative key out to all the keys it stands for."""
+    return key_norm.expand_json(response, members)
 
 
 # ---------------------------------------------------------------------------
@@ -444,6 +464,8 @@ class GroupChara(BaseTask):
                     use_cache=self.use_cache, hint_language=hint_lang, local=local)
             return True
 
+        json_str, members = collapse_for_llm(json_str)
+
         prompt_text = prompt.rstrip("\n") + "\n" + json_str
 
         from kkafio.dialogs.llm import llm_dialog, open_llm_website
@@ -453,6 +475,7 @@ class GroupChara(BaseTask):
         if not response or not response.strip():
             logger.warning(TAG, "Dialog cancelled or empty response — nothing to do.")
             return False
+        response = expand_llm_response(response, members)
 
         process(folders, response, include_subfolders=self.include_subfolders,
                 use_cache=self.use_cache, hint_language=hint_lang, local=local)
