@@ -21,6 +21,35 @@ import colorsys
 UNKNOWN = "unknown"
 
 
+# The character indexes use a coarser vocabulary (the Anime Characters Database's). For each of its
+# colours: the card colour names that can be the same hair. Generous on purpose: where one source
+# says black, a card may well be dark brown or blue-black.
+INDEX_COLOR_MATCHES: dict[str, frozenset[str]] = {
+    index: frozenset(names.split(", ")) for index, names in {
+        "black":  "black, blue-black, dark grey, dark brown, dark purple, navy",
+        "brown":  "brown, light brown, dark brown, dark blonde, ginger",
+        "blonde": "blonde, dark blonde, platinum, yellow, light brown",
+        "blue":   "blue, light blue, navy, blue-black, teal",
+        "green":  "green, dark green, light green, teal",
+        "grey":   "grey, dark grey, silver, platinum, white",
+        "white":  "white, silver, platinum, grey",
+        "orange": "orange, ginger, light brown, yellow",
+        "purple": "purple, dark purple, lavender, magenta",
+        "red":    "red, dark red, burgundy, ginger, magenta",
+        "pink":   "pink, magenta, lavender",
+        "maroon": "burgundy, dark red, red, brown, dark brown",
+        "teal":   "teal, blue, light blue, green, light green",
+    }.items()
+}
+
+
+def hair_conflicts(card_color: str, index_color: str) -> bool:
+    """True if a card's hair colour name cannot be a character's colour in the index. False when
+    either is unknown: no information is not a difference."""
+    allowed = INDEX_COLOR_MATCHES.get(index_color)
+    return bool(allowed) and card_color not in ("", UNKNOWN) and card_color not in allowed
+
+
 def hair_color_name(rgb: tuple[int, int, int] | None) -> str:
     """The hair colour name of a 0-255 RGB colour, or ``unknown`` for None."""
     if rgb is None:

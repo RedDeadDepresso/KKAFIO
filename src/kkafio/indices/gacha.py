@@ -57,6 +57,7 @@ class _Char:
     score: int
     birth_month: int | None = None
     birth_day: int | None = None
+    hair: str = ""
 
 
 @dataclass(frozen=True)
@@ -82,7 +83,8 @@ def _build(data: dict) -> _Built:
     for ci, c in enumerate(data["chars"]):
         by_lang = _per_language(c["name"])
         chars.append(_Char(by_lang, tuple(int(i) for i in c["series"]), int(c.get("score", 0)),
-                           optional_int(c.get("birthMonth")), optional_int(c.get("birthDay"))))
+                           optional_int(c.get("birthMonth")), optional_int(c.get("birthDay")),
+                           str(c.get("hair") or "")))
         forms: set[str] = set()
         for name in by_lang.values():
             last, first = name_parts(name)
@@ -121,7 +123,7 @@ def _candidate(idx: _Built, c: _Char, lang: str | None) -> Candidate:
     last, first = name_parts(name)
     native = bool(c.series) and bool(idx.series[c.series[0]].get(lang or DEFAULT_LANGUAGE))
     return Candidate(name, last, first, tuple(localized(idx.series[i], lang) for i in c.series), c.score,
-                     c.birth_month, c.birth_day, native)
+                     c.birth_month, c.birth_day, native, c.hair)
 
 
 def lookup(key: str, lang: str | None = None, limit: int = MAX_HINTS) -> tuple[Candidate, ...]:

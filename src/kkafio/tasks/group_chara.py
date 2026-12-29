@@ -5,7 +5,7 @@ Grouping by hand (typing each character's series in a library dialog) is not par
 it lives in the Organize Library task (see organize_library.py and dialogs/library/).
 
 With "Resolve Locally" on (and Hints Language not "no"), a card whose name matches exactly one
-character in the indexes, or one of several with the card's own birthMonth / birthDay, is
+character in the indexes, or one of several with the card's own birthMonth / birthDay or hair colour, is
 assigned that character's series without asking the LLM; see resolve_locally().
 
 Workflow (all handled inside run()):
@@ -85,7 +85,8 @@ def resolve_locally(cards: dict[str, set[Birth]], lang: str,
 
     - exactly one candidate -> it is the character;
     - several -> the character is the one candidate whose birthMonth and birthDay are the
-      card's (none, or more than one, matching decides nothing).
+      card's; if that doesn't settle it, the one whose hair colour alone fits the card's (see
+      chara.decide).
 
     A character's series is its first one, in `lang`. If the index has no title for it in
     `lang`, the card is not resolved; the LLM is given that character as the only hint instead.
@@ -104,7 +105,7 @@ def resolve_locally(cards: dict[str, set[Birth]], lang: str,
         undecided_full = False
         picked: list[Candidate] = []
         for birth in births:
-            c = chara.decide(cands, birth)
+            c = chara.decide(cands, birth, chara.card_hair(key))
             if c is None or not c.series:
                 undecided_full = True
             elif c.series_native:

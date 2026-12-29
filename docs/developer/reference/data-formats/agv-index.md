@@ -8,3 +8,5 @@ refreshed when those tasks run with *Hints Language* set to anything but `no`. A
 `[names, series ids, score]`, optionally followed by `birthMonth` and `birthDay` (integers, month 1-12 and day
 1-31): `[names, series ids, score, 9, 28]`. Both may be left out, and `null` stands for an unknown one
 (`[names, series ids, score, null, 28]`). The format version stays 1.
+
+The optional top-level `hair` object maps a `chars` position (as a string) to the character's usual hair colour: `{"0": "brown"}`. The colours are `black`, `blonde`, `blue`, `brown`, `green`, `grey`, `orange`, `purple`, `red`, `white`, `pink`, `maroon` and `teal`. See [hair colours](gacha-index.md#hair-colours) for how they are used.

@@ -42,6 +42,10 @@ Every language's text and every alias is searchable whatever the hint language.
   unknown. A value that isn't an integer is ignored. The format version stays 1.
 - `aliases` should include the native-script name (cards usually carry Japanese names).
 
+## Hair colours
+
+A `chars` entry may have `hair`, the character's usual hair colour: `black`, `blonde`, `blue`, `brown`, `green`, `grey`, `orange`, `purple`, `red`, `white`, `pink`, `maroon` or `teal`. The format version stays 1. These are coarser than the colour names in a card's key, so each matches several (`INDEX_COLOR_MATCHES` in `cards/chara/hair_color.py`). The hint shows it (`"Last, First (Series) [brown hair]"`), candidates whose colour can't be the card's are listed after the others, and **Resolve Locally** takes the one candidate whose colour fits when all the others have a known colour that doesn't.
+
 ## How it is used
 
 Group Characters' **Resolve Locally** compares a card's `birthMonth` / `birthDay` with these fields to pick one of

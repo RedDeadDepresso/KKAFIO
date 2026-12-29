@@ -11,11 +11,12 @@ from dataclasses import replace
 from itertools import zip_longest
 
 from kkafio.cards.chara import key_norm
+from kkafio.cards.chara.hair_color import UNKNOWN, hair_conflicts
 from kkafio.indices import gacha, agv
 from kkafio.indices.agv import DOMINANCE, MAX_HINTS, Candidate
 
 __all__ = ["Candidate", "MAX_HINTS", "RESOLVE_CANDIDATES", "available", "supports", "refresh", "lookup", "lookup_ex",
-           "decide", "narrow", "hints", "canonical_series"]
+           "card_hair", "decide", "narrow", "hints", "canonical_series"]
 
 SINGLE_NAME_MAX_FAMILIES = 3   # hints() drops a one-name-part match that fits this many franchises or more
 RESOLVE_CANDIDATES = 50      # how many index matches Resolve Locally weighs (the LLM hints only show 5)
@@ -41,32 +42,48 @@ def _dominant(cands: list[Candidate]) -> bool:
     return bool(cands) and (len(cands) == 1 or cands[0].score >= DOMINANCE * max(cands[1].score, 1))
 
 
+def card_hair(key: str) -> str:
+    """The hair colour name of a key_of() string ("" if it has none)."""
+    hair = key_norm.split_key(key)[4]
+    return hair.removesuffix(" hair") if hair.endswith(" hair") else ""
+
+
+def _fill(kept: Candidate, other: Candidate) -> Candidate:
+    """`kept` with what only `other`, the same character listed again, knows."""
+    if kept.birth_month is None and other.birth_month is not None:
+        kept = replace(kept, birth_month=other.birth_month, birth_day=other.birth_day)
+    if not kept.hair and other.hair:
+        kept = replace(kept, hair=other.hair)
+    return kept
+
+
 def _lookup_exact(key: str, lang: str | None, limit: int) -> list[Candidate]:
     lists = [list(gacha.lookup(key, lang, limit)), list(agv.lookup(key, lang, limit))]
     ordered: list[Candidate] = [lst.pop(0) for lst in lists if _dominant(lst)]
     ordered += [c for pair in zip_longest(*lists) for c in pair if c is not None]
     out: list[Candidate] = []
-    where: dict[str, int] = {}
+    where: dict[tuple[str, tuple[str, ...]], int] = {}
     for cand in ordered:
-        k = cand.hint.casefold()
+        k = (cand.name.casefold(), tuple(s.casefold() for s in cand.series[:1]))
         if k not in where:
             where[k] = len(out)
             out.append(cand)
-        elif out[where[k]].birth_month is None and cand.birth_month is not None:
-            # the same character from the other index: keep the birthday if only that one has it
-            out[where[k]] = replace(out[where[k]], birth_month=cand.birth_month, birth_day=cand.birth_day)
+        else:
+            out[where[k]] = _fill(out[where[k]], cand)    # the same character from the other index
     return out
 
 
 def _dedupe_series(cands: list[Candidate]) -> list[Candidate]:
     """Same name + same franchise listed once (Blue Archive / Blue Archive The Animation ...)."""
     out: list[Candidate] = []
-    seen: set[tuple[str, str]] = set()
+    where: dict[tuple[str, str], int] = {}
     for c in cands:
         k = (norm_name(c), _family(c))
-        if k not in seen:
-            seen.add(k)
+        if k not in where:
+            where[k] = len(out)
             out.append(c)
+        else:
+            out[where[k]] = _fill(out[where[k]], c)
     return out
 
 
@@ -163,6 +180,9 @@ def lookup_ex(key: str, lang: str | None = None, limit: int = MAX_HINTS, fallbac
     candidate there is taken as the character. fallback=True also tries key_norm's cleaned
     variants and the fuzzy matches, which is only good enough to give the LLM hints."""
     prior = key_norm.franchise_prior(key)
+    hair = card_hair(key)
+    # with a hair colour to sort by, look further than `limit` so a match isn't cut off first
+    wanted, limit = limit, max(limit, RESOLVE_CANDIDATES) if hair else limit
     out, kind = _lookup_exact(key, lang, limit), "exact"
     if fallback and not out:
         for variant in key_norm.name_variants(key):
@@ -178,8 +198,10 @@ def lookup_ex(key: str, lang: str | None = None, limit: int = MAX_HINTS, fallbac
                 break
     if not out:
         return (), ""
-    out = _dedupe_series(_prefer(out, prior))
-    return tuple(out[:limit]), kind
+    out = _dedupe_series(out)
+    if hair:        # stable: the index order stays among candidates the colour doesn't tell apart
+        out = sorted(out, key=lambda c: hair_conflicts(hair, c.hair))
+    return tuple(_prefer(out, prior)[:wanted]), kind
 
 
 def lookup(key: str, lang: str | None = None, limit: int = MAX_HINTS, fallback: bool = False
@@ -187,7 +209,8 @@ def lookup(key: str, lang: str | None = None, limit: int = MAX_HINTS, fallback: 
     """Up to `limit` (MAX_HINTS) candidates for a key_of() string, names and series in `lang`.
 
     Candidates from the franchise the key names (Arknights, FGO, KKUTS = Umamusume, ...) are
-    listed first. fallback: see lookup_ex.
+    listed first, then those whose hair colour can be the card's before those whose colour can't.
+    fallback: see lookup_ex.
 
     The two indexes' scores are not comparable, so they are merged rather than sorted: an
     index whose best candidate clearly dominates its own others goes first (gacha before
@@ -198,15 +221,25 @@ def lookup(key: str, lang: str | None = None, limit: int = MAX_HINTS, fallback: 
     return lookup_ex(key, lang, limit, fallback)[0]
 
 
-def decide(cands, birth: tuple[int | None, int | None]) -> Candidate | None:
+def decide(cands, birth: tuple[int | None, int | None], hair: str = "") -> Candidate | None:
     """The one candidate that is the card's character, or None if it can't be told.
 
     A single candidate is the character whatever the birthday; among several it is the one whose
-    birthMonth and birthDay are the card's (none, or more than one, matching decides nothing)."""
+    birthMonth and birthDay are the card's.
+
+    If the birthday doesn't settle it (none or several match), the card's hair colour may: it
+    picks a candidate only if that one's colour fits and every other one has a known colour that
+    doesn't (one without a colour could be the character). Not tried when the candidate list is
+    full, as there may be more that weren't listed."""
     if len(cands) == 1:
         return cands[0]
     matched = [c for c in cands if birth[0] is not None and birth == (c.birth_month, c.birth_day)]
-    return matched[0] if len(matched) == 1 else None
+    if len(matched) == 1:
+        return matched[0]
+    if hair in ("", UNKNOWN) or (not matched and len(cands) >= RESOLVE_CANDIDATES):
+        return None
+    possible = [c for c in (matched or cands) if not hair_conflicts(hair, c.hair)]
+    return possible[0] if len(possible) == 1 and possible[0].hair else None
 
 
 def narrow(key: str, births, lang: str | None = None) -> list[Candidate]:
@@ -215,7 +248,7 @@ def narrow(key: str, births, lang: str | None = None) -> list[Candidate]:
     cands = lookup(key, lang, limit=RESOLVE_CANDIDATES)
     out: list[Candidate] = []
     for birth in births:
-        c = decide(cands, birth) if cands else None
+        c = decide(cands, birth, card_hair(key)) if cands else None
         if c is None:
             return []
         if c not in out:

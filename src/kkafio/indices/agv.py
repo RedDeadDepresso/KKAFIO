@@ -79,11 +79,13 @@ class Candidate:
     birth_day: int | None = None     # optional: 1-31, when the index has it
     series_native: bool = True       # False: the first series has no title in the requested language
                                      # (`series` then holds its fallback-language title)
+    hair: str = ""                   # optional: usual hair colour (hair_color.INDEX_COLOR_MATCHES)
 
     @property
     def hint(self) -> str:
-        """The candidate as one line for the LLM: "Tohsaka, Rin (Fate/stay night)"."""
-        return f"{self.name} ({self.series[0]})" if self.series else self.name
+        """The candidate as one line for the LLM: "Tohsaka, Rin (Fate/stay night) [brown hair]"."""
+        hint = f"{self.name} ({self.series[0]})" if self.series else self.name
+        return f"{hint} [{self.hair} hair]" if self.hair else hint
 
 
 def optional_int(value) -> int | None:
@@ -135,7 +137,7 @@ def lookup(key: str, lang: str | None = None, limit: int = MAX_HINTS) -> tuple[C
                 dict(zip(idx["langs"], idx["series"][series_ids[0]])).get(lang or DEFAULT_LANGUAGE))
             seen[ci] = Candidate(name, l, fi,
                                  tuple(_text(idx, idx["series"][i], lang) for i in series_ids), score,
-                                 month, day, native)
+                                 month, day, native, idx.get("hair", {}).get(str(ci), ""))
     return tuple(sorted(seen.values(), key=lambda c: -c.score)[:limit])
 
 

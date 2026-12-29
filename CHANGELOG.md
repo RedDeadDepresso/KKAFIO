@@ -4,6 +4,7 @@
 
 ### Added
 
+- **Group Characters / Rename Characters** — the character indexes now carry hair colours (from the Anime Characters Database). A hint ends in the character's usual colour (`"Tohsaka, Rin (Fate/stay night) [brown hair]"`), hints whose colour can be the card's are listed first, and **Resolve Locally** uses the colour to decide between namesakes when the birthday doesn't. The built-in prompts explain the new hint format; a saved **Custom Prompt** is not changed.
 - **Review Similar Cards** has **Scene**, **Character** and **Outfit** tabs, and a new **Same or similar character** mode for characters, now the default for new settings.
 
 ### Changed

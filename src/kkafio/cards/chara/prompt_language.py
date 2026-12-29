@@ -57,6 +57,7 @@ use the one that fits the personality and hair colour, and ignore the list if no
 Rules:
 - Use the official title of the series.
 - If a character appears in multiple series, use the one they are most associated with.
+- A hint may end in a hair colour such as "[brown hair]": the character's usual colour. Compare it with the card's hair_color; cards are often recoloured, so a difference alone does not rule a hint out.
 - Some characters may be VTubers (virtual YouTubers). Use "VTubers" as the series for them.
 - If you use a hint whose series is not in English, translate it into English.
 - Use the personality and hair colour as additional hints to identify the character.
@@ -95,6 +96,7 @@ Rules:
   matches and can be wrong: use the one that fits the personality and hair colour (take
   its name from it), and ignore the list if none does. Do not repeat "hints" in
   your answer.
+- A hint may end in a hair colour such as "[brown hair]": the character's usual colour. Compare it with the card's hair_color; cards are often recoloured, so a difference alone does not rule a hint out.
 - Some characters may be VTubers (virtual YouTubers); their hints are written with the series
   "VTubers". Use the name from the hint.
 - If you use a hint whose name is not in English, translate it into English.
@@ -126,6 +128,7 @@ Rules:
 - Use the official {language} title of the series (the one used in official {language} releases). \
 If it has none, translate or transliterate its original title into {language}.
 - If a character appears in multiple series, use the one they are most associated with.
+- A hint may end in a hair colour such as "[brown hair]": the character's usual colour. Compare it with the card's hair_color; cards are often recoloured, so a difference alone does not rule a hint out.
 - Some characters may be VTubers (virtual YouTubers). Use "VTubers" as the series for them \
 (exactly this English word, whatever the language).
 - If you use a hint whose series is not in {language}, translate it into {language}.
@@ -164,6 +167,7 @@ Rules:
   matches and can be wrong: use the one that fits the personality and hair colour (take
   its name from it), and ignore the list if none does. Do not repeat "hints" in
   your answer.
+- A hint may end in a hair colour such as "[brown hair]": the character's usual colour. Compare it with the card's hair_color; cards are often recoloured, so a difference alone does not rule a hint out.
 - Some characters may be VTubers (virtual YouTubers); their hints are written with the series
   "VTubers". Use the name from the hint.
 - If you use a hint whose name is not in {language}, translate it into {language}.
