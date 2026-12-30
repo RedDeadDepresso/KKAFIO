@@ -594,6 +594,7 @@
      "attrs": {
       "chara_dir_str": "<ROOT>/work",
       "include_subfolders": false,
+      "llm_batch_size": 100,
       "llm_website_url": "https://claude.ai/",
       "open_llm_website": true,
       "output_language": "en_us",
@@ -670,6 +671,7 @@
     {
      "attrs": {
       "chara_dir_str": "<ROOT>/work",
+      "llm_batch_size": 100,
       "llm_website_url": "https://claude.ai/",
       "open_llm_website": true,
       "output_language": "en_us",
@@ -942,6 +944,7 @@
     {
      "attrs": {
       "chara_dir_str": "<ROOT>/work",
+      "llm_batch_size": 100,
       "llm_website_url": "https://claude.ai/",
       "open_llm_website": true,
       "output_language": "en_us",
@@ -1022,6 +1025,7 @@
      "attrs": {
       "chara_dir_str": "<ROOT>/work",
       "include_subfolders": false,
+      "llm_batch_size": 100,
       "llm_website_url": "https://claude.ai/",
       "open_llm_website": true,
       "output_language": "en_us",

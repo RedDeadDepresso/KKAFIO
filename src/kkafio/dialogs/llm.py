@@ -15,8 +15,10 @@ this process is killed — no child process or Job Object is involved.
 On macOS/Linux falls back to a terminal prompt.
 """
 
+import json
 import sys
 import webbrowser
+from collections.abc import Callable
 from urllib.parse import urlparse
 
 from kkafio.core.i18n import t
@@ -61,6 +63,51 @@ def llm_dialog(title: str, prompt_text: str) -> str:
         except Exception:
             return _terminal_dialog(title, prompt_text)
     return _terminal_dialog(title, prompt_text)
+
+
+def _parse_reply(reply: str) -> dict | None:
+    """The JSON object in a pasted reply (markdown fences tolerated), or None."""
+    clean = reply.strip()
+    if clean.startswith("```"):
+        clean = "\n".join(clean.splitlines()[1:])
+    if clean.endswith("```"):
+        clean = "\n".join(clean.splitlines()[:-1])
+    try:
+        data = json.loads(clean)
+    except json.JSONDecodeError:
+        return None
+    return data if isinstance(data, dict) else None
+
+
+def ask_in_batches(tag: str, title: str, prompt: str, json_str: str, batch_size: int,
+                   apply: Callable[[dict], None]) -> bool:
+    """Send the JSON object `json_str` to the LLM, `batch_size` entries per dialog (0: all at
+    once), and hand each reply to `apply` as soon as it is pasted.
+
+    A reply that isn't a JSON object (for example a cut-off one) shows the same batch again.
+    Cancelling stops asking; what was already applied stays. False if nothing was answered.
+    """
+    items = list(json.loads(json_str).items())
+    size = batch_size if batch_size > 0 else max(len(items), 1)
+    batches = [dict(items[i:i + size]) for i in range(0, len(items), size)]
+    for number, batch in enumerate(batches, 1):
+        heading = title if len(batches) == 1 else f"{title} ({number}/{len(batches)})"
+        text = prompt.rstrip("\n") + "\n" + json.dumps(batch, indent=4, ensure_ascii=False)
+        data = None
+        while data is None:
+            reply = llm_dialog(heading, text)
+            if not reply or not reply.strip():
+                if number == 1:
+                    logger.warning(tag, "Dialog cancelled or empty response — no answer to apply.")
+                    return False
+                logger.warning(tag, f"Dialog cancelled — {number - 1} of {len(batches)} batch(es) "
+                                    f"were answered and applied.")
+                return True
+            data = _parse_reply(reply)
+            if data is None:
+                logger.warning(tag, "The pasted text is not a JSON object — showing this batch again.")
+        apply(data)
+    return True
 
 
 def _ctk_dialog(title: str, prompt_text: str) -> str:

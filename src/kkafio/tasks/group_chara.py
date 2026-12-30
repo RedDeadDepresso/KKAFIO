@@ -29,7 +29,7 @@ from typing import Optional, Sequence
 
 from kkloader import KoikatuCharaData
 
-from kkafio.tasks.base_task import BaseTask, DEFAULT_LLM_WEBSITE_URL, resolve_chara_dirs
+from kkafio.tasks.base_task import BaseTask, DEFAULT_LLM_WEBSITE_URL, DEFAULT_LLM_BATCH_SIZE, resolve_chara_dirs
 from kkafio.cards.cache_io import file_fp
 from kkafio.cards.chara.chara_key import chara_info, key_of
 from kkafio.cards.chara.chara_info_cache import CharaInfoCache
@@ -414,6 +414,7 @@ class GroupChara(BaseTask):
         self.resolve_locally     : bool = cfg.get("ResolveLocally", True)
         self.use_llm             : bool = cfg.get("UseLlm", True)
         self.use_index_hints     : bool = cfg.get("UseIndexHints", True)
+        self.llm_batch_size      : int  = int(cfg.get("LlmBatchSize", DEFAULT_LLM_BATCH_SIZE))
         self.open_llm_website : bool = cfg.get("OpenLlmWebsite", True)
         self.llm_website_url  : str  = cfg.get("LlmWebsiteUrl", "") or DEFAULT_LLM_WEBSITE_URL
 
@@ -476,17 +477,21 @@ class GroupChara(BaseTask):
 
         json_str, members = collapse_for_llm(json_str)
 
-        prompt_text = prompt.rstrip("\n") + "\n" + json_str
+        def apply(answers: dict) -> None:
+            # `local` goes along every time: with Include Subfolders, a card already moved by
+            # it is scanned again and must not follow the LLM's answer for the same key.
+            response = expand_llm_response(json.dumps(answers, ensure_ascii=False), members)
+            process(folders, response, include_subfolders=self.include_subfolders,
+                    use_cache=self.use_cache, series_language=output_lang if hints else None,
+                    local=local)
 
-        from kkafio.dialogs.llm import llm_dialog, open_llm_website
+        if local:                                   # these don't wait for the LLM
+            process(folders, "{}", include_subfolders=self.include_subfolders,
+                    use_cache=self.use_cache, local=local)
+
+        from kkafio.dialogs.llm import ask_in_batches, open_llm_website
         if self.open_llm_website:
             open_llm_website(TAG, self.llm_website_url)
-        response = llm_dialog(t("dialog.llm.group_title"), prompt_text)
-        if not response or not response.strip():
-            logger.warning(TAG, "Dialog cancelled or empty response — nothing to do.")
-            return False
-        response = expand_llm_response(response, members)
-
-        process(folders, response, include_subfolders=self.include_subfolders,
-                use_cache=self.use_cache, series_language=output_lang if hints else None, local=local)
-        return True
+        answered = ask_in_batches(TAG, t("dialog.llm.group_title"), prompt, json_str,
+                                  self.llm_batch_size, apply)
+        return answered or bool(local)

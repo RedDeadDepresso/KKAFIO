@@ -70,6 +70,14 @@ def _pause_if_context_menu(args: argparse.Namespace) -> None:
         input("\nPress Enter to close...")
 
 
+def _batch_size(value: str) -> int:
+    """A whole number from 0 up."""
+    number = int(value)
+    if number < 0:
+        raise argparse.ArgumentTypeError("must be 0 or more")
+    return number
+
+
 def _output_language_choices() -> list[str]:
     from kkafio.cards.chara.output_language import choices
     return choices()
@@ -698,6 +706,9 @@ TASK_SPECS: tuple[TaskSpec, ...] = (
                    help="Give the LLM candidate characters from the character indexes and normalise "
                         "the series names in its answer (default: on)",
                    off_help="Ask the LLM without index hints"),
+            Value("--llm-batch-size", key="LlmBatchSize", type=_batch_size, metavar="N", default=None,
+                  help="Characters per LLM dialog; it opens again until all are covered "
+                       "(0: all in one; default: 100)"),
             Toggle("open-llm-website", key="OpenLlmWebsite",
                    help="Open the LLM website in your browser before the dialog appears (default: on)",
                    off_help="Don't open the LLM website"),
@@ -764,6 +775,9 @@ TASK_SPECS: tuple[TaskSpec, ...] = (
                    help="Give the LLM candidate characters from the character indexes and normalise "
                         "the series names in its answer (default: on)",
                    off_help="Ask the LLM without index hints"),
+            Value("--llm-batch-size", key="LlmBatchSize", type=_batch_size, metavar="N", default=None,
+                  help="Characters per LLM dialog; it opens again until all are covered "
+                       "(0: all in one; default: 100)"),
             Toggle("open-llm-website", key="OpenLlmWebsite",
                    help="Open the LLM website in your browser before the dialog appears (default: on)",
                    off_help="Don't open the LLM website"),

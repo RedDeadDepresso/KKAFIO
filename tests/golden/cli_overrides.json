@@ -4278,6 +4278,7 @@
      "attrs": {
       "chara_dir_str": "/cfg/chara",
       "include_subfolders": true,
+      "llm_batch_size": 100,
       "llm_website_url": "https://claude.ai/",
       "open_llm_website": true,
       "output_language": "en_us",
@@ -4313,6 +4314,7 @@
      "attrs": {
       "chara_dir_str": "/cfg/chara",
       "include_subfolders": true,
+      "llm_batch_size": 100,
       "llm_website_url": "https://claude.ai/",
       "open_llm_website": true,
       "output_language": "en_us",
@@ -4336,6 +4338,21 @@
   },
   "world": "configured"
  },
+ "configured: group-chara --llm-batch-size=<blank>": {
+  "argv": [
+   "group-chara",
+   "--llm-batch-size",
+   ""
+  ],
+  "result": {
+   "events": [],
+   "outcome": {
+    "error": null,
+    "exit": 2
+   }
+  },
+  "world": "configured"
+ },
  "configured: group-chara --llm-website-url=<blank>": {
   "argv": [
    "group-chara",
@@ -4348,6 +4365,7 @@
      "attrs": {
       "chara_dir_str": "/cfg/chara",
       "include_subfolders": true,
+      "llm_batch_size": 100,
       "llm_website_url": "https://claude.ai/",
       "open_llm_website": true,
       "output_language": "en_us",
@@ -4385,35 +4403,17 @@
    "--resolve-locally",
    "--llm",
    "--index-hints",
+   "--llm-batch-size",
+   "S_llm_batch_size",
    "--open-llm-website",
    "--llm-website-url",
    "S_llm_website_url"
   ],
   "result": {
-   "events": [
-    {
-     "attrs": {
-      "chara_dir_str": "S_chara_dir",
-      "include_subfolders": true,
-      "llm_website_url": "S_llm_website_url",
-      "open_llm_website": true,
-      "output_language": "en_us",
-      "resolve_locally": true,
-      "use_cache": true,
-      "use_custom_prompt": true,
-      "use_index_hints": true,
-      "use_llm": true
-     },
-     "class": "GroupChara",
-     "enabled": true,
-     "kind": "task",
-     "run_kwargs": {},
-     "task": "GroupChara"
-    }
-   ],
+   "events": [],
    "outcome": {
     "error": null,
-    "exit": null
+    "exit": 2
    }
   },
   "world": "configured"
@@ -4432,35 +4432,17 @@
    "--no-resolve-locally",
    "--no-llm",
    "--no-index-hints",
+   "--llm-batch-size",
+   "S_llm_batch_size",
    "--no-open-llm-website",
    "--llm-website-url",
    "S_llm_website_url"
   ],
   "result": {
-   "events": [
-    {
-     "attrs": {
-      "chara_dir_str": "S_chara_dir",
-      "include_subfolders": true,
-      "llm_website_url": "S_llm_website_url",
-      "open_llm_website": false,
-      "output_language": "zh_tw",
-      "resolve_locally": false,
-      "use_cache": false,
-      "use_custom_prompt": false,
-      "use_index_hints": false,
-      "use_llm": false
-     },
-     "class": "GroupChara",
-     "enabled": true,
-     "kind": "task",
-     "run_kwargs": {},
-     "task": "GroupChara"
-    }
-   ],
+   "events": [],
    "outcome": {
     "error": null,
-    "exit": null
+    "exit": 2
    }
   },
   "world": "configured"
@@ -5369,6 +5351,7 @@
     {
      "attrs": {
       "chara_dir_str": "/cfg/chara",
+      "llm_batch_size": 100,
       "llm_website_url": "https://claude.ai/",
       "open_llm_website": true,
       "output_language": "en_us",
@@ -5406,6 +5389,7 @@
     {
      "attrs": {
       "chara_dir_str": "/cfg/chara",
+      "llm_batch_size": 100,
       "llm_website_url": "https://claude.ai/",
       "open_llm_website": true,
       "output_language": "en_us",
@@ -5432,6 +5416,21 @@
   },
   "world": "configured"
  },
+ "configured: rename-chara --llm-batch-size=<blank>": {
+  "argv": [
+   "rename-chara",
+   "--llm-batch-size",
+   ""
+  ],
+  "result": {
+   "events": [],
+   "outcome": {
+    "error": null,
+    "exit": 2
+   }
+  },
+  "world": "configured"
+ },
  "configured: rename-chara --llm-website-url=<blank>": {
   "argv": [
    "rename-chara",
@@ -5443,6 +5442,7 @@
     {
      "attrs": {
       "chara_dir_str": "/cfg/chara",
+      "llm_batch_size": 100,
       "llm_website_url": "https://claude.ai/",
       "open_llm_website": true,
       "output_language": "en_us",
@@ -5485,37 +5485,17 @@
    "--resolve-locally",
    "--llm",
    "--index-hints",
+   "--llm-batch-size",
+   "S_llm_batch_size",
    "--open-llm-website",
    "--llm-website-url",
    "S_llm_website_url"
   ],
   "result": {
-   "events": [
-    {
-     "attrs": {
-      "chara_dir_str": "S_chara_dir",
-      "llm_website_url": "S_llm_website_url",
-      "open_llm_website": true,
-      "output_language": "en_us",
-      "rename_files": true,
-      "resolve_locally": true,
-      "skip_already_renamed": true,
-      "update_metadata": true,
-      "use_cache": true,
-      "use_custom_prompt": true,
-      "use_index_hints": true,
-      "use_llm": true
-     },
-     "class": "RenameChara",
-     "enabled": true,
-     "kind": "task",
-     "run_kwargs": {},
-     "task": "RenameChara"
-    }
-   ],
+   "events": [],
    "outcome": {
     "error": null,
-    "exit": null
+    "exit": 2
    }
   },
   "world": "configured"
@@ -5536,37 +5516,17 @@
    "--no-resolve-locally",
    "--no-llm",
    "--no-index-hints",
+   "--llm-batch-size",
+   "S_llm_batch_size",
    "--no-open-llm-website",
    "--llm-website-url",
    "S_llm_website_url"
   ],
   "result": {
-   "events": [
-    {
-     "attrs": {
-      "chara_dir_str": "S_chara_dir",
-      "llm_website_url": "S_llm_website_url",
-      "open_llm_website": false,
-      "output_language": "zh_tw",
-      "rename_files": false,
-      "resolve_locally": false,
-      "skip_already_renamed": false,
-      "update_metadata": false,
-      "use_cache": false,
-      "use_custom_prompt": false,
-      "use_index_hints": false,
-      "use_llm": false
-     },
-     "class": "RenameChara",
-     "enabled": true,
-     "kind": "task",
-     "run_kwargs": {},
-     "task": "RenameChara"
-    }
-   ],
+   "events": [],
    "outcome": {
     "error": null,
-    "exit": null
+    "exit": 2
    }
   },
   "world": "configured"
@@ -13995,6 +13955,7 @@
      "attrs": {
       "chara_dir_str": "",
       "include_subfolders": false,
+      "llm_batch_size": 100,
       "llm_website_url": "https://claude.ai/",
       "open_llm_website": true,
       "output_language": "en_us",
@@ -14030,6 +13991,7 @@
      "attrs": {
       "chara_dir_str": "",
       "include_subfolders": false,
+      "llm_batch_size": 100,
       "llm_website_url": "https://claude.ai/",
       "open_llm_website": true,
       "output_language": "en_us",
@@ -14065,6 +14027,7 @@
      "attrs": {
       "chara_dir_str": "S_chara_dir",
       "include_subfolders": false,
+      "llm_batch_size": 100,
       "llm_website_url": "https://claude.ai/",
       "open_llm_website": true,
       "output_language": "en_us",
@@ -14099,6 +14062,7 @@
      "attrs": {
       "chara_dir_str": "",
       "include_subfolders": false,
+      "llm_batch_size": 100,
       "llm_website_url": "https://claude.ai/",
       "open_llm_website": true,
       "output_language": "en_us",
@@ -14133,6 +14097,7 @@
      "attrs": {
       "chara_dir_str": "",
       "include_subfolders": true,
+      "llm_batch_size": 100,
       "llm_website_url": "https://claude.ai/",
       "open_llm_website": true,
       "output_language": "en_us",
@@ -14167,6 +14132,7 @@
      "attrs": {
       "chara_dir_str": "",
       "include_subfolders": false,
+      "llm_batch_size": 100,
       "llm_website_url": "https://claude.ai/",
       "open_llm_website": true,
       "output_language": "en_us",
@@ -14202,6 +14168,7 @@
      "attrs": {
       "chara_dir_str": "S_chara_dir",
       "include_subfolders": false,
+      "llm_batch_size": 100,
       "llm_website_url": "https://claude.ai/",
       "open_llm_website": true,
       "output_language": "en_us",
@@ -14236,6 +14203,7 @@
      "attrs": {
       "chara_dir_str": "",
       "include_subfolders": false,
+      "llm_batch_size": 100,
       "llm_website_url": "https://claude.ai/",
       "open_llm_website": true,
       "output_language": "en_us",
@@ -14259,6 +14227,36 @@
   },
   "world": "default"
  },
+ "group-chara --llm-batch-size=<blank>": {
+  "argv": [
+   "group-chara",
+   "--llm-batch-size",
+   ""
+  ],
+  "result": {
+   "events": [],
+   "outcome": {
+    "error": null,
+    "exit": 2
+   }
+  },
+  "world": "default"
+ },
+ "group-chara --llm-batch-size=S_llm_batch_size": {
+  "argv": [
+   "group-chara",
+   "--llm-batch-size",
+   "S_llm_batch_size"
+  ],
+  "result": {
+   "events": [],
+   "outcome": {
+    "error": null,
+    "exit": 2
+   }
+  },
+  "world": "default"
+ },
  "group-chara --llm-website-url=<blank>": {
   "argv": [
    "group-chara",
@@ -14271,6 +14269,7 @@
      "attrs": {
       "chara_dir_str": "",
       "include_subfolders": false,
+      "llm_batch_size": 100,
       "llm_website_url": "https://claude.ai/",
       "open_llm_website": true,
       "output_language": "en_us",
@@ -14306,6 +14305,7 @@
      "attrs": {
       "chara_dir_str": "",
       "include_subfolders": false,
+      "llm_batch_size": 100,
       "llm_website_url": "S_llm_website_url",
       "open_llm_website": true,
       "output_language": "en_us",
@@ -14340,6 +14340,7 @@
      "attrs": {
       "chara_dir_str": "",
       "include_subfolders": false,
+      "llm_batch_size": 100,
       "llm_website_url": "https://claude.ai/",
       "open_llm_website": true,
       "output_language": "en_us",
@@ -14374,6 +14375,7 @@
      "attrs": {
       "chara_dir_str": "",
       "include_subfolders": false,
+      "llm_batch_size": 100,
       "llm_website_url": "https://claude.ai/",
       "open_llm_website": true,
       "output_language": "en_us",
@@ -14408,6 +14410,7 @@
      "attrs": {
       "chara_dir_str": "",
       "include_subfolders": false,
+      "llm_batch_size": 100,
       "llm_website_url": "https://claude.ai/",
       "open_llm_website": false,
       "output_language": "en_us",
@@ -14442,6 +14445,7 @@
      "attrs": {
       "chara_dir_str": "",
       "include_subfolders": false,
+      "llm_batch_size": 100,
       "llm_website_url": "https://claude.ai/",
       "open_llm_website": true,
       "output_language": "en_us",
@@ -14476,6 +14480,7 @@
      "attrs": {
       "chara_dir_str": "",
       "include_subfolders": false,
+      "llm_batch_size": 100,
       "llm_website_url": "https://claude.ai/",
       "open_llm_website": true,
       "output_language": "en_us",
@@ -14510,6 +14515,7 @@
      "attrs": {
       "chara_dir_str": "",
       "include_subfolders": false,
+      "llm_batch_size": 100,
       "llm_website_url": "https://claude.ai/",
       "open_llm_website": true,
       "output_language": "en_us",
@@ -14544,6 +14550,7 @@
      "attrs": {
       "chara_dir_str": "",
       "include_subfolders": false,
+      "llm_batch_size": 100,
       "llm_website_url": "https://claude.ai/",
       "open_llm_website": true,
       "output_language": "en_us",
@@ -14579,6 +14586,7 @@
      "attrs": {
       "chara_dir_str": "",
       "include_subfolders": false,
+      "llm_batch_size": 100,
       "llm_website_url": "https://claude.ai/",
       "open_llm_website": true,
       "output_language": "en_us",
@@ -14614,6 +14622,7 @@
      "attrs": {
       "chara_dir_str": "",
       "include_subfolders": false,
+      "llm_batch_size": 100,
       "llm_website_url": "https://claude.ai/",
       "open_llm_website": true,
       "output_language": "ja_jp",
@@ -14649,6 +14658,7 @@
      "attrs": {
       "chara_dir_str": "",
       "include_subfolders": false,
+      "llm_batch_size": 100,
       "llm_website_url": "https://claude.ai/",
       "open_llm_website": true,
       "output_language": "ko_kr",
@@ -14684,6 +14694,7 @@
      "attrs": {
       "chara_dir_str": "",
       "include_subfolders": false,
+      "llm_batch_size": 100,
       "llm_website_url": "https://claude.ai/",
       "open_llm_website": true,
       "output_language": "ru_ru",
@@ -14719,6 +14730,7 @@
      "attrs": {
       "chara_dir_str": "",
       "include_subfolders": false,
+      "llm_batch_size": 100,
       "llm_website_url": "https://claude.ai/",
       "open_llm_website": true,
       "output_language": "zh_cn",
@@ -14754,6 +14766,7 @@
      "attrs": {
       "chara_dir_str": "",
       "include_subfolders": false,
+      "llm_batch_size": 100,
       "llm_website_url": "https://claude.ai/",
       "open_llm_website": true,
       "output_language": "zh_tw",
@@ -14788,6 +14801,7 @@
      "attrs": {
       "chara_dir_str": "",
       "include_subfolders": false,
+      "llm_batch_size": 100,
       "llm_website_url": "https://claude.ai/",
       "open_llm_website": true,
       "output_language": "en_us",
@@ -14822,6 +14836,7 @@
      "attrs": {
       "chara_dir_str": "",
       "include_subfolders": false,
+      "llm_batch_size": 100,
       "llm_website_url": "https://claude.ai/",
       "open_llm_website": true,
       "output_language": "en_us",
@@ -14856,6 +14871,7 @@
      "attrs": {
       "chara_dir_str": "",
       "include_subfolders": false,
+      "llm_batch_size": 100,
       "llm_website_url": "https://claude.ai/",
       "open_llm_website": true,
       "output_language": "en_us",
@@ -14891,6 +14907,7 @@
      "attrs": {
       "chara_dir_str": "S_chara_dir",
       "include_subfolders": false,
+      "llm_batch_size": 100,
       "llm_website_url": "https://claude.ai/",
       "open_llm_website": true,
       "output_language": "en_us",
@@ -14928,35 +14945,17 @@
    "--resolve-locally",
    "--llm",
    "--index-hints",
+   "--llm-batch-size",
+   "S_llm_batch_size",
    "--open-llm-website",
    "--llm-website-url",
    "S_llm_website_url"
   ],
   "result": {
-   "events": [
-    {
-     "attrs": {
-      "chara_dir_str": "S_chara_dir",
-      "include_subfolders": true,
-      "llm_website_url": "S_llm_website_url",
-      "open_llm_website": true,
-      "output_language": "en_us",
-      "resolve_locally": true,
-      "use_cache": true,
-      "use_custom_prompt": true,
-      "use_index_hints": true,
-      "use_llm": true
-     },
-     "class": "GroupChara",
-     "enabled": true,
-     "kind": "task",
-     "run_kwargs": {},
-     "task": "GroupChara"
-    }
-   ],
+   "events": [],
    "outcome": {
     "error": null,
-    "exit": null
+    "exit": 2
    }
   },
   "world": "default"
@@ -14975,35 +14974,17 @@
    "--no-resolve-locally",
    "--no-llm",
    "--no-index-hints",
+   "--llm-batch-size",
+   "S_llm_batch_size",
    "--no-open-llm-website",
    "--llm-website-url",
    "S_llm_website_url"
   ],
   "result": {
-   "events": [
-    {
-     "attrs": {
-      "chara_dir_str": "S_chara_dir",
-      "include_subfolders": true,
-      "llm_website_url": "S_llm_website_url",
-      "open_llm_website": false,
-      "output_language": "zh_tw",
-      "resolve_locally": false,
-      "use_cache": false,
-      "use_custom_prompt": false,
-      "use_index_hints": false,
-      "use_llm": false
-     },
-     "class": "GroupChara",
-     "enabled": true,
-     "kind": "task",
-     "run_kwargs": {},
-     "task": "GroupChara"
-    }
-   ],
+   "events": [],
    "outcome": {
     "error": null,
-    "exit": null
+    "exit": 2
    }
   },
   "world": "default"
@@ -18124,6 +18105,7 @@
     {
      "attrs": {
       "chara_dir_str": "",
+      "llm_batch_size": 100,
       "llm_website_url": "https://claude.ai/",
       "open_llm_website": true,
       "output_language": "en_us",
@@ -18161,6 +18143,7 @@
     {
      "attrs": {
       "chara_dir_str": "",
+      "llm_batch_size": 100,
       "llm_website_url": "https://claude.ai/",
       "open_llm_website": true,
       "output_language": "en_us",
@@ -18198,6 +18181,7 @@
     {
      "attrs": {
       "chara_dir_str": "S_chara_dir",
+      "llm_batch_size": 100,
       "llm_website_url": "https://claude.ai/",
       "open_llm_website": true,
       "output_language": "en_us",
@@ -18234,6 +18218,7 @@
     {
      "attrs": {
       "chara_dir_str": "",
+      "llm_batch_size": 100,
       "llm_website_url": "https://claude.ai/",
       "open_llm_website": true,
       "output_language": "en_us",
@@ -18270,6 +18255,7 @@
     {
      "attrs": {
       "chara_dir_str": "",
+      "llm_batch_size": 100,
       "llm_website_url": "https://claude.ai/",
       "open_llm_website": true,
       "output_language": "en_us",
@@ -18307,6 +18293,7 @@
     {
      "attrs": {
       "chara_dir_str": "S_chara_dir",
+      "llm_batch_size": 100,
       "llm_website_url": "https://claude.ai/",
       "open_llm_website": true,
       "output_language": "en_us",
@@ -18343,6 +18330,7 @@
     {
      "attrs": {
       "chara_dir_str": "",
+      "llm_batch_size": 100,
       "llm_website_url": "https://claude.ai/",
       "open_llm_website": true,
       "output_language": "en_us",
@@ -18369,6 +18357,36 @@
   },
   "world": "default"
  },
+ "rename-chara --llm-batch-size=<blank>": {
+  "argv": [
+   "rename-chara",
+   "--llm-batch-size",
+   ""
+  ],
+  "result": {
+   "events": [],
+   "outcome": {
+    "error": null,
+    "exit": 2
+   }
+  },
+  "world": "default"
+ },
+ "rename-chara --llm-batch-size=S_llm_batch_size": {
+  "argv": [
+   "rename-chara",
+   "--llm-batch-size",
+   "S_llm_batch_size"
+  ],
+  "result": {
+   "events": [],
+   "outcome": {
+    "error": null,
+    "exit": 2
+   }
+  },
+  "world": "default"
+ },
  "rename-chara --llm-website-url=<blank>": {
   "argv": [
    "rename-chara",
@@ -18380,6 +18398,7 @@
     {
      "attrs": {
       "chara_dir_str": "",
+      "llm_batch_size": 100,
       "llm_website_url": "https://claude.ai/",
       "open_llm_website": true,
       "output_language": "en_us",
@@ -18417,6 +18436,7 @@
     {
      "attrs": {
       "chara_dir_str": "",
+      "llm_batch_size": 100,
       "llm_website_url": "S_llm_website_url",
       "open_llm_website": true,
       "output_language": "en_us",
@@ -18453,6 +18473,7 @@
     {
      "attrs": {
       "chara_dir_str": "",
+      "llm_batch_size": 100,
       "llm_website_url": "https://claude.ai/",
       "open_llm_website": true,
       "output_language": "en_us",
@@ -18489,6 +18510,7 @@
     {
      "attrs": {
       "chara_dir_str": "",
+      "llm_batch_size": 100,
       "llm_website_url": "https://claude.ai/",
       "open_llm_website": true,
       "output_language": "en_us",
@@ -18525,6 +18547,7 @@
     {
      "attrs": {
       "chara_dir_str": "",
+      "llm_batch_size": 100,
       "llm_website_url": "https://claude.ai/",
       "open_llm_website": false,
       "output_language": "en_us",
@@ -18561,6 +18584,7 @@
     {
      "attrs": {
       "chara_dir_str": "",
+      "llm_batch_size": 100,
       "llm_website_url": "https://claude.ai/",
       "open_llm_website": true,
       "output_language": "en_us",
@@ -18597,6 +18621,7 @@
     {
      "attrs": {
       "chara_dir_str": "",
+      "llm_batch_size": 100,
       "llm_website_url": "https://claude.ai/",
       "open_llm_website": true,
       "output_language": "en_us",
@@ -18633,6 +18658,7 @@
     {
      "attrs": {
       "chara_dir_str": "",
+      "llm_batch_size": 100,
       "llm_website_url": "https://claude.ai/",
       "open_llm_website": true,
       "output_language": "en_us",
@@ -18669,6 +18695,7 @@
     {
      "attrs": {
       "chara_dir_str": "",
+      "llm_batch_size": 100,
       "llm_website_url": "https://claude.ai/",
       "open_llm_website": true,
       "output_language": "en_us",
@@ -18705,6 +18732,7 @@
     {
      "attrs": {
       "chara_dir_str": "",
+      "llm_batch_size": 100,
       "llm_website_url": "https://claude.ai/",
       "open_llm_website": true,
       "output_language": "en_us",
@@ -18741,6 +18769,7 @@
     {
      "attrs": {
       "chara_dir_str": "",
+      "llm_batch_size": 100,
       "llm_website_url": "https://claude.ai/",
       "open_llm_website": true,
       "output_language": "en_us",
@@ -18777,6 +18806,7 @@
     {
      "attrs": {
       "chara_dir_str": "",
+      "llm_batch_size": 100,
       "llm_website_url": "https://claude.ai/",
       "open_llm_website": true,
       "output_language": "en_us",
@@ -18814,6 +18844,7 @@
     {
      "attrs": {
       "chara_dir_str": "",
+      "llm_batch_size": 100,
       "llm_website_url": "https://claude.ai/",
       "open_llm_website": true,
       "output_language": "en_us",
@@ -18851,6 +18882,7 @@
     {
      "attrs": {
       "chara_dir_str": "",
+      "llm_batch_size": 100,
       "llm_website_url": "https://claude.ai/",
       "open_llm_website": true,
       "output_language": "ja_jp",
@@ -18888,6 +18920,7 @@
     {
      "attrs": {
       "chara_dir_str": "",
+      "llm_batch_size": 100,
       "llm_website_url": "https://claude.ai/",
       "open_llm_website": true,
       "output_language": "ko_kr",
@@ -18925,6 +18958,7 @@
     {
      "attrs": {
       "chara_dir_str": "",
+      "llm_batch_size": 100,
       "llm_website_url": "https://claude.ai/",
       "open_llm_website": true,
       "output_language": "ru_ru",
@@ -18962,6 +18996,7 @@
     {
      "attrs": {
       "chara_dir_str": "",
+      "llm_batch_size": 100,
       "llm_website_url": "https://claude.ai/",
       "open_llm_website": true,
       "output_language": "zh_cn",
@@ -18999,6 +19034,7 @@
     {
      "attrs": {
       "chara_dir_str": "",
+      "llm_batch_size": 100,
       "llm_website_url": "https://claude.ai/",
       "open_llm_website": true,
       "output_language": "zh_tw",
@@ -19035,6 +19071,7 @@
     {
      "attrs": {
       "chara_dir_str": "",
+      "llm_batch_size": 100,
       "llm_website_url": "https://claude.ai/",
       "open_llm_website": true,
       "output_language": "en_us",
@@ -19071,6 +19108,7 @@
     {
      "attrs": {
       "chara_dir_str": "",
+      "llm_batch_size": 100,
       "llm_website_url": "https://claude.ai/",
       "open_llm_website": true,
       "output_language": "en_us",
@@ -19107,6 +19145,7 @@
     {
      "attrs": {
       "chara_dir_str": "",
+      "llm_batch_size": 100,
       "llm_website_url": "https://claude.ai/",
       "open_llm_website": true,
       "output_language": "en_us",
@@ -19143,6 +19182,7 @@
     {
      "attrs": {
       "chara_dir_str": "",
+      "llm_batch_size": 100,
       "llm_website_url": "https://claude.ai/",
       "open_llm_website": true,
       "output_language": "en_us",
@@ -19179,6 +19219,7 @@
     {
      "attrs": {
       "chara_dir_str": "",
+      "llm_batch_size": 100,
       "llm_website_url": "https://claude.ai/",
       "open_llm_website": true,
       "output_language": "en_us",
@@ -19215,6 +19256,7 @@
     {
      "attrs": {
       "chara_dir_str": "",
+      "llm_batch_size": 100,
       "llm_website_url": "https://claude.ai/",
       "open_llm_website": true,
       "output_language": "en_us",
@@ -19252,6 +19294,7 @@
     {
      "attrs": {
       "chara_dir_str": "S_chara_dir",
+      "llm_batch_size": 100,
       "llm_website_url": "https://claude.ai/",
       "open_llm_website": true,
       "output_language": "en_us",
@@ -19294,37 +19337,17 @@
    "--resolve-locally",
    "--llm",
    "--index-hints",
+   "--llm-batch-size",
+   "S_llm_batch_size",
    "--open-llm-website",
    "--llm-website-url",
    "S_llm_website_url"
   ],
   "result": {
-   "events": [
-    {
-     "attrs": {
-      "chara_dir_str": "S_chara_dir",
-      "llm_website_url": "S_llm_website_url",
-      "open_llm_website": true,
-      "output_language": "en_us",
-      "rename_files": true,
-      "resolve_locally": true,
-      "skip_already_renamed": true,
-      "update_metadata": true,
-      "use_cache": true,
-      "use_custom_prompt": true,
-      "use_index_hints": true,
-      "use_llm": true
-     },
-     "class": "RenameChara",
-     "enabled": true,
-     "kind": "task",
-     "run_kwargs": {},
-     "task": "RenameChara"
-    }
-   ],
+   "events": [],
    "outcome": {
     "error": null,
-    "exit": null
+    "exit": 2
    }
   },
   "world": "default"
@@ -19345,37 +19368,17 @@
    "--no-resolve-locally",
    "--no-llm",
    "--no-index-hints",
+   "--llm-batch-size",
+   "S_llm_batch_size",
    "--no-open-llm-website",
    "--llm-website-url",
    "S_llm_website_url"
   ],
   "result": {
-   "events": [
-    {
-     "attrs": {
-      "chara_dir_str": "S_chara_dir",
-      "llm_website_url": "S_llm_website_url",
-      "open_llm_website": false,
-      "output_language": "zh_tw",
-      "rename_files": false,
-      "resolve_locally": false,
-      "skip_already_renamed": false,
-      "update_metadata": false,
-      "use_cache": false,
-      "use_custom_prompt": false,
-      "use_index_hints": false,
-      "use_llm": false
-     },
-     "class": "RenameChara",
-     "enabled": true,
-     "kind": "task",
-     "run_kwargs": {},
-     "task": "RenameChara"
-    }
-   ],
+   "events": [],
    "outcome": {
     "error": null,
-    "exit": null
+    "exit": 2
    }
   },
   "world": "default"

@@ -27,7 +27,7 @@ from pathlib import Path
 
 from kkloader import KoikatuCharaData
 
-from kkafio.tasks.base_task import BaseTask, DEFAULT_LLM_WEBSITE_URL, resolve_chara_dirs
+from kkafio.tasks.base_task import BaseTask, DEFAULT_LLM_WEBSITE_URL, DEFAULT_LLM_BATCH_SIZE, resolve_chara_dirs
 from kkafio.cards.cache_io import file_fp
 from kkafio.cards.chara.chara_key import chara_info, key_of
 from kkafio.cards.chara.chara_info_cache import CharaInfoCache
@@ -578,6 +578,7 @@ class RenameChara(BaseTask):
         self.resolve_locally       : bool = cfg.get("ResolveLocally", True)
         self.use_llm               : bool = cfg.get("UseLlm", True)
         self.use_index_hints     : bool = cfg.get("UseIndexHints", True)
+        self.llm_batch_size      : int  = int(cfg.get("LlmBatchSize", DEFAULT_LLM_BATCH_SIZE))
         self.open_llm_website : bool = cfg.get("OpenLlmWebsite", True)
         self.llm_website_url  : str  = cfg.get("LlmWebsiteUrl", "") or DEFAULT_LLM_WEBSITE_URL
 
@@ -617,39 +618,27 @@ class RenameChara(BaseTask):
                 json_str = json.dumps({k: v for k, v in json.loads(json_str).items() if k not in local},
                                       indent=4, ensure_ascii=False)
 
-        response = ""
-        if self.use_llm and json.loads(json_str):
-            if hints:
-                json_str = add_index_hints(json_str, output_lang)
-            prompt_text = prompt.rstrip("\n") + "\n" + json_str
+        def apply(answers: dict) -> None:
+            response = key_norm.expand_json(json.dumps(answers, ensure_ascii=False), members)
+            process(folders, response,
+                    skip_already_renamed=self.skip_already_renamed,
+                    update_metadata=self.update_metadata,
+                    rename_files=self.rename_files,
+                    use_cache=self.use_cache)
 
-            from kkafio.dialogs.llm import llm_dialog, open_llm_website
-            if self.open_llm_website:
-                open_llm_website("RENAME", self.llm_website_url)
-            response = llm_dialog(t("dialog.llm.rename_title"), prompt_text)
-            if not response or not response.strip():
-                logger.warning("RENAME", "Dialog cancelled or empty response — nothing to do.")
-                return
-        elif not local:
+        ask = self.use_llm and bool(json.loads(json_str))
+        if local:                                   # these don't wait for the LLM
+            apply(local)
+        elif not ask:
             logger.warning("RENAME", "No character was resolved locally — nothing to do.")
+        if not ask:
             return
 
-        if local:
-            clean = response.strip()
-            if clean.startswith("```"):
-                clean = "\n".join(clean.splitlines()[1:])
-            if clean.endswith("```"):
-                clean = "\n".join(clean.splitlines()[:-1])
-            try:
-                answers = json.loads(clean) if clean else {}
-            except json.JSONDecodeError as e:
-                logger.warning("RENAME", f"Could not parse response JSON: {e}")
-                answers = {}
-            response = json.dumps({**answers, **local}, ensure_ascii=False)
-        response = key_norm.expand_json(response, members)
+        if hints:
+            json_str = add_index_hints(json_str, output_lang)
 
-        process(folders, response,
-                skip_already_renamed=self.skip_already_renamed,
-                update_metadata=self.update_metadata,
-                rename_files=self.rename_files,
-                use_cache=self.use_cache)
+        from kkafio.dialogs.llm import ask_in_batches, open_llm_website
+        if self.open_llm_website:
+            open_llm_website("RENAME", self.llm_website_url)
+        ask_in_batches("RENAME", t("dialog.llm.rename_title"), prompt, json_str,
+                       self.llm_batch_size, apply)

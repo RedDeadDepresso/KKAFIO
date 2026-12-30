@@ -418,6 +418,21 @@
         }
       ]
     },
+    "LlmBatchSize": {
+      "type": "input",
+      "label": "$option.LlmBatchSize.label",
+      "description": "$option.LlmBatchSize.description",
+      "inputs": [
+        {
+          "name": "batch_size",
+          "label": "$option.LlmBatchSize.input.batch_size.label",
+          "default": "500",
+          "pipeline_type": "int",
+          "verify": "^\\d+$",
+          "pattern_msg": "$option.LlmBatchSize.input.batch_size.pattern_msg"
+        }
+      ]
+    },
     "OpenLlmWebsite": {
       "type": "switch",
       "label": "$option.OpenLlmWebsite.label",
@@ -1410,6 +1425,7 @@
         "GroupCharaIncludeSubfolders",
         "GroupCharaResolveMethods",
         "OutputLanguage",
+        "LlmBatchSize",
         "OpenLlmWebsite",
         "LlmWebsiteUrl",
         "UseCustomPrompt",
@@ -1475,6 +1491,7 @@
         "UpdateMetadata",
         "RenameCharaResolveMethods",
         "OutputLanguage",
+        "LlmBatchSize",
         "OpenLlmWebsite",
         "LlmWebsiteUrl",
         "UseCustomPrompt",

@@ -23,6 +23,9 @@ from kkafio.core.logger import logger
 # must match the "default" value of those options in interface.json.
 DEFAULT_DOWNLOADS_PATH = Path("C:/KKAFIO/Downloads")
 
+# Characters per LLM dialog ("LlmBatchSize"; 0 = all in one).
+DEFAULT_LLM_BATCH_SIZE = 100
+
 # Fallback for the "LlmWebsiteUrl" option (Group / Rename Characters) when it
 # is blank — must match the option's "default" in interface.json.
 DEFAULT_LLM_WEBSITE_URL = "https://claude.ai/"
