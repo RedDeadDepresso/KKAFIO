@@ -31,7 +31,7 @@ from kkafio.tasks.base_task import BaseTask, DEFAULT_LLM_WEBSITE_URL, resolve_ch
 from kkafio.cards.cache_io import file_fp
 from kkafio.cards.chara.chara_key import chara_info, key_of
 from kkafio.cards.chara.chara_info_cache import CharaInfoCache
-from kkafio.cards.chara import hint_language, prompt_language, key_norm
+from kkafio.cards.chara import index_language, prompt_language, key_norm
 from kkafio.cards.classifier import CHARA_CARD_TYPES, get_card_type
 from kkafio.core.i18n import t
 from kkafio.core.logger import logger
@@ -144,25 +144,44 @@ def _stem_for(d: dict) -> str:
 # Character-index hints (gacha index, then the anime, games, vtubers index)
 # ---------------------------------------------------------------------------
 
-def add_index_hints(json_str: str, lang: str, narrowed: dict | None = None) -> str:
+def add_index_hints(json_str: str, lang: str) -> str:
     """Add a "hints" list to every entry of export()'s JSON for the LLM.
 
     "hints" lists up to 5 candidate characters from the character indexes (gacha first, then the
-    anime, games, vtubers index) as "Last, First (Series)", most popular first, in the hint language `lang`
+    anime, games, vtubers index) as "Last, First (Series)", most popular first, in the index language `lang`
     (English where an index has none). Every card is sent, and a card the indexes don't know
-    gets an empty list. `narrowed` (from Resolve Locally) maps a key to the only candidates to
-    list for it, instead of everything the indexes have under that name."""
+    gets an empty list."""
     from kkafio.indices import chara
     if not json_str or not chara.available():
         return json_str
     out: dict[str, dict] = {}
     hinted = 0
     for key, value in json.loads(json_str).items():
-        h = [c.hint for c in narrowed[key]] if narrowed and key in narrowed else chara.hints(key, lang)
+        h = chara.hints(key, lang)
         hinted += bool(h)
         out[key] = {**value, "hints": h}
     logger.info("RENAME", f"Character index: {hinted} of {len(out)} character(s) have hints")
     return json.dumps(out, indent=4, ensure_ascii=False)
+
+
+# ---------------------------------------------------------------------------
+# Resolve Locally — name the easy characters without the LLM
+# ---------------------------------------------------------------------------
+
+def resolve_locally(birthdays: dict, lang: str) -> dict[str, dict[str, str]]:
+    """{key: {"lastname", "firstname", "nickname"}} for the keys whose every card is the same
+    single character in the indexes (see chara.narrow). Names are in `lang` where the index
+    has them; the nickname is the first name."""
+    from kkafio.indices import chara
+    out: dict[str, dict[str, str]] = {}
+    for key, births in birthdays.items():
+        found = chara.narrow(key, births, lang)
+        if len(found) != 1:
+            continue                      # unknown, or cards of one key are different characters
+        last, first = found[0].lastname, found[0].firstname
+        if last or first:
+            out[key] = {"lastname": last, "firstname": first, "nickname": first or last}
+    return out
 
 
 # ---------------------------------------------------------------------------
@@ -555,8 +574,9 @@ class RenameChara(BaseTask):
         self.prompt               : str  = cfg.get("Prompt", "") or PROMPT_TEMPLATE
         self.prompt_language      : str  = cfg.get("PromptLanguage", prompt_language.DEFAULT_PROMPT_LANGUAGE)
         self.use_cache            : bool = cfg.get("UseCache", True)
-        self.hints_language        : str  = cfg.get("HintsLanguage", hint_language.DETECT)
+        self.chara_index_language        : str  = cfg.get("CharaIndexLanguage", index_language.DEFAULT_LANGUAGE)
         self.resolve_locally       : bool = cfg.get("ResolveLocally", True)
+        self.use_llm               : bool = cfg.get("UseLlm", True)
         self.open_llm_website : bool = cfg.get("OpenLlmWebsite", True)
         self.llm_website_url  : str  = cfg.get("LlmWebsiteUrl", "") or DEFAULT_LLM_WEBSITE_URL
 
@@ -566,15 +586,18 @@ class RenameChara(BaseTask):
         self.log_start("RENAME", ", ".join(str(f) for f in folders))
         logger.info("RENAME", f"Use cache: {self.use_cache}")
 
-        prompt, prompt_lang = prompt_language.resolve(
-            self.prompt_language, self.prompt, prompt_language.RENAME, "RENAME")
-        hint_lang = hint_language.resolve(self.hints_language, prompt, "RENAME", prompt_lang)
+        index_lang = index_language.resolve(self.chara_index_language, "RENAME")
+        prompt = prompt_language.resolve(
+            self.prompt_language, self.prompt, prompt_language.RENAME, "RENAME", index_lang)
         resolve = self.resolve_locally
-        if resolve and not hint_lang:
-            logger.info("RENAME", "Resolve Locally needs the character indexes (Hints Language is "
-                                  "'no') — every hint list stays complete.")
+        if resolve and not index_lang:
+            logger.info("RENAME", "Resolve Locally needs the character indexes (Character Index Language is "
+                                  "'no').")
             resolve = False
-        logger.info("RENAME", f"Resolve locally: {resolve}")
+        logger.info("RENAME", f"Resolve locally: {resolve}, LLM: {self.use_llm}")
+        if not resolve and not self.use_llm:
+            logger.warning("RENAME", "Neither Resolve Locally nor LLM can be used — nothing to do.")
+            return
 
         birthdays: dict | None = {} if resolve else None
         json_str = export(folders, skip_already_renamed=self.skip_already_renamed,
@@ -584,30 +607,47 @@ class RenameChara(BaseTask):
 
         json_str, members = collapse_for_llm(json_str, birthdays)
 
-        if hint_lang:
+        local: dict[str, dict[str, str]] = {}
+        if index_lang:
             from kkafio.indices import chara
             chara.refresh("RENAME")
-            if not chara.supports(hint_lang):
-                logger.info("RENAME", f"The character indexes have no {hint_lang} text — hints are in English.")
-            narrowed: dict = {}
+            if not chara.supports(index_lang):
+                logger.info("RENAME", f"The character indexes have no {index_lang} text — using English.")
             if resolve and chara.available():
-                for key, births in birthdays.items():
-                    found = chara.narrow(key, births, hint_lang)
-                    if found:
-                        narrowed[key] = found
-                logger.info("RENAME", f"Resolve locally: {len(narrowed)} of {len(birthdays)} character(s) "
-                                      f"hinted with only the matching candidate")
-            json_str = add_index_hints(json_str, hint_lang, narrowed)
+                local = resolve_locally(birthdays, index_lang)
+                logger.info("RENAME", f"Resolved locally: {len(local)} of {len(birthdays)} character(s)")
+                json_str = json.dumps({k: v for k, v in json.loads(json_str).items() if k not in local},
+                                      indent=4, ensure_ascii=False)
 
-        prompt_text = prompt.rstrip("\n") + "\n" + json_str
+        response = ""
+        if self.use_llm and json.loads(json_str):
+            if index_lang:
+                json_str = add_index_hints(json_str, index_lang)
+            prompt_text = prompt.rstrip("\n") + "\n" + json_str
 
-        from kkafio.dialogs.llm import llm_dialog, open_llm_website
-        if self.open_llm_website:
-            open_llm_website("RENAME", self.llm_website_url)
-        response = llm_dialog(t("dialog.llm.rename_title"), prompt_text)
-        if not response or not response.strip():
-            logger.warning("RENAME", "Dialog cancelled or empty response — nothing to do.")
+            from kkafio.dialogs.llm import llm_dialog, open_llm_website
+            if self.open_llm_website:
+                open_llm_website("RENAME", self.llm_website_url)
+            response = llm_dialog(t("dialog.llm.rename_title"), prompt_text)
+            if not response or not response.strip():
+                logger.warning("RENAME", "Dialog cancelled or empty response — nothing to do.")
+                return
+        elif not local:
+            logger.warning("RENAME", "No character was resolved locally — nothing to do.")
             return
+
+        if local:
+            clean = response.strip()
+            if clean.startswith("```"):
+                clean = "\n".join(clean.splitlines()[1:])
+            if clean.endswith("```"):
+                clean = "\n".join(clean.splitlines()[:-1])
+            try:
+                answers = json.loads(clean) if clean else {}
+            except json.JSONDecodeError as e:
+                logger.warning("RENAME", f"Could not parse response JSON: {e}")
+                answers = {}
+            response = json.dumps({**answers, **local}, ensure_ascii=False)
         response = key_norm.expand_json(response, members)
 
         process(folders, response,

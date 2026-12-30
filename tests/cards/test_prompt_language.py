@@ -1,36 +1,36 @@
-"""Prompt Language: which prompt Group / Rename Characters send, and the hints language it implies."""
+"""Prompt Language: which prompt Group / Rename Characters send, and how it follows the character index language."""
 
-from kkafio.cards.chara import hint_language, prompt_language as pl
-
-
-def test_choices_are_custom_plus_every_hint_language():
-    assert pl.choices()[0] == pl.CUSTOM
-    assert set(pl.languages()) == set(hint_language.available_languages())
+from kkafio.cards.chara import index_language, prompt_language as pl
 
 
-def test_custom_uses_the_prompt_option_and_names_no_language():
-    assert pl.resolve("custom", "my prompt", pl.GROUP, "T") == ("my prompt", None)
-    assert pl.resolve("nope", "my prompt", pl.RENAME, "T") == ("my prompt", None)
+def test_choices_are_detect_custom_and_every_language():
+    assert pl.choices()[:2] == [pl.DETECT, pl.CUSTOM]
+    assert set(pl.languages()) == set(index_language.available_languages())
+
+
+def test_custom_and_unknown_use_the_prompt_option():
+    assert pl.resolve("custom", "my prompt", pl.GROUP, "T", "ja_jp") == "my prompt"
+    assert pl.resolve("nope", "my prompt", pl.RENAME, "T") == "my prompt"
 
 
 def test_a_language_uses_its_builtin_prompt_and_ignores_the_option():
     for kind in (pl.GROUP, pl.RENAME):
         for code in pl.languages():
-            prompt, lang = pl.resolve(code, "my prompt", kind, "T")
-            assert lang == code and prompt == pl.builtin(kind, code) and "my prompt" not in prompt
+            prompt = pl.resolve(code, "my prompt", kind, "T", "ru_ru")
+            assert prompt == pl.builtin(kind, code) and "my prompt" not in prompt
             assert prompt.endswith("JSON to fill in:\n")
     assert "Japanese" in pl.builtin(pl.GROUP, "ja_jp") and "hangul" in pl.builtin(pl.RENAME, "ko_kr")
 
 
-def test_english_is_the_default_prompt():
-    assert pl.resolve("", "my prompt", pl.RENAME, "T")[1] == "en_us"
+def test_detect_is_the_default_and_follows_the_index_language():
+    for setting in ("detect", ""):
+        assert pl.resolve(setting, "x", pl.RENAME, "T", "ja_jp") == pl.builtin(pl.RENAME, "ja_jp")
+    assert pl.resolve("detect", "x", pl.GROUP, "T", None) == pl.GROUP_DEFAULT_PROMPT
 
-    assert pl.builtin(pl.GROUP, "en_us") == pl.GROUP_DEFAULT_PROMPT
-    assert pl.builtin(pl.RENAME, "en_us") == pl.RENAME_DEFAULT_PROMPT
 
-
-def test_hints_detect_follows_the_prompt_language_not_the_text():
-    assert hint_language.resolve("detect", "answer in Korean", "T", "ja_jp") == "ja_jp"
-    assert hint_language.resolve("detect", "answer in Korean", "T", None) == "ko_kr"   # custom prompt
-    assert hint_language.resolve("ru_ru", "x", "T", "ja_jp") == "ru_ru"                # explicit wins
-    assert hint_language.resolve("no", "x", "T", "ja_jp") is None
+def test_index_language_defaults_to_english():
+    assert "detect" not in index_language.choices()
+    assert index_language.resolve("", "T") == "en_us"
+    assert index_language.resolve("detect", "T") == "en_us"
+    assert index_language.resolve("ru_ru", "T") == "ru_ru"
+    assert index_language.resolve("no", "T") is None

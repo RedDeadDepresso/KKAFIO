@@ -593,13 +593,14 @@
     {
      "attrs": {
       "chara_dir_str": "<ROOT>/work",
-      "hints_language": "detect",
+      "chara_index_language": "en_us",
       "include_subfolders": false,
       "llm_website_url": "https://claude.ai/",
       "open_llm_website": true,
-      "prompt_language": "en_us",
+      "prompt_language": "detect",
       "resolve_locally": true,
-      "use_cache": true
+      "use_cache": true,
+      "use_llm": true
      },
      "class": "GroupChara",
      "enabled": true,
@@ -668,15 +669,16 @@
     {
      "attrs": {
       "chara_dir_str": "<ROOT>/work",
-      "hints_language": "detect",
+      "chara_index_language": "en_us",
       "llm_website_url": "https://claude.ai/",
       "open_llm_website": true,
-      "prompt_language": "en_us",
+      "prompt_language": "detect",
       "rename_files": true,
       "resolve_locally": true,
       "skip_already_renamed": true,
       "update_metadata": false,
-      "use_cache": true
+      "use_cache": true,
+      "use_llm": true
      },
      "class": "RenameChara",
      "enabled": true,
@@ -938,15 +940,16 @@
     {
      "attrs": {
       "chara_dir_str": "<ROOT>/work",
-      "hints_language": "detect",
+      "chara_index_language": "en_us",
       "llm_website_url": "https://claude.ai/",
       "open_llm_website": true,
-      "prompt_language": "en_us",
+      "prompt_language": "detect",
       "rename_files": true,
       "resolve_locally": true,
       "skip_already_renamed": true,
       "update_metadata": false,
-      "use_cache": true
+      "use_cache": true,
+      "use_llm": true
      },
      "class": "RenameChara",
      "enabled": true,
@@ -1015,13 +1018,14 @@
     {
      "attrs": {
       "chara_dir_str": "<ROOT>/work",
-      "hints_language": "detect",
+      "chara_index_language": "en_us",
       "include_subfolders": false,
       "llm_website_url": "https://claude.ai/",
       "open_llm_website": true,
-      "prompt_language": "en_us",
+      "prompt_language": "detect",
       "resolve_locally": true,
-      "use_cache": true
+      "use_cache": true,
+      "use_llm": true
      },
      "class": "GroupChara",
      "enabled": true,

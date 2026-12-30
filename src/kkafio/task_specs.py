@@ -70,8 +70,8 @@ def _pause_if_context_menu(args: argparse.Namespace) -> None:
         input("\nPress Enter to close...")
 
 
-def _hint_language_choices() -> list[str]:
-    from kkafio.cards.chara.hint_language import choices
+def _index_language_choices() -> list[str]:
+    from kkafio.cards.chara.index_language import choices
     return choices()
 
 
@@ -81,10 +81,9 @@ def _prompt_language_choices() -> list[str]:
 
 
 _PROMPT_LANGUAGE_HELP = (
-    "Language of the LLM's answer: 'custom' = send the Prompt option's text, or one of \
-the languages (default: en_us) to send the built-in prompt for it, which asks for series titles / names in that \
-language (the Prompt option is then ignored). With --hints-language detect, the hints use this \
-language too"
+    "Language of the LLM's answer: 'detect' = the built-in prompt of the --chara-index-language \
+(English when that is 'no'; default), 'custom' = send the Prompt option's text, or one of the languages to \
+send the built-in prompt for it, which asks for series titles / names in that language"
 )
 
 
@@ -695,17 +694,19 @@ TASK_SPECS: tuple[TaskSpec, ...] = (
                    off_help="Disable cache and read every card"),
             Value("--prompt-language", key="PromptLanguage", metavar="LANG", default=None,
                   choices=_prompt_language_choices(), help=_PROMPT_LANGUAGE_HELP),
-            Value("--hints-language", key="HintsLanguage", metavar="LANG", default=None,
-                  choices=_hint_language_choices(),
-                  help="Language of the hints from the gacha-game / anime, games, vtubers character indexes "
-                       "(they add up to 5 candidate characters, 'hints', to every card sent to the LLM and "
-                       "normalise series names): 'no' = don't use the indexes, 'detect' = use the prompt "
-                       "language, or read it from the prompt text when that is 'custom' (default), or one of the languages in assets/i18n"),
+            Value("--chara-index-language", key="CharaIndexLanguage", metavar="LANG", default=None,
+                  choices=_index_language_choices(),
+                  help="Language of the series titles and character names from the character indexes, "
+                       "used for resolving locally and for the hints sent to the LLM: 'no' = don't use "
+                       "the indexes, or one of the languages in assets/i18n (default: en_us)"),
             Toggle("resolve-locally", key="ResolveLocally",
-                   help="Hint the LLM with only the matching character when the indexes name exactly one "
-                        "for a card, or one of several with the card's birth month and day (needs "
-                        "--hints-language other than 'no'; default: on)",
-                   off_help="Hint the LLM with every match"),
+                   help="Name characters from the character indexes when they identify the card's "
+                        "character; only the others go to the LLM (needs --chara-index-language other "
+                        "than 'no'; default: on)",
+                   off_help="Don't resolve locally"),
+            Toggle("llm", key="UseLlm",
+                   help="Ask an LLM through the Copy/Paste dialog (default: on)",
+                   off_help="Don't use an LLM; only resolve locally"),
             Toggle("open-llm-website", key="OpenLlmWebsite",
                    help="Open the LLM website in your browser before the dialog appears (default: on)",
                    off_help="Don't open the LLM website"),
@@ -756,17 +757,19 @@ TASK_SPECS: tuple[TaskSpec, ...] = (
                    off_help="Disable cache and read every card"),
             Value("--prompt-language", key="PromptLanguage", metavar="LANG", default=None,
                   choices=_prompt_language_choices(), help=_PROMPT_LANGUAGE_HELP),
-            Value("--hints-language", key="HintsLanguage", metavar="LANG", default=None,
-                  choices=_hint_language_choices(),
-                  help="Language of the hints from the gacha-game / anime, games, vtubers character indexes "
-                       "(they add up to 5 candidate characters, 'hints', to every card sent to the LLM and "
-                       "normalise series names): 'no' = don't use the indexes, 'detect' = use the prompt "
-                       "language, or read it from the prompt text when that is 'custom' (default), or one of the languages in assets/i18n"),
+            Value("--chara-index-language", key="CharaIndexLanguage", metavar="LANG", default=None,
+                  choices=_index_language_choices(),
+                  help="Language of the series titles and character names from the character indexes, "
+                       "used for resolving locally and for the hints sent to the LLM: 'no' = don't use "
+                       "the indexes, or one of the languages in assets/i18n (default: en_us)"),
             Toggle("resolve-locally", key="ResolveLocally",
                    help="Assign the series without the LLM when the hints name exactly one character, or "
-                        "one of several with the card's birth month and day (needs --hints-language other "
+                        "one of several with the card's birth month and day (needs --chara-index-language other "
                         "than 'no'; default: on)",
-                   off_help="Send every card to the LLM"),
+                   off_help="Don't resolve locally"),
+            Toggle("llm", key="UseLlm",
+                   help="Ask an LLM through the Copy/Paste dialog (default: on)",
+                   off_help="Don't use an LLM; only resolve locally"),
             Toggle("open-llm-website", key="OpenLlmWebsite",
                    help="Open the LLM website in your browser before the dialog appears (default: on)",
                    off_help="Don't open the LLM website"),

@@ -21,7 +21,7 @@ from difflib import get_close_matches
 from functools import lru_cache
 from pathlib import Path
 
-from kkafio.cards.chara.hint_language import DEFAULT_LANGUAGE, localized
+from kkafio.cards.chara.index_language import DEFAULT_LANGUAGE, localized
 from kkafio.indices import cache
 from kkafio.indices.text import name_parts, norm
 from kkafio.core.logger import logger
@@ -70,7 +70,7 @@ def available() -> bool:
 
 @dataclass(frozen=True)
 class Candidate:
-    name: str            # in the hint language, "Last, First" form, e.g. "Tohsaka, Rin"
+    name: str            # in the index language, "Last, First" form, e.g. "Tohsaka, Rin"
     lastname: str
     firstname: str
     series: tuple[str, ...]   # franchises, most popular first

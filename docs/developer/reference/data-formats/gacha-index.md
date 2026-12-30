@@ -7,7 +7,7 @@ characters' wiki pages) and published on GitHub Pages at
 (`INDEX_URL` in `src/kkafio/indices/gacha.py`).
 
 KKAFIO downloads it when **Group Characters** / **Rename Characters** run with
-*Hints Language* set to anything but `no`, caches it as `<config>/indices/gacha.json`, and
+*Character Index Language* set to anything but `no`, caches it as `<config>/indices/gacha.json`, and
 revalidates with an ETag at most once an hour (a 304 costs no download). Offline, the cached copy is used. (The anime, games, vtubers index it is
 merged with is downloaded separately from agv-scraper, see the [AGV character index](agv-index.md).)
 
@@ -26,12 +26,11 @@ merged with is downloaded separately from agv-scraper, see the [AGV character in
 ```
 
 `title` and `name` are objects keyed by the language codes of `assets/i18n/` (`en_us`,
-`zh_cn`, `zh_tw`, `ja_jp`, `ko_kr`, `ru_ru`). Which one is used is the **Hints Language**
-option of Group / Rename Characters (`--hints-language`: `no`, `detect` or a code; `detect`
-uses the **Prompt Language** option's language, or reads it from the prompt text when that is `custom`). A language an entry lacks falls back to `en_us`.
-Every language's text and every alias is searchable whatever the hint language.
+`zh_cn`, `zh_tw`, `ja_jp`, `ko_kr`, `ru_ru`). Which one is used is the **Character Index Language**
+option of Group / Rename Characters (`--chara-index-language`: `no` or a code; `en_us` by default). A language an entry lacks falls back to `en_us`.
+Every language's text and every alias is searchable whatever the index language.
 
-- `series[].title` (in the hint language) is the folder name Group Characters will use; `aliases` are other
+- `series[].title` (in the index language) is the folder name Group Characters will use; `aliases` are other
   names an LLM might answer with (snapped to `title`).
 - `chars[].name` is `"Last, First"` per language, or a single word for a mononym (`"Ganyu"`). The
   order matters for Rename Characters (it fills last/first name from it); lookups match
@@ -53,7 +52,7 @@ several name matches (see [Group Characters](../../../tasks/group-characters.md)
 
 Every card that is still sent to the LLM gets a `hints` list: up to 5
 characters whose name matches the card (`kkafio.indices.chara.lookup`), written
-`"Last, First (Series)"` in the hint language. The two indexes' scores aren't comparable,
+`"Last, First (Series)"` in the index language. The two indexes' scores aren't comparable,
 so the lists are merged, not sorted: an index whose best candidate dominates its others
 (5x the runner-up's `score`, or the only one) goes first, gacha before the anime, games, vtubers index, then the rest
 alternate gacha / anime, games, vtubers, each most popular first. The same name + series from both is

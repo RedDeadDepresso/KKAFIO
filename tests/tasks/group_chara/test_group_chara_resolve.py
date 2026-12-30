@@ -1,5 +1,5 @@
 """Group Characters' Resolve Locally: the per-card birthday in the chara info cache, the local
-decision (one candidate / birthday match / series without a title in the hints language),
+decision (one candidate / birthday match / series without a title in the character index language),
 and the end-to-end move with stand-in cards (no real kkloader needed)."""
 
 import json
@@ -102,7 +102,7 @@ def test_cards_sharing_a_key_are_resolved_one_by_one():
     assert resolved == {("k", (1, 2)): "A", ("k", (3, 4)): "B"}
 
 
-def test_a_series_without_a_title_in_the_hints_language_goes_to_the_llm_with_only_that_hint():
+def test_a_series_without_a_title_in_the_chara_index_language_goes_to_the_llm_with_only_that_hint():
     only = _cand("Rin", ["Fate"], 9, 28, native=False)
     other = _cand("Rin", ["SAO"], 1, 1)
     with index({"one": [only], "many": [only, other], "undecided": [only, other]}):
@@ -246,13 +246,15 @@ def test_narrow_returns_the_decided_candidates_or_nothing():
         assert chara.narrow("none", {(9, 28)}, "en_us") == []
 
 
-def test_rename_hints_use_only_the_narrowed_candidates(tmp_path):
-    keep = _cand("Tohsaka, Rin", ["Fate"], 2, 3)
-    with mock.patch.object(chara, "available", lambda: True), \
-            mock.patch.object(chara, "hints", lambda key, lang=None: ["a", "b", "c"]):
-        out = json.loads(rename_chara.add_index_hints(
-            json.dumps({"x": {"lastname": ""}, "y": {"lastname": ""}}), "en_us", {"x": [keep]}))
-    assert out["x"]["hints"] == [keep.hint] and out["y"]["hints"] == ["a", "b", "c"]
+def test_rename_resolve_locally_names_only_unambiguous_keys():
+    rin = _cand("Tohsaka, Rin", ["Fate"], 2, 3)
+    other = _cand("Hoshizora, Rin", ["Love Live"], 11, 1)
+    with index({"one": [rin], "two": [rin, other]}):
+        out = rename_chara.resolve_locally(
+            {"one": {(1, 1)}, "two": {(2, 3), (11, 1)}, "none": {(1, 1)}}, "en_us")
+    assert set(out) == {"one"}          # "two" is two different characters, "none" is unknown
+    assert out["one"] == {"lastname": rin.lastname, "firstname": rin.firstname,
+                          "nickname": rin.firstname}
 
 
 def test_rename_export_collects_the_birthdays_of_the_characters_it_returns(tmp_path):

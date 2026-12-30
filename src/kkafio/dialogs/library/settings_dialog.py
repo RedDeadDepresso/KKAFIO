@@ -9,7 +9,7 @@ objects, so a change applies to all of them; every change is saved at once.
 
 from __future__ import annotations
 
-from kkafio.cards.chara.hint_language import available_languages
+from kkafio.cards.chara.index_language import available_languages
 from kkafio.core.i18n import t
 from kkafio.dialogs.library.shortcuts import ShortcutSettings
 from kkafio.dialogs.library.shortcuts_dialog import build_shortcuts_panel

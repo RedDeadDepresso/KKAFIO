@@ -447,28 +447,35 @@
         }
       ]
     },
-    "RenameCharaResolveLocally": {
-      "type": "switch",
-      "label": "$option.RenameCharaResolveLocally.label",
-      "description": "$option.RenameCharaResolveLocally.description",
-      "default_case": "Yes",
-      "cases": [
-        {
-          "name": "Yes",
-          "label": "$option.RenameCharaResolveLocally.case.Yes.label"
-        },
-        {
-          "name": "No",
-          "label": "$option.RenameCharaResolveLocally.case.No.label"
-        }
-      ]
+    "RenameCharaResolveMethods": {
+        "type": "checkbox",
+        "label": "$option.RenameCharaResolveMethods.label",
+        "description": "$option.RenameCharaResolveMethods.description",
+        "default_case": [
+            "ResolveLocally",
+            "Llm"
+        ],
+        "cases": [
+            {
+                "name": "ResolveLocally",
+                "label": "$option.RenameCharaResolveMethods.case.ResolveLocally.label"
+            },
+            {
+                "name": "Llm",
+                "label": "$option.RenameCharaResolveMethods.case.Llm.label"
+            }
+        ]
     },
     "PromptLanguage": {
       "type": "select",
       "label": "$option.PromptLanguage.label",
       "description": "$option.PromptLanguage.description",
-      "default_case": "en_us",
+      "default_case": "detect",
       "cases": [
+        {
+          "name": "detect",
+          "label": "$option.PromptLanguage.case.detect.label"
+        },
         {
           "name": "custom",
           "label": "$option.PromptLanguage.case.custom.label"
@@ -578,21 +585,24 @@
         }
       ]
     },
-    "GroupCharaResolveLocally": {
-      "type": "switch",
-      "label": "$option.GroupCharaResolveLocally.label",
-      "description": "$option.GroupCharaResolveLocally.description",
-      "default_case": "Yes",
-      "cases": [
-        {
-          "name": "Yes",
-          "label": "$option.GroupCharaResolveLocally.case.Yes.label"
-        },
-        {
-          "name": "No",
-          "label": "$option.GroupCharaResolveLocally.case.No.label"
-        }
-      ]
+    "GroupCharaResolveMethods": {
+        "type": "checkbox",
+        "label": "$option.GroupCharaResolveMethods.label",
+        "description": "$option.GroupCharaResolveMethods.description",
+        "default_case": [
+            "ResolveLocally",
+            "Llm"
+        ],
+        "cases": [
+            {
+                "name": "ResolveLocally",
+                "label": "$option.GroupCharaResolveMethods.case.ResolveLocally.label"
+            },
+            {
+                "name": "Llm",
+                "label": "$option.GroupCharaResolveMethods.case.Llm.label"
+            }
+        ]
     },
     "GroupScenesIncludeSubfolders": {
       "type": "switch",
@@ -918,43 +928,39 @@
         }
       ]
     },
-    "HintsLanguage": {
+    "CharaIndexLanguage": {
       "type": "select",
-      "label": "$option.HintsLanguage.label",
-      "description": "$option.HintsLanguage.description",
-      "default_case": "detect",
+      "label": "$option.CharaIndexLanguage.label",
+      "description": "$option.CharaIndexLanguage.description",
+      "default_case": "en_us",
       "cases": [
         {
           "name": "no",
-          "label": "$option.HintsLanguage.case.no.label"
-        },
-        {
-          "name": "detect",
-          "label": "$option.HintsLanguage.case.detect.label"
+          "label": "$option.CharaIndexLanguage.case.no.label"
         },
         {
           "name": "en_us",
-          "label": "$option.HintsLanguage.case.en_us.label"
+          "label": "$option.CharaIndexLanguage.case.en_us.label"
         },
         {
           "name": "zh_cn",
-          "label": "$option.HintsLanguage.case.zh_cn.label"
+          "label": "$option.CharaIndexLanguage.case.zh_cn.label"
         },
         {
           "name": "zh_tw",
-          "label": "$option.HintsLanguage.case.zh_tw.label"
+          "label": "$option.CharaIndexLanguage.case.zh_tw.label"
         },
         {
           "name": "ja_jp",
-          "label": "$option.HintsLanguage.case.ja_jp.label"
+          "label": "$option.CharaIndexLanguage.case.ja_jp.label"
         },
         {
           "name": "ko_kr",
-          "label": "$option.HintsLanguage.case.ko_kr.label"
+          "label": "$option.CharaIndexLanguage.case.ko_kr.label"
         },
         {
           "name": "ru_ru",
-          "label": "$option.HintsLanguage.case.ru_ru.label"
+          "label": "$option.CharaIndexLanguage.case.ru_ru.label"
         }
       ]
     },
@@ -1420,12 +1426,12 @@
       "group": ["chara-management"],
       "option": [
         "GroupCharaIncludeSubfolders",
-        "PromptLanguage",
-        "GroupCharaPrompt",
-        "HintsLanguage",
-        "GroupCharaResolveLocally",
+        "GroupCharaResolveMethods",
+        "CharaIndexLanguage",
         "OpenLlmWebsite",
         "LlmWebsiteUrl",
+        "PromptLanguage",
+        "GroupCharaPrompt",
         "UseCache",
         "CharaDir"
       ]
@@ -1485,12 +1491,12 @@
         "SkipAlreadyRenamed",
         "RenameFiles",
         "UpdateMetadata",
-        "PromptLanguage",
-        "RenameCharaPrompt",
-        "HintsLanguage",
-        "RenameCharaResolveLocally",
+        "RenameCharaResolveMethods",
+        "CharaIndexLanguage",
         "OpenLlmWebsite",
         "LlmWebsiteUrl",
+        "PromptLanguage",
+        "RenameCharaPrompt",
         "UseCache",
         "CharaDir"
       ]

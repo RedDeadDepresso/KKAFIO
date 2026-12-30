@@ -123,21 +123,21 @@ def manual_callbacks(known: dict[str, str], info_cache: CharaInfoCache, lang: st
     return Suggester(suggest, existing, set_language), assign
 
 
-def chara_library_tab(folders: Sequence[Path], hint_lang: str | None, use_cache: bool, label: str = ""):
+def chara_library_tab(folders: Sequence[Path], index_lang: str | None, use_cache: bool, label: str = ""):
     """The Manual library of the character cards under `folders`: the user types a series per
     character and each card is moved at once.
 
     Returns a LibraryTab (its `.items` is empty when there is nothing to show) whose `finish()`
     must be called once the library is closed, also when it failed: it saves the chara info cache.
-    `hint_lang` is the language of the series index's titles (None: no index, only the
+    `index_lang` is the language of the series index's titles (None: no index, only the
     existing series folders are suggested)."""
-    if hint_lang:
+    if index_lang:
         from kkafio.indices import agv_series
         agv_series.refresh(TAG)
         if not agv_series.available():
             logger.info(TAG, "No series index — only existing series folders are suggested.")
     else:
-        logger.info(TAG, "Hints Language is 'no' — only existing series folders are suggested.")
+        logger.info(TAG, "Character Index Language is 'no' — only existing series folders are suggested.")
 
     info_cache = CharaInfoCache(folders, use_cache, TAG)
 
@@ -158,7 +158,7 @@ def chara_library_tab(folders: Sequence[Path], hint_lang: str | None, use_cache:
         items = scan_manual_items(folders, True, info_cache)
         known.update(existing_folders(*folders))
         seed_known(known, items)
-        suggest, assign = manual_callbacks(known, info_cache, hint_lang)
+        suggest, assign = manual_callbacks(known, info_cache, index_lang)
     except BaseException:
         finish()
         raise
