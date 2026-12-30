@@ -33,10 +33,12 @@ import io
 import math
 import os
 import re
+import signal
 import struct
 from collections import Counter, defaultdict
 from collections.abc import Sequence
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import Executor, ProcessPoolExecutor, ThreadPoolExecutor
+from concurrent.futures.process import BrokenProcessPool
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -282,6 +284,34 @@ def _read_fast(path: Path, kind: str) -> dict | None:
         return None
 
 
+def _read_card(path: Path, kind: str) -> dict | None:
+    """Read one card file. Module-level so that worker processes can run it."""
+    data = _read_fast(path, kind)
+    return data if data is not None else _read_if_kind(path.read_bytes(), kind)
+
+
+# Starting processes costs time, so a handful of new scenes is read with threads.
+_MIN_FILES_FOR_PROCESSES = 24
+_MAX_PROCESSES = 8              # each one holds a whole scene file in memory
+
+
+def _ignore_stop_signals() -> None:
+    """A Stop request is handled by the main process, which then shuts the workers down."""
+    signal.signal(signal.SIGINT, signal.SIG_IGN)
+    if hasattr(signal, "SIGBREAK"):
+        signal.signal(signal.SIGBREAK, signal.SIG_IGN)
+
+
+def _reader_pool(kind: str, count: int) -> Executor:
+    """Processes for scenes, whose pose hashing is pure Python and holds the GIL; threads
+    for everything else."""
+    cpus = os.cpu_count() or 4
+    if kind == SCENE and cpus > 1 and count >= _MIN_FILES_FOR_PROCESSES:
+        return ProcessPoolExecutor(max_workers=min(_MAX_PROCESSES, cpus),
+                                   initializer=_ignore_stop_signals)
+    return ThreadPoolExecutor(max_workers=min(8, cpus * 2))
+
+
 # ---------------------------------------------------------------------------
 # Scanning (with the JSON cache)
 # ---------------------------------------------------------------------------
@@ -312,31 +342,41 @@ def _scan_root(root: Path, kind: str, use_cache: bool) -> list[Card]:
     # The cache keeps a section per kind, so folders shared between kinds don't overwrite.
     cache = _load_duplic_cache(root, CACHE_FILE) if use_cache else {}
 
-    def probe(path: Path) -> tuple[Path, dict]:
+    cards: list[Card] = []
+    new_cache: dict[str, dict] = {}
+    entries: dict[Path, dict] = {}
+    misses: list[Path] = []
+    for path in files:
         fp = file_fp(path)
         entry = cache.get(str(path))
         if not entry or entry.get("fp") != fp or entry.get("v") != CACHE_VERSION:
             entry = {"fp": fp, "v": CACHE_VERSION}
+        entries[path] = entry
         if kind not in entry:
-            data = _read_fast(path, kind)
-            if data is None:
-                data = _read_if_kind(path.read_bytes(), kind)
-            entry = {**entry, kind: data}
-        return path, entry
+            misses.append(path)
 
-    cards: list[Card] = []
-    new_cache: dict[str, dict] = {}
-    with ThreadPoolExecutor(max_workers=min(8, (os.cpu_count() or 4) * 2)) as pool:
-        for done, (future, path) in enumerate([(pool.submit(probe, p), p) for p in files], 1):
-            if done % 100 == 0:
-                logger.info(TAG, f"Processed {done}/{len(files)}...")
-            try:
-                _, entry = future.result()
-                new_cache[str(path)] = entry
-                if entry[kind] is not None:
-                    cards.append(Card(path, path.stat().st_size, entry[kind]))
-            except Exception as e:                  # not cached, so it is retried next time
-                logger.warning(TAG, f"Could not read {path.name}: {e}")
+    with _reader_pool(kind, len(misses)) as pool:
+        futures = {path: pool.submit(_read_card, path, kind) for path in misses}
+        try:
+            for done, path in enumerate(files, 1):
+                if done % 100 == 0:
+                    logger.info(TAG, f"Processed {done}/{len(files)}...")
+                entry = entries[path]
+                try:
+                    if path in futures:
+                        try:
+                            data = futures[path].result()
+                        except BrokenProcessPool:       # a worker died: read it here instead
+                            data = _read_card(path, kind)
+                        entry = {**entry, kind: data}
+                    new_cache[str(path)] = entry
+                    if entry[kind] is not None:
+                        cards.append(Card(path, path.stat().st_size, entry[kind]))
+                except Exception as e:                  # not cached, so it is retried next time
+                    logger.warning(TAG, f"Could not read {path.name}: {e}")
+        except BaseException:                           # Stop / Ctrl+C: drop what's still queued
+            pool.shutdown(wait=False, cancel_futures=True)
+            raise
     if use_cache:
         _save_duplic_cache(root, CACHE_FILE, new_cache)
     logger.info(TAG, f"  {len(cards)} {kind} card(s)")
