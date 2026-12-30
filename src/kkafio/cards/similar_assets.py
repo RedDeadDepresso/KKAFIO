@@ -40,9 +40,12 @@ from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from pathlib import Path
 
+import msgpack
+
 from kkafio.cards.cache_io import file_fp
 from kkafio.cards.chara.similarity import png_preview_of_bytes
 from kkafio.cards.classifier import CHARA_CARD_TYPES, CardType, get_card_type, is_coordinate
+from kkafio.cards.mods import parsing
 from kkafio.core.logger import logger
 from kkafio.tasks.delete_duplicate_content import _load_duplic_cache, _save_duplic_cache
 
@@ -71,12 +74,16 @@ def _f32(values) -> list[int]:
 def read_character(raw: bytes) -> dict:
     from kkloader import KoikatuCharaData
     card = KoikatuCharaData.load(raw)
-    face, body, hair = (card["Custom"][k] for k in ("face", "body", "hair"))
+    return _character_fields(card["Custom"], card["Parameter"])
+
+
+def _character_fields(custom, parameter) -> dict:
+    face, body, hair = (custom[k] for k in ("face", "body", "hair"))
     face_values = _f32(face["shapeValueFace"])
     body_values = _f32(body["shapeValueBody"])
     bust = _f32([body.get(k, 0.0) for k in ("bustSoftness", "bustWeight", "areolaSize")])
     tooth = int(bool(face.get("doubleTooth")))
-    sex = card["Parameter"]["sex"]
+    sex = parameter["sex"]
     identity = [
         sex, face_values, body_values, bust, tooth,
         [face.get(k) for k in ("headId", "noseId", "skinId", "moleId")],
@@ -91,8 +98,12 @@ def read_character(raw: bytes) -> dict:
 
 
 def read_outfit(raw: bytes) -> dict:
+    return _outfit_fields(raw, contains_png=True)
+
+
+def _outfit_fields(raw: bytes, contains_png: bool) -> dict:
     from kkloader.KoikatuCharaData import CoordinateEntry
-    data = CoordinateEntry.load(raw, contains_png=True).data
+    data = CoordinateEntry.load(raw, contains_png=contains_png).data
     clothes = data["clothes"]
     ids = [part["id"] for part in clothes["parts"]]
     top = ids[0] if ids else 0
@@ -214,6 +225,64 @@ def _read_if_kind(raw: bytes, kind: str) -> dict | None:
 
 
 # ---------------------------------------------------------------------------
+# Fast reading: seek to what matching needs, as the GUID parsers do
+# ---------------------------------------------------------------------------
+
+def _fast_character(s) -> dict | None:
+    """Reads the block index, Custom and Parameter. None if `s` isn't a chara card."""
+    from kkloader import KoikatuCharaData
+
+    parsing._ri(s)                                              # product_no
+    marker = parsing._read_str(s, parsing._MARKER_MAX_LEN)
+    if marker not in parsing.KNOWN_CHARA_MARKERS or "KoiKatuChara" not in marker:
+        return None
+    parsing._read_str(s)                                        # version
+    s.seek(max(parsing._ri(s), 0), io.SEEK_CUR)                 # face image
+    index = msgpack.unpackb(s.read(parsing._ri(s)), raw=False)["lstInfo"]
+    parsing._rq(s)                                              # total data size
+    base = s.tell()
+
+    modules = KoikatuCharaData().modules
+    blocks = {}
+    for info in index:
+        name = info["name"]
+        if name in ("Custom", "Parameter"):
+            s.seek(base + info["pos"])
+            blocks[name] = modules[name](data=s.read(info["size"]), version=info["version"])
+    return _character_fields(blocks["Custom"], blocks["Parameter"])
+
+
+def _fast_outfit(s) -> dict | None:
+    """Reads up to the end of the outfit data, leaving KKEx on disk. None if `s` isn't a
+    Koikatu coordinate card."""
+    if struct.unpack("<i", s.read(4))[0] != 100:
+        return None
+    marker = parsing._read_str(s, parsing._MARKER_MAX_LEN)
+    if marker not in parsing.KNOWN_COORD_MARKERS or "KoiKatuClothes" not in marker:
+        return None
+    parsing._read_str(s)                                        # version
+    parsing._read_str(s)                                        # coordinate name
+    size = parsing._ri(s)
+    end = s.seek(size, io.SEEK_CUR)
+    s.seek(0)
+    return _outfit_fields(s.read(end), contains_png=False)
+
+
+def _read_fast(path: Path, kind: str) -> dict | None:
+    """The fields of a chara or coordinate card without loading the whole file, or None
+    when the full read has to decide (scenes, other files, anything unexpected)."""
+    reader = {CHARACTER: _fast_character, OUTFIT: _fast_outfit}.get(kind)
+    if reader is None:
+        return None
+    try:
+        with parsing._open_payload(path) as s:
+            return reader(s) if s is not None else None
+    except Exception as e:
+        logger.debug(TAG, f"Fast read failed for {path.name}: {type(e).__name__}: {e}")
+        return None
+
+
+# ---------------------------------------------------------------------------
 # Scanning (with the JSON cache)
 # ---------------------------------------------------------------------------
 
@@ -249,7 +318,10 @@ def _scan_root(root: Path, kind: str, use_cache: bool) -> list[Card]:
         if not entry or entry.get("fp") != fp or entry.get("v") != CACHE_VERSION:
             entry = {"fp": fp, "v": CACHE_VERSION}
         if kind not in entry:
-            entry = {**entry, kind: _read_if_kind(path.read_bytes(), kind)}
+            data = _read_fast(path, kind)
+            if data is None:
+                data = _read_if_kind(path.read_bytes(), kind)
+            entry = {**entry, kind: data}
         return path, entry
 
     cards: list[Card] = []
