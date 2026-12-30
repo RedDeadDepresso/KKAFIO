@@ -593,13 +593,14 @@
     {
      "attrs": {
       "chara_dir_str": "<ROOT>/work",
-      "chara_index_language": "en_us",
       "include_subfolders": false,
       "llm_website_url": "https://claude.ai/",
       "open_llm_website": true,
-      "prompt_language": "detect",
+      "output_language": "en_us",
       "resolve_locally": true,
       "use_cache": true,
+      "use_custom_prompt": false,
+      "use_index_hints": true,
       "use_llm": true
      },
      "class": "GroupChara",
@@ -669,15 +670,16 @@
     {
      "attrs": {
       "chara_dir_str": "<ROOT>/work",
-      "chara_index_language": "en_us",
       "llm_website_url": "https://claude.ai/",
       "open_llm_website": true,
-      "prompt_language": "detect",
+      "output_language": "en_us",
       "rename_files": true,
       "resolve_locally": true,
       "skip_already_renamed": true,
       "update_metadata": false,
       "use_cache": true,
+      "use_custom_prompt": false,
+      "use_index_hints": true,
       "use_llm": true
      },
      "class": "RenameChara",
@@ -940,15 +942,16 @@
     {
      "attrs": {
       "chara_dir_str": "<ROOT>/work",
-      "chara_index_language": "en_us",
       "llm_website_url": "https://claude.ai/",
       "open_llm_website": true,
-      "prompt_language": "detect",
+      "output_language": "en_us",
       "rename_files": true,
       "resolve_locally": true,
       "skip_already_renamed": true,
       "update_metadata": false,
       "use_cache": true,
+      "use_custom_prompt": false,
+      "use_index_hints": true,
       "use_llm": true
      },
      "class": "RenameChara",
@@ -1018,13 +1021,14 @@
     {
      "attrs": {
       "chara_dir_str": "<ROOT>/work",
-      "chara_index_language": "en_us",
       "include_subfolders": false,
       "llm_website_url": "https://claude.ai/",
       "open_llm_website": true,
-      "prompt_language": "detect",
+      "output_language": "en_us",
       "resolve_locally": true,
       "use_cache": true,
+      "use_custom_prompt": false,
+      "use_index_hints": true,
       "use_llm": true
      },
      "class": "GroupChara",

@@ -1,1 +1,1 @@
-"""Identifying and comparing characters: card keys + cache, character index language, cover similarity, coordinate outfits."""
+"""Identifying and comparing characters: card keys + cache, output language, cover similarity, coordinate outfits."""

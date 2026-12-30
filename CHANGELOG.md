@@ -11,7 +11,7 @@
   - **Review Similar Cards**: find duplicate or similar scenes, characters and outfits.
   - **Extract Characters from Scenes**, **Compress Card Textures** and **Export Favorite Authors**.
 - **Download Content** sources: pixiv, pawchive.pw, gofile.io, catbox.moe, mega.nz and Google Drive, including supported links found in pixiv descriptions and pawchive posts. Mega, Drive and Gofile downloads resume, and a report is written for each run.
-- **Group / Rename Characters**: character index hints (with VTubers and hair colours), local resolving, prompt and character index language options, a key cache and an option to open the LLM website.
+- **Group / Rename Characters**: character index hints (with VTubers and hair colours), local resolving, prompt and output language options, a key cache and an option to open the LLM website.
 - **Filter & Convert KKS Cards** can convert Studio scenes.
 - **Uninstall Content** can keep mods that other cards still use.
 - Translations for Japanese, Korean, Simplified and Traditional Chinese and Russian, including native dialogs.

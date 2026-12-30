@@ -1,5 +1,5 @@
 """Group Characters' Resolve Locally: the per-card birthday in the chara info cache, the local
-decision (one candidate / birthday match / series without a title in the character index language),
+decision (one candidate / birthday match / series without a title in the output language),
 and the end-to-end move with stand-in cards (no real kkloader needed)."""
 
 import json
@@ -102,7 +102,7 @@ def test_cards_sharing_a_key_are_resolved_one_by_one():
     assert resolved == {("k", (1, 2)): "A", ("k", (3, 4)): "B"}
 
 
-def test_a_series_without_a_title_in_the_chara_index_language_goes_to_the_llm_with_only_that_hint():
+def test_a_series_without_a_title_in_the_output_language_goes_to_the_llm_with_only_that_hint():
     only = _cand("Rin", ["Fate"], 9, 28, native=False)
     other = _cand("Rin", ["SAO"], 1, 1)
     with index({"one": [only], "many": [only, other], "undecided": [only, other]}):

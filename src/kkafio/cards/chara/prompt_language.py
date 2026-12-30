@@ -1,13 +1,9 @@
 """
 prompt_language.py — The LLM prompt of Group Characters / Rename Characters, per language.
 
-The "Prompt Language" option picks which prompt is sent:
-
-    "detect"   (the default) the built-in prompt of the Character Index Language, or English when
-               the indexes are not used
-    "custom"   the task's own prompt option (``Prompt`` — the user's text)
-    <code>     the built-in prompt written for that language (``en_us``, ``ja_jp`` ...), which asks
-               the LLM for series titles / names in that language; the ``Prompt`` option is ignored
+With the "Use Custom Prompt" option off (the default), the built-in prompt of the Character Index
+Language is sent (English when the indexes are not used), asking the LLM for series titles / names
+in that language. With it on, the task's own ``Prompt`` option (the user's text) is sent.
 
 The instructions themselves stay in English on purpose (LLMs follow English instructions best);
 only the language of the answer changes.
@@ -17,9 +13,6 @@ from __future__ import annotations
 
 from kkafio.core.logger import logger
 
-CUSTOM = "custom"
-DETECT = "detect"
-DEFAULT_PROMPT_LANGUAGE = DETECT
 
 GROUP = "group"
 RENAME = "rename"
@@ -200,38 +193,18 @@ def languages() -> list[str]:
     return list(_PROMPTS[GROUP])
 
 
-def choices() -> list[str]:
-    """Every value of the setting: ``detect``, ``custom``, then the languages."""
-    return [DETECT, CUSTOM, *languages()]
-
-
-def _normalise(value: object) -> str:
-    return str(value or "").strip().lower().replace("-", "_")
-
-
 def builtin(kind: str, language: str) -> str:
     """The built-in prompt of `kind` (``GROUP`` / ``RENAME``) for a language code."""
     return _PROMPTS[kind][language]
 
 
-def resolve(setting: object, custom_prompt: str, kind: str, tag: str,
-            index_lang: str | None = None) -> str:
-    """The prompt to send.
-
-    `setting` is the Prompt Language option's value: ``detect`` (also what an empty value means)
-    uses the built-in prompt of `index_lang`, the Character Index Language (None: not used, so
-    English); ``custom`` uses `custom_prompt`; a language code uses that language's built-in
-    prompt. Only ``custom`` and an unknown value use `custom_prompt`.
-    """
-    value = _normalise(setting) or DEFAULT_PROMPT_LANGUAGE
-    if value == DETECT:
-        value = index_lang if index_lang in _PROMPTS[kind] else "en_us"
-        logger.info(tag, f"Prompt language: {value} (detected from the character index language).")
-    if value == CUSTOM:
-        logger.info(tag, "Prompt language: custom — using the Prompt option.")
+def resolve(use_custom: bool, custom_prompt: str, kind: str, tag: str,
+            output_lang: str | None = None) -> str:
+    """The prompt to send: `custom_prompt` if `use_custom`, else the built-in prompt of
+    `output_lang`, the Output Language (None: not used, so English)."""
+    if use_custom:
+        logger.info(tag, "Prompt: custom — using the Custom Prompt option.")
         return custom_prompt
-    if value not in _PROMPTS[kind]:
-        logger.warning(tag, f"Unknown prompt language '{setting}' — using the Prompt option instead.")
-        return custom_prompt
-    logger.info(tag, f"Prompt language: {value} — using the built-in prompt (the Prompt option is ignored).")
-    return _PROMPTS[kind][value]
+    language = output_lang if output_lang in _PROMPTS[kind] else "en_us"
+    logger.info(tag, f"Prompt: built-in ({language}).")
+    return _PROMPTS[kind][language]

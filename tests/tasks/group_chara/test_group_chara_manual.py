@@ -154,7 +154,7 @@ def test_a_typed_series_is_not_snapped_to_the_index_title(agv_file, tmp_path):
     assert gal.resolve_series_folder("sword-art online", known) == "Sword-Art Online"
 
 
-def test_assign_with_an_index_language_keeps_the_typed_name(agv_file, tmp_path):
+def test_assign_with_an_output_language_keeps_the_typed_name(agv_file, tmp_path):
     write_cards(tmp_path, a="Rin")
     with manual_fakes():
         cache = CharaInfoCache([tmp_path], True, "LIBRARY")
@@ -317,7 +317,7 @@ def test_run_always_runs_the_llm_workflow(tmp_path):
     # old configs may still carry the removed keys: they change nothing
     for cfg in ({}, {"UseLlm": False, "UseManual": True}):
         with mock.patch.object(group_chara, "resolve_chara_dirs", return_value=[tmp_path]), \
-             mock.patch.object(group_chara.index_language, "resolve", return_value="en_us"), \
+             mock.patch.object(group_chara.output_language, "resolve", return_value="en_us"), \
              mock.patch.object(group_chara.GroupChara, "_run_llm",
                                lambda self, f, h, p=None: calls.append("llm") or True):
             _task(tmp_path, **cfg).run()
@@ -326,7 +326,7 @@ def test_run_always_runs_the_llm_workflow(tmp_path):
 
 def test_library_tab_opens_with_the_cards_and_saves_the_cache(tmp_path):
     write_cards(tmp_path, a="Rin")
-    with manual_fakes(), mock.patch.object(group_chara.index_language, "resolve", return_value=None):
+    with manual_fakes(), mock.patch.object(group_chara.output_language, "resolve", return_value=None):
         tab = gal.chara_library_tab([tmp_path], None, True)
         try:
             names = [i.name for i in tab.items]

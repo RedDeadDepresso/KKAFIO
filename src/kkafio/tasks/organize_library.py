@@ -47,7 +47,7 @@ import copy
 import os
 from pathlib import Path
 
-from kkafio.cards.chara import index_language
+from kkafio.cards.chara import output_language
 from kkafio.core.errors import InputError
 from kkafio.core.i18n import t
 from kkafio.core.logger import logger
@@ -327,14 +327,14 @@ class OrganizeLibrary(BaseTask):
         # The Character tab suggests series from the character index. The language of the titles is
         # the library's Settings (English until the user picks another); this only turns the index on
         # (Group Characters reads the language from the prompt, which this task has none of).
-        index_lang = index_language.DEFAULT_LANGUAGE
+        output_lang = output_language.DEFAULT_LANGUAGE
 
         tabs = []
         try:
             if scene_dir is not None:
                 tabs.append(scene_library_tab(scene_dir, self.use_cache, t("dialog.library.tab_scene")))
                 logger.line()
-            tabs.append(chara_library_tab(chara_dirs, index_lang, self.use_cache, t("dialog.library.tab_chara")))
+            tabs.append(chara_library_tab(chara_dirs, output_lang, self.use_cache, t("dialog.library.tab_chara")))
             logger.line()
             tabs.append(coordinate_library_tab(chara_dirs, coord_dir, self.use_cache, t("dialog.library.tab_outfit")))
         except BaseException:

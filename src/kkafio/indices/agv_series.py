@@ -19,7 +19,7 @@ import json
 from functools import lru_cache
 from pathlib import Path
 
-from kkafio.cards.chara.index_language import localized
+from kkafio.cards.chara.output_language import localized
 from kkafio.core.logger import logger
 from kkafio.indices import cache
 from kkafio.indices.text import norm

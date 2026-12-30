@@ -7,7 +7,7 @@ characters' wiki pages) and published on GitHub Pages at
 (`INDEX_URL` in `src/kkafio/indices/gacha.py`).
 
 KKAFIO downloads it when **Group Characters** / **Rename Characters** run with
-*Character Index Language* set to anything but `no`, caches it as `<config>/indices/gacha.json`, and
+*Resolve locally* or *Index hints* on, caches it as `<config>/indices/gacha.json`, and
 revalidates with an ETag at most once an hour (a 304 costs no download). Offline, the cached copy is used. (The anime, games, vtubers index it is
 merged with is downloaded separately from agv-scraper, see the [AGV character index](agv-index.md).)
 
@@ -26,8 +26,8 @@ merged with is downloaded separately from agv-scraper, see the [AGV character in
 ```
 
 `title` and `name` are objects keyed by the language codes of `assets/i18n/` (`en_us`,
-`zh_cn`, `zh_tw`, `ja_jp`, `ko_kr`, `ru_ru`). Which one is used is the **Character Index Language**
-option of Group / Rename Characters (`--chara-index-language`: `no` or a code; `en_us` by default). A language an entry lacks falls back to `en_us`.
+`zh_cn`, `zh_tw`, `ja_jp`, `ko_kr`, `ru_ru`). Which one is used is the **Output Language**
+option of Group / Rename Characters (`--output-language`: a language code; `en_us` by default). A language an entry lacks falls back to `en_us`.
 Every language's text and every alias is searchable whatever the index language.
 
 - `series[].title` (in the index language) is the folder name Group Characters will use; `aliases` are other

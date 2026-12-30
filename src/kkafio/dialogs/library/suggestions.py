@@ -21,7 +21,7 @@ index holds every series title per language): any language of assets/i18n/, Engl
 
 from __future__ import annotations
 
-from kkafio.cards.chara.index_language import DEFAULT_LANGUAGE, available_languages
+from kkafio.cards.chara.output_language import DEFAULT_LANGUAGE, available_languages
 from kkafio.core.logger import logger
 from kkafio.core.session_store import SessionStore
 

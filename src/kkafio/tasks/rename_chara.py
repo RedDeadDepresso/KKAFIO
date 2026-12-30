@@ -31,7 +31,7 @@ from kkafio.tasks.base_task import BaseTask, DEFAULT_LLM_WEBSITE_URL, resolve_ch
 from kkafio.cards.cache_io import file_fp
 from kkafio.cards.chara.chara_key import chara_info, key_of
 from kkafio.cards.chara.chara_info_cache import CharaInfoCache
-from kkafio.cards.chara import index_language, prompt_language, key_norm
+from kkafio.cards.chara import output_language, prompt_language, key_norm
 from kkafio.cards.classifier import CHARA_CARD_TYPES, get_card_type
 from kkafio.core.i18n import t
 from kkafio.core.logger import logger
@@ -572,11 +572,12 @@ class RenameChara(BaseTask):
         self.update_metadata      : bool = cfg.get("UpdateMetadata", False)
         self.rename_files         : bool = cfg.get("RenameFiles", True)
         self.prompt               : str  = cfg.get("Prompt", "") or PROMPT_TEMPLATE
-        self.prompt_language      : str  = cfg.get("PromptLanguage", prompt_language.DEFAULT_PROMPT_LANGUAGE)
+        self.use_custom_prompt   : bool = cfg.get("UseCustomPrompt", False)
         self.use_cache            : bool = cfg.get("UseCache", True)
-        self.chara_index_language        : str  = cfg.get("CharaIndexLanguage", index_language.DEFAULT_LANGUAGE)
+        self.output_language        : str  = cfg.get("OutputLanguage", output_language.DEFAULT_LANGUAGE)
         self.resolve_locally       : bool = cfg.get("ResolveLocally", True)
         self.use_llm               : bool = cfg.get("UseLlm", True)
+        self.use_index_hints     : bool = cfg.get("UseIndexHints", True)
         self.open_llm_website : bool = cfg.get("OpenLlmWebsite", True)
         self.llm_website_url  : str  = cfg.get("LlmWebsiteUrl", "") or DEFAULT_LLM_WEBSITE_URL
 
@@ -586,15 +587,12 @@ class RenameChara(BaseTask):
         self.log_start("RENAME", ", ".join(str(f) for f in folders))
         logger.info("RENAME", f"Use cache: {self.use_cache}")
 
-        index_lang = index_language.resolve(self.chara_index_language, "RENAME")
+        output_lang = output_language.resolve(self.output_language, "RENAME")
         prompt = prompt_language.resolve(
-            self.prompt_language, self.prompt, prompt_language.RENAME, "RENAME", index_lang)
+            self.use_custom_prompt, self.prompt, prompt_language.RENAME, "RENAME", output_lang)
         resolve = self.resolve_locally
-        if resolve and not index_lang:
-            logger.info("RENAME", "Resolve Locally needs the character indexes (Character Index Language is "
-                                  "'no').")
-            resolve = False
-        logger.info("RENAME", f"Resolve locally: {resolve}, LLM: {self.use_llm}")
+        hints = self.use_llm and self.use_index_hints
+        logger.info("RENAME", f"Resolve locally: {resolve}, LLM: {self.use_llm}, index hints: {hints}")
         if not resolve and not self.use_llm:
             logger.warning("RENAME", "Neither Resolve Locally nor LLM can be used — nothing to do.")
             return
@@ -608,21 +606,21 @@ class RenameChara(BaseTask):
         json_str, members = collapse_for_llm(json_str, birthdays)
 
         local: dict[str, dict[str, str]] = {}
-        if index_lang:
+        if resolve or hints:
             from kkafio.indices import chara
             chara.refresh("RENAME")
-            if not chara.supports(index_lang):
-                logger.info("RENAME", f"The character indexes have no {index_lang} text — using English.")
+            if not chara.supports(output_lang):
+                logger.info("RENAME", f"The character indexes have no {output_lang} text — using English.")
             if resolve and chara.available():
-                local = resolve_locally(birthdays, index_lang)
+                local = resolve_locally(birthdays, output_lang)
                 logger.info("RENAME", f"Resolved locally: {len(local)} of {len(birthdays)} character(s)")
                 json_str = json.dumps({k: v for k, v in json.loads(json_str).items() if k not in local},
                                       indent=4, ensure_ascii=False)
 
         response = ""
         if self.use_llm and json.loads(json_str):
-            if index_lang:
-                json_str = add_index_hints(json_str, index_lang)
+            if hints:
+                json_str = add_index_hints(json_str, output_lang)
             prompt_text = prompt.rstrip("\n") + "\n" + json_str
 
             from kkafio.dialogs.llm import llm_dialog, open_llm_website

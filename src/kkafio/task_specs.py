@@ -70,21 +70,9 @@ def _pause_if_context_menu(args: argparse.Namespace) -> None:
         input("\nPress Enter to close...")
 
 
-def _index_language_choices() -> list[str]:
-    from kkafio.cards.chara.index_language import choices
+def _output_language_choices() -> list[str]:
+    from kkafio.cards.chara.output_language import choices
     return choices()
-
-
-def _prompt_language_choices() -> list[str]:
-    from kkafio.cards.chara.prompt_language import choices
-    return choices()
-
-
-_PROMPT_LANGUAGE_HELP = (
-    "Language of the LLM's answer: 'detect' = the built-in prompt of the --chara-index-language \
-(English when that is 'no'; default), 'custom' = send the Prompt option's text, or one of the languages to \
-send the built-in prompt for it, which asks for series titles / names in that language"
-)
 
 
 _CONTEXT_MENU_HELP = (
@@ -692,21 +680,24 @@ TASK_SPECS: tuple[TaskSpec, ...] = (
                    help="Reuse each card's cached identification key so unchanged cards aren't re-parsed "
                         "(default: on)",
                    off_help="Disable cache and read every card"),
-            Value("--prompt-language", key="PromptLanguage", metavar="LANG", default=None,
-                  choices=_prompt_language_choices(), help=_PROMPT_LANGUAGE_HELP),
-            Value("--chara-index-language", key="CharaIndexLanguage", metavar="LANG", default=None,
-                  choices=_index_language_choices(),
-                  help="Language of the series titles and character names from the character indexes, "
-                       "used for resolving locally and for the hints sent to the LLM: 'no' = don't use "
-                       "the indexes, or one of the languages in assets/i18n (default: en_us)"),
+            Toggle("use-custom-prompt", key="UseCustomPrompt",
+                   help="Send the Prompt option's text to the LLM",
+                   off_help="Send the built-in prompt of the --output-language (default)"),
+            Value("--output-language", key="OutputLanguage", metavar="LANG", default=None,
+                  choices=_output_language_choices(),
+                  help="Language of the series folder names / character names: one of the languages in "
+                       "assets/i18n (default: en_us). It also picks the built-in prompt"),
             Toggle("resolve-locally", key="ResolveLocally",
                    help="Name characters from the character indexes when they identify the card's "
-                        "character; only the others go to the LLM (needs --chara-index-language other "
-                        "than 'no'; default: on)",
+                        "character; only the others go to the LLM (default: on)",
                    off_help="Don't resolve locally"),
             Toggle("llm", key="UseLlm",
                    help="Ask an LLM through the Copy/Paste dialog (default: on)",
                    off_help="Don't use an LLM; only resolve locally"),
+            Toggle("index-hints", key="UseIndexHints",
+                   help="Give the LLM candidate characters from the character indexes and normalise "
+                        "the series names in its answer (default: on)",
+                   off_help="Ask the LLM without index hints"),
             Toggle("open-llm-website", key="OpenLlmWebsite",
                    help="Open the LLM website in your browser before the dialog appears (default: on)",
                    off_help="Don't open the LLM website"),
@@ -755,21 +746,24 @@ TASK_SPECS: tuple[TaskSpec, ...] = (
                    help="Reuse each card's cached identification key so unchanged cards aren't re-parsed "
                         "(default: on)",
                    off_help="Disable cache and read every card"),
-            Value("--prompt-language", key="PromptLanguage", metavar="LANG", default=None,
-                  choices=_prompt_language_choices(), help=_PROMPT_LANGUAGE_HELP),
-            Value("--chara-index-language", key="CharaIndexLanguage", metavar="LANG", default=None,
-                  choices=_index_language_choices(),
-                  help="Language of the series titles and character names from the character indexes, "
-                       "used for resolving locally and for the hints sent to the LLM: 'no' = don't use "
-                       "the indexes, or one of the languages in assets/i18n (default: en_us)"),
+            Toggle("use-custom-prompt", key="UseCustomPrompt",
+                   help="Send the Prompt option's text to the LLM",
+                   off_help="Send the built-in prompt of the --output-language (default)"),
+            Value("--output-language", key="OutputLanguage", metavar="LANG", default=None,
+                  choices=_output_language_choices(),
+                  help="Language of the series folder names / character names: one of the languages in "
+                       "assets/i18n (default: en_us). It also picks the built-in prompt"),
             Toggle("resolve-locally", key="ResolveLocally",
                    help="Assign the series without the LLM when the hints name exactly one character, or "
-                        "one of several with the card's birth month and day (needs --chara-index-language other "
-                        "than 'no'; default: on)",
+                        "one of several with the card's birth month and day (default: on)",
                    off_help="Don't resolve locally"),
             Toggle("llm", key="UseLlm",
                    help="Ask an LLM through the Copy/Paste dialog (default: on)",
                    off_help="Don't use an LLM; only resolve locally"),
+            Toggle("index-hints", key="UseIndexHints",
+                   help="Give the LLM candidate characters from the character indexes and normalise "
+                        "the series names in its answer (default: on)",
+                   off_help="Ask the LLM without index hints"),
             Toggle("open-llm-website", key="OpenLlmWebsite",
                    help="Open the LLM website in your browser before the dialog appears (default: on)",
                    off_help="Don't open the LLM website"),

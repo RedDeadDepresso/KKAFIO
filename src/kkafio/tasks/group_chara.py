@@ -4,7 +4,7 @@ group_chara.py — Group character cards into folders by series, with an LLM.
 Grouping by hand (typing each character's series in a library dialog) is not part of this task;
 it lives in the Organize Library task (see organize_library.py and dialogs/library/).
 
-With "Resolve Locally" on (and Character Index Language not "no"), a card whose name matches exactly one
+With "Resolve Locally" on, a card whose name matches exactly one
 character in the indexes, or one of several with the card's own birthMonth / birthDay or hair colour, is
 assigned that character's series without asking the LLM; see resolve_locally().
 
@@ -34,7 +34,7 @@ from kkafio.cards.cache_io import file_fp
 from kkafio.cards.chara.chara_key import chara_info, key_of
 from kkafio.cards.chara.chara_info_cache import CharaInfoCache
 from kkafio.indices.agv import Candidate
-from kkafio.cards.chara import index_language, prompt_language, key_norm
+from kkafio.cards.chara import output_language, prompt_language, key_norm
 from kkafio.cards.classifier import CHARA_CARD_TYPES, get_card_type
 from kkafio.core.folder_names import safe_folder_name
 from kkafio.core.i18n import t
@@ -277,7 +277,7 @@ def move_card(png: Path, dest_dir: Path, series_folder: str, info_cache: CharaIn
 
 def process(folders: Path | Sequence[Path], json_str: str, include_subfolders: bool = False,
             use_cache: bool = True,
-            index_language: str | None = None,
+            series_language: str | None = None,
             local: dict[tuple[str, Birth], str] | None = None) -> None:
     """Move chara PNGs into series subfolders based on the LLM JSON response.
 
@@ -292,7 +292,7 @@ def process(folders: Path | Sequence[Path], json_str: str, include_subfolders: b
     unchanged, and keep that cache in step with the moves (a moved card's entry follows
     it to its new folder) so the next run doesn't have to read the cards again.
 
-    index_language: snap every series name to its canonical gacha-game or anime, games, vtubers index title in
+    series_language: snap every series name to its canonical gacha-game or anime, games, vtubers index title in
     this language (unknown names are left as they are). None: leave the names alone.
 
     local: {(key, (birthMonth, birthDay)): series} from resolve_locally(). A card with such an
@@ -315,9 +315,9 @@ def process(folders: Path | Sequence[Path], json_str: str, include_subfolders: b
     # A value is the series name; an LLM that echoed {"series": ..., "hints": ...} is fine too.
     mapping: dict[str, str] = {k: v.get("series", "") if isinstance(v, dict) else v
                                for k, v in raw.items()}
-    if index_language:
+    if series_language:
         from kkafio.indices import chara
-        mapping = {k: chara.canonical_series(v, index_language) if isinstance(v, str) else v
+        mapping = {k: chara.canonical_series(v, series_language) if isinstance(v, str) else v
                    for k, v in mapping.items()}
 
     # Build reverse map: key -> destination folder name (skip empty values)
@@ -408,11 +408,12 @@ class GroupChara(BaseTask):
         self.chara_dir_str      : str  = cfg.get("CharaDir", "")
         self.include_subfolders : bool = cfg.get("IncludeSubfolders", False)
         self.prompt              : str  = cfg.get("Prompt", "") or PROMPT_TEMPLATE
-        self.prompt_language     : str  = cfg.get("PromptLanguage", prompt_language.DEFAULT_PROMPT_LANGUAGE)
+        self.use_custom_prompt   : bool = cfg.get("UseCustomPrompt", False)
         self.use_cache           : bool = cfg.get("UseCache", True)
-        self.chara_index_language      : str  = cfg.get("CharaIndexLanguage", index_language.DEFAULT_LANGUAGE)
+        self.output_language      : str  = cfg.get("OutputLanguage", output_language.DEFAULT_LANGUAGE)
         self.resolve_locally     : bool = cfg.get("ResolveLocally", True)
         self.use_llm             : bool = cfg.get("UseLlm", True)
+        self.use_index_hints     : bool = cfg.get("UseIndexHints", True)
         self.open_llm_website : bool = cfg.get("OpenLlmWebsite", True)
         self.llm_website_url  : str  = cfg.get("LlmWebsiteUrl", "") or DEFAULT_LLM_WEBSITE_URL
 
@@ -422,21 +423,18 @@ class GroupChara(BaseTask):
         self.log_start(TAG, ", ".join(str(f) for f in folders))
         logger.info(TAG, f"Use cache: {self.use_cache}")
 
-        index_lang = index_language.resolve(self.chara_index_language, TAG)
+        output_lang = output_language.resolve(self.output_language, TAG)
         prompt = prompt_language.resolve(
-            self.prompt_language, self.prompt, prompt_language.GROUP, TAG, index_lang)
-        self._run_llm(folders, index_lang, prompt)
+            self.use_custom_prompt, self.prompt, prompt_language.GROUP, TAG, output_lang)
+        self._run_llm(folders, output_lang, prompt)
 
-    def _run_llm(self, folders: list[Path], index_lang: str | None, prompt: str | None = None) -> bool:
+    def _run_llm(self, folders: list[Path], output_lang: str, prompt: str | None = None) -> bool:
         """Resolve locally and/or ask the LLM. False if there was nothing to do or the dialog
         was cancelled."""
         prompt = self.prompt if prompt is None else prompt
         resolve = self.resolve_locally
-        if resolve and not index_lang:
-            logger.info(TAG, "Resolve Locally needs the character indexes (Character Index Language is "
-                                 "'no').")
-            resolve = False
-        logger.info(TAG, f"Resolve locally: {resolve}, LLM: {self.use_llm}")
+        hints = self.use_llm and self.use_index_hints
+        logger.info(TAG, f"Resolve locally: {resolve}, LLM: {self.use_llm}, index hints: {hints}")
         if not resolve and not self.use_llm:
             logger.warning(TAG, "Neither Resolve Locally nor LLM can be used — nothing to do.")
             return False
@@ -449,31 +447,31 @@ class GroupChara(BaseTask):
 
         local: dict[tuple[str, Birth], str] = {}
         narrowed: dict[str, list[Candidate]] = {}
-        if index_lang:
+        if resolve or hints:
             from kkafio.indices import chara
             chara.refresh(TAG)
-            if not chara.supports(index_lang):
-                logger.info(TAG, f"The character indexes have no {index_lang} text — hints are in English.")
+            if not chara.supports(output_lang):
+                logger.info(TAG, f"The character indexes have no {output_lang} text — using English.")
             if resolve and chara.available():
-                local, narrowed = resolve_locally(birthdays, index_lang)
+                local, narrowed = resolve_locally(birthdays, output_lang)
                 cards_n = sum(len(b) for b in birthdays.values())
                 logger.info(TAG, f"Resolved locally: {len(local)} of {cards_n} character/birthday "
                                      f"combination(s); {len(narrowed)} key(s) hinted with only the "
                                      f"matching character")
                 json_str = keys_left_for_llm(json_str, birthdays, local)
-            if self.use_llm and json.loads(json_str):
-                json_str = add_index_hints(json_str, index_lang, narrowed)
+            if hints and json.loads(json_str):
+                json_str = add_index_hints(json_str, output_lang, narrowed)
 
         if not json.loads(json_str):
             logger.success(TAG, "Every character was resolved locally — the LLM is not needed.")
             process(folders, "{}", include_subfolders=self.include_subfolders,
-                    use_cache=self.use_cache, index_language=index_lang, local=local)
+                    use_cache=self.use_cache, series_language=output_lang, local=local)
             return True
 
         if not self.use_llm:
             logger.info(TAG, "LLM is off — cards not resolved locally are left where they are.")
             process(folders, "{}", include_subfolders=self.include_subfolders,
-                    use_cache=self.use_cache, index_language=index_lang, local=local)
+                    use_cache=self.use_cache, series_language=output_lang, local=local)
             return True
 
         json_str, members = collapse_for_llm(json_str)
@@ -490,5 +488,5 @@ class GroupChara(BaseTask):
         response = expand_llm_response(response, members)
 
         process(folders, response, include_subfolders=self.include_subfolders,
-                use_cache=self.use_cache, index_language=index_lang, local=local)
+                use_cache=self.use_cache, series_language=output_lang if hints else None, local=local)
         return True

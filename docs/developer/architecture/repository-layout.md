@@ -85,8 +85,8 @@ KKAFIO-dev/
 │   │   └── chara/                   # Identifying and comparing characters
 │   │       ├── chara_key.py         # CharaInfo (raw identity fields) and the "last | first | nick | personality | hair" key built from it
 │   │       ├── chara_info_cache.py   # per-card CharaInfo cache for Group / Rename Characters
-│   │       ├── index_language.py    # Language of the character-index text
-│   │       ├── prompt_language.py   # Built-in LLM prompts per language (Prompt Language option)
+│   │       ├── output_language.py   # Output Language option (also the index text's language)
+│   │       ├── prompt_language.py   # Built-in LLM prompts per language (Use Custom Prompt option)
 │   │       ├── hair_color.py        # RGB -> hair colour name used in the character key
 │   │       ├── similarity.py        # pHash + leader clustering for cover comparison
 │   │       └── outfits.py           # Coordinate outfit digests + matching a chara's outfits to coordinates

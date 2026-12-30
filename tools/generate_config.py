@@ -106,8 +106,8 @@ CONFIG_KEYS: dict[str, str] = {
 # key of each case, ONLY where it differs from the case name (the default).
 CHECKBOX_CASE_KEYS: dict[str, dict[str, str]] = {
     "BackupFolders": {"Mods": "mods"},
-    "GroupCharaResolveMethods": {"Llm": "UseLlm"},
-    "RenameCharaResolveMethods": {"Llm": "UseLlm"},
+    "GroupCharaResolveMethods": {"Llm": "UseLlm", "IndexHints": "UseIndexHints"},
+    "RenameCharaResolveMethods": {"Llm": "UseLlm", "IndexHints": "UseIndexHints"},
 }
 
 
