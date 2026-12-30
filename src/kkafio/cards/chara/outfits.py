@@ -11,7 +11,7 @@ from collections.abc import Callable, Iterable
 from concurrent.futures import as_completed, ThreadPoolExecutor
 from pathlib import Path
 
-from kkafio.cards import scan_session
+from kkafio.cards import process_scan, scan_session
 from kkafio.cards.cache_io import atomic_write_json, file_fp
 from kkafio.cards.mods.parsing import _coord_kkex_bytes, _find_iend_end, _unpack_kkex, uar_resolve_infos
 from kkafio.core.logger import logger
@@ -460,6 +460,24 @@ _COORD_FIELDS: dict[str, Callable[[dict, list[dict]], object]] = {
 }
 
 
+def _coord_fields(path: Path, wanted: tuple[str, ...] = tuple(_COORD_FIELDS)) -> dict | None:
+    """The wanted fields of a coordinate card from one read, or None if it isn't a readable
+    coordinate card. Module-level so that worker processes can run it."""
+    try:
+        loaded = _read_coord_outfit(path)
+    except Exception:
+        return None
+    if not loaded:
+        return None
+    out: dict[str, object] = {}
+    for field in wanted:
+        try:
+            out[field] = _COORD_FIELDS[field](*loaded)
+        except Exception:
+            out[field] = None
+    return out
+
+
 def _coord_field(path: Path, name: str):
     """One field (see _COORD_FIELDS) of a coordinate card file, or None if it isn't a readable
     coordinate card (e.g. a chara card or stray PNG in the folder).
@@ -467,26 +485,11 @@ def _coord_field(path: Path, name: str):
     Inside a scan_session() all four fields are worked out from ONE read of the file and
     remembered, because a run asks for several of them (hair, outfit, mods...) one pass after
     another; outside a session only the requested field is computed."""
-    def compute(wanted: tuple[str, ...]):
-        try:
-            loaded = _read_coord_outfit(path)
-        except Exception:
-            return None
-        if not loaded:
-            return None
-        out: dict[str, object] = {}
-        for field in wanted:
-            try:
-                out[field] = _COORD_FIELDS[field](*loaded)
-            except Exception:
-                out[field] = None
-        return out
-
     if scan_session.active():
         fp = tuple(file_fp(path))
-        fields = scan_session.memoized(("coord", str(path), fp), lambda: compute(tuple(_COORD_FIELDS)))
+        fields = scan_session.memoized(("coord", str(path), fp), lambda: _coord_fields(path))
     else:
-        fields = compute((name,))
+        fields = _coord_fields(path, (name,))
     return fields[name] if fields else None
 
 
@@ -557,6 +560,7 @@ def _build_cache(coord_dir: Path, use_cache: bool, *, file_name: str, version: i
         logger.info("CACHE", f"Parsing {len(to_parse)} coordinate PNG(s)...")
 
     if to_parse:
+        process_scan.prefill("coord", to_parse, _coord_fields)   # the threads then find them done
         workers = min(32, (os.cpu_count() or 4) * 2)
         with ThreadPoolExecutor(max_workers=workers) as ex:
             futures = {ex.submit(parse, png): png for png in to_parse}

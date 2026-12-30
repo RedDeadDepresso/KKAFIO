@@ -59,7 +59,7 @@ from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 
-from kkafio.cards import scan_session as scans
+from kkafio.cards import process_scan, scan_session as scans
 from kkafio.cards.cache_io import atomic_write_json, file_fp
 from kkafio.cards.classifier import CHARA_CARD_TYPES, get_card_type
 from kkafio.cards.chara.outfits import (
@@ -109,6 +109,18 @@ def _root_of(png: Path, roots: list[Path]) -> Path | None:
     return None
 
 
+def _parse_chara(png: Path) -> dict:
+    """Module-level so that worker processes can run it."""
+    raw = png.read_bytes()
+    if get_card_type(raw) not in CHARA_CARD_TYPES:
+        return {"sigs": [], "hairs": [], "mods": {}}
+    from kkloader import KoikatuCharaData
+    kc = KoikatuCharaData.load(raw)
+    return {"sigs": [list(sig) for sig in chara_outfit_signatures(kc)],
+            "hairs": [list(hair) for hair in chara_outfit_hairs(kc)],
+            "mods": chara_outfit_head_mods(kc)}
+
+
 def _scan_charas(chara_dirs: list[Path], use_cache: bool,
                  need_hairs: bool = False,
                  need_mods: bool = False) -> dict[Path, dict]:
@@ -141,23 +153,14 @@ def _scan_charas(chara_dirs: list[Path], use_cache: bool,
         else:
             to_read.append(png)
 
-    def _parse(png: Path) -> dict:
-        raw = png.read_bytes()
-        if get_card_type(raw) not in CHARA_CARD_TYPES:
-            return {"sigs": [], "hairs": [], "mods": {}}
-        from kkloader import KoikatuCharaData
-        kc = KoikatuCharaData.load(raw)
-        return {"sigs": [list(sig) for sig in chara_outfit_signatures(kc)],
-                "hairs": [list(hair) for hair in chara_outfit_hairs(kc)],
-                "mods": chara_outfit_head_mods(kc)}
-
     def _read(png: Path) -> tuple[Path, list[int], dict]:
         fp = file_fp(png)
         # Inside a scan session a later pass reuses what an earlier one parsed (every pass's
-        # `_parse` yields all three fields), so with the cache off a card is still parsed once.
-        return png, fp, scans.memoized(("chara", str(png), tuple(fp)), lambda: _parse(png))
+        # `_parse_chara` yields all three fields), so with the cache off a card is still parsed once.
+        return png, fp, scans.memoized(("chara", str(png), tuple(fp)), lambda: _parse_chara(png))
 
     if to_read:
+        process_scan.prefill("chara", to_read, _parse_chara)     # the threads then find them done
         workers = min(32, (os.cpu_count() or 4) * 2)
         with ThreadPoolExecutor(max_workers=workers) as ex:
             futures = {ex.submit(_read, p): p for p in to_read}

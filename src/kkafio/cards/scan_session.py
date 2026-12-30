@@ -36,6 +36,10 @@ def scan_session():
             _memo = None
 
 
+def contains(key) -> bool:
+    return _memo is not None and key in _memo
+
+
 def memoized(key, compute: Callable[[], object]):
     """compute() once per `key` while a session is active; every time otherwise. A None result is
     remembered too (it means "not this kind of file"). An exception is not."""
