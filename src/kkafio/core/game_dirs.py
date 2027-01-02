@@ -14,10 +14,14 @@ in sync.
 
 from __future__ import annotations
 
+import os
 from pathlib import Path
 from typing import Mapping
 
 GAME_DIR_PREFIX = "$game:"
+
+# One row standing for every library folder the user set up in MXU.
+ALL_LIBRARY_FOLDERS_TOKEN = "$library:all"
 
 # CLI name -> game_path key. The CLI names are what ``--game-dir`` accepts.
 GAME_DIRS: dict[str, str] = {
@@ -82,3 +86,16 @@ def resolve_content_dir(entry: str, game_path: Mapping[str, object]) -> tuple[Pa
     label = GAME_DIR_LABELS.get(key, key)
     folder = game_path.get(key)
     return (Path(str(folder)) if folder else None), label
+
+
+def expand_library_folders(rows: list[str], folders: list[str]) -> list[str]:
+    """Replace ``$library:all`` by the library folders that exist, without repeating a row."""
+    out: dict[str, str] = {}
+    for row in rows:
+        if row.strip() == ALL_LIBRARY_FOLDERS_TOKEN:
+            expanded = [f for f in folders if Path(f).is_dir()]
+        else:
+            expanded = [row]
+        for entry in expanded:
+            out.setdefault(os.path.normcase(entry.strip()), entry)
+    return list(out.values())

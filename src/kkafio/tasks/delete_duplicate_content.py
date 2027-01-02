@@ -13,7 +13,7 @@ from kkafio.cards.cache_io import file_fp
 from kkafio.cards.classifier import CardType, get_card_type, is_coordinate
 from kkafio.core.config import Config
 from kkafio.core.errors import InputError
-from kkafio.core.game_dirs import ALL_GAME_DIR_TOKENS, resolve_content_dir
+from kkafio.core.game_dirs import ALL_GAME_DIR_TOKENS, expand_library_folders, resolve_content_dir
 from kkafio.core.file_manager import FileManager
 from kkafio.core.logger import logger
 
@@ -191,7 +191,9 @@ class DeleteDuplicateContent:
         dirs = cfg.get("ContentDirs", ALL_GAME_DIR_TOKENS)
         if isinstance(dirs, str):
             dirs = [dirs]
-        self.content_dirs: list[str] = [d for d in dirs if isinstance(d, str) and d.strip()]
+        self.content_dirs: list[str] = expand_library_folders(
+            [d for d in dirs if isinstance(d, str) and d.strip()],
+            getattr(self.config, "library_folders", []))
 
     def _resolve_targets(self) -> list[Path]:
         """The folders to scan, in the order the user listed them.

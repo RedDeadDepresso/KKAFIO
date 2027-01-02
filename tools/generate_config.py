@@ -535,6 +535,14 @@ class Config:
 
         inst = instances[self.instance_index]
         logger.info("SCRIPT", f"Using instance [{self.instance_index}] '{inst.get('name', '?')}'")
+        # Library folders, which "$library:all" rows stand for. An instance that borrows
+        # its GamePath (see _translate) borrows that instance's folders too.
+        def has_game_path(i: dict) -> bool:
+            return bool(i.get("globalOptionValues", {}).get("GamePath", {}).get("path"))
+
+        source = inst if has_game_path(inst) else next(filter(has_game_path, instances), inst)
+        self.library_folders: list[str] = (
+            source.get("globalOptionValues", {}).get("LibraryFolders", {}).get("paths", []))
 
         self.config_data, self.task_order = self._translate(inst, mxu)
         self.validate()

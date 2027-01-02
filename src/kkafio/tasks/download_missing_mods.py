@@ -46,7 +46,7 @@ from kkafio.cards.mods.parsing import scan_chara_guids, scan_coord_guids, scan_s
 from kkafio.cards.mods.png_guids import collect_chara_guids, collect_coord_guids, collect_scene_guids
 from kkafio.core import progress
 from kkafio.core.errors import InputError
-from kkafio.core.game_dirs import game_dir_key, resolve_content_dir
+from kkafio.core.game_dirs import expand_library_folders, game_dir_key, resolve_content_dir
 from kkafio.core.i18n import t
 from kkafio.core.logger import logger
 from kkafio.dialogs.progress_dialog import download_progress
@@ -93,7 +93,9 @@ class DownloadMissingMods(BaseTask):
         if isinstance(paths, (str, Path)):
             paths = [paths]
         self.input_paths         : list[str] = self._resolve_game_folder_rows(
-            [str(p).strip() for p in paths if p and str(p).strip()], self.config.game_path)
+            expand_library_folders([str(p).strip() for p in paths if p and str(p).strip()],
+                                   getattr(self.config, "library_folders", [])),
+            self.config.game_path)
         self.use_cache           : bool = cfg.get("UseCache",             True)
         self.on_failed_downloads : list[str] = cfg.get("OnFailedDownloads", ["OpenReport", "CopyToClipboard"])
         self.modpack_mode        : str  = cfg.get("SideloaderModpack",    "OnlyUsed")
