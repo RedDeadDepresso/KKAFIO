@@ -29,6 +29,10 @@ from kkafio.registry import Custom, GameFolders, TaskSpec, Toggle, Value
 # Small helpers used by several specs
 # ---------------------------------------------------------------------------
 
+def _non_blank(values: list[str]) -> list[str]:
+    return [v for v in values if v.strip()]
+
+
 def _read_if_file(value: str) -> str:
     """``--links`` accepts either the URLs themselves or a text file holding them."""
     path = Path(value)
@@ -674,11 +678,11 @@ TASK_SPECS: tuple[TaskSpec, ...] = (
              "(shows a native Copy/Paste dialog when it runs)",
         target="kkafio.tasks.rename_chara:RenameChara",
         options=(
-            Value("--chara-dir", "--input", "-i", key="CharaDir", ignore_blank=True, metavar="DIR",
-                  default=None,
-                  help="Custom chara directory (default: the game's female and male chara folders; "
-                       "--input is an alias)"),
-            GameFolders(("CharaDir",)),
+            Value("--chara-dir", "--input", "-i", dest="charadirs", key="CharaDirs", action="append",
+                  ignore_blank=True, metavar="DIR", default=None, coerce=_non_blank,
+                  help="Chara folder to work on; repeat for several (--input is an alias). "
+                       "'$library:all' means every library folder. (default: CharaDirs from config)"),
+            GameFolders((), lists={"CharaDirs": ["$game:charaFemale", "$game:charaMale"]}),
             Toggle("skip-already-renamed", key="SkipAlreadyRenamed"),
             Toggle("update-metadata", key="UpdateMetadata",
                    help="Write translated names into card metadata (default: on)"),
@@ -723,11 +727,11 @@ TASK_SPECS: tuple[TaskSpec, ...] = (
         help="Move Studio scenes into per-author folders using the pepper-scene-index",
         target="kkafio.tasks.group_scenes:GroupScenes",
         options=(
-            Value("--scene-dir", "--input", "-i", key="SceneDir", ignore_blank=True, metavar="DIR",
-                  default=None,
-                  help="Custom scene directory (default: the game's Studio scene folder; "
-                       "--input is an alias)"),
-            GameFolders(("SceneDir",)),
+            Value("--scene-dir", "--input", "-i", dest="scenedirs", key="SceneDirs", action="append",
+                  ignore_blank=True, metavar="DIR", default=None, coerce=_non_blank,
+                  help="Scene folder to work on; repeat for several (--input is an alias). "
+                       "'$library:all' means every library folder. (default: SceneDirs from config)"),
+            GameFolders((), lists={"SceneDirs": ["$game:scene"]}),
             Toggle("use-cache", key="UseCache",
                    help="Reuse the shared PNG hash cache to skip re-hashing unchanged scenes (default: on)",
                    off_help="Disable cache and hash every scene"),
@@ -745,12 +749,11 @@ TASK_SPECS: tuple[TaskSpec, ...] = (
              "(shows a native Copy/Paste dialog when it runs)",
         target="kkafio.tasks.group_chara:GroupChara",
         options=(
-            Value("--chara-dir", "--input", "-i", key="CharaDir", ignore_blank=True, metavar="DIR",
-                  default=None,
-                  help="Custom chara directory (default: the game's female and male chara folders; "
-                       "pointing it at the game's chara folder also uses female/ and male/; "
-                       "--input is an alias)"),
-            GameFolders(("CharaDir",)),
+            Value("--chara-dir", "--input", "-i", dest="charadirs", key="CharaDirs", action="append",
+                  ignore_blank=True, metavar="DIR", default=None, coerce=_non_blank,
+                  help="Chara folder to work on; repeat for several (--input is an alias). "
+                       "'$library:all' means every library folder. (default: CharaDirs from config)"),
+            GameFolders((), lists={"CharaDirs": ["$game:charaFemale", "$game:charaMale"]}),
             Value("--include-subfolders", key="IncludeSubfolders", action="store_true", default=None,
                   help="Include character cards from subfolders when scanning (overrides config)"),
             Toggle("use-cache", key="UseCache",

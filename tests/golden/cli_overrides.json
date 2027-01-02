@@ -4276,7 +4276,9 @@
    "events": [
     {
      "attrs": {
-      "chara_dir_str": "/cfg/chara",
+      "chara_dirs": [
+       "/cfg/chara"
+      ],
       "include_subfolders": true,
       "llm_batch_size": 100,
       "llm_website_url": "https://claude.ai/",
@@ -4312,7 +4314,9 @@
    "events": [
     {
      "attrs": {
-      "chara_dir_str": "/cfg/chara",
+      "chara_dirs": [
+       "/cfg/chara"
+      ],
       "include_subfolders": true,
       "llm_batch_size": 100,
       "llm_website_url": "https://claude.ai/",
@@ -4363,7 +4367,9 @@
    "events": [
     {
      "attrs": {
-      "chara_dir_str": "/cfg/chara",
+      "chara_dirs": [
+       "/cfg/chara"
+      ],
       "include_subfolders": true,
       "llm_batch_size": 100,
       "llm_website_url": "https://claude.ai/",
@@ -4393,7 +4399,7 @@
   "argv": [
    "group-chara",
    "--chara-dir",
-   "S_chara_dir",
+   "S_charadirs",
    "--game-folders",
    "--include-subfolders",
    "--use-cache",
@@ -4422,7 +4428,7 @@
   "argv": [
    "group-chara",
    "--chara-dir",
-   "S_chara_dir",
+   "S_charadirs",
    "--game-folders",
    "--include-subfolders",
    "--no-use-cache",
@@ -4609,7 +4615,9 @@
     {
      "attrs": {
       "include_subfolders": true,
-      "scene_dir_str": "/cfg/scene",
+      "scene_dirs": [
+       "/cfg/scene"
+      ],
       "subgroup_by_year": true,
       "use_cache": false
      },
@@ -4638,7 +4646,9 @@
     {
      "attrs": {
       "include_subfolders": true,
-      "scene_dir_str": "/cfg/scene",
+      "scene_dirs": [
+       "/cfg/scene"
+      ],
       "subgroup_by_year": true,
       "use_cache": false
      },
@@ -4660,7 +4670,7 @@
   "argv": [
    "group-scenes",
    "--scene-dir",
-   "S_scene_dir",
+   "S_scenedirs",
    "--game-folders",
    "--use-cache",
    "--include-subfolders",
@@ -4671,7 +4681,9 @@
     {
      "attrs": {
       "include_subfolders": true,
-      "scene_dir_str": "S_scene_dir",
+      "scene_dirs": [
+       "S_scenedirs"
+      ],
       "subgroup_by_year": true,
       "use_cache": true
      },
@@ -4693,7 +4705,7 @@
   "argv": [
    "group-scenes",
    "--scene-dir",
-   "S_scene_dir",
+   "S_scenedirs",
    "--game-folders",
    "--no-use-cache",
    "--include-subfolders",
@@ -4704,7 +4716,9 @@
     {
      "attrs": {
       "include_subfolders": true,
-      "scene_dir_str": "S_scene_dir",
+      "scene_dirs": [
+       "S_scenedirs"
+      ],
       "subgroup_by_year": false,
       "use_cache": false
      },
@@ -5350,7 +5364,9 @@
    "events": [
     {
      "attrs": {
-      "chara_dir_str": "/cfg/chara",
+      "chara_dirs": [
+       "/cfg/chara"
+      ],
       "llm_batch_size": 100,
       "llm_website_url": "https://claude.ai/",
       "open_llm_website": true,
@@ -5388,7 +5404,9 @@
    "events": [
     {
      "attrs": {
-      "chara_dir_str": "/cfg/chara",
+      "chara_dirs": [
+       "/cfg/chara"
+      ],
       "llm_batch_size": 100,
       "llm_website_url": "https://claude.ai/",
       "open_llm_website": true,
@@ -5441,7 +5459,9 @@
    "events": [
     {
      "attrs": {
-      "chara_dir_str": "/cfg/chara",
+      "chara_dirs": [
+       "/cfg/chara"
+      ],
       "llm_batch_size": 100,
       "llm_website_url": "https://claude.ai/",
       "open_llm_website": true,
@@ -5473,7 +5493,7 @@
   "argv": [
    "rename-chara",
    "--chara-dir",
-   "S_chara_dir",
+   "S_charadirs",
    "--game-folders",
    "--skip-already-renamed",
    "--update-metadata",
@@ -5504,7 +5524,7 @@
   "argv": [
    "rename-chara",
    "--chara-dir",
-   "S_chara_dir",
+   "S_charadirs",
    "--game-folders",
    "--no-skip-already-renamed",
    "--no-update-metadata",
@@ -13953,7 +13973,11 @@
    "events": [
     {
      "attrs": {
-      "chara_dir_str": "",
+      "chara_dirs": [
+       "$game:charaFemale",
+       "$game:charaMale",
+       "$library:all"
+      ],
       "include_subfolders": false,
       "llm_batch_size": 100,
       "llm_website_url": "https://claude.ai/",
@@ -13989,7 +14013,11 @@
    "events": [
     {
      "attrs": {
-      "chara_dir_str": "",
+      "chara_dirs": [
+       "$game:charaFemale",
+       "$game:charaMale",
+       "$library:all"
+      ],
       "include_subfolders": false,
       "llm_batch_size": 100,
       "llm_website_url": "https://claude.ai/",
@@ -14015,17 +14043,19 @@
   },
   "world": "default"
  },
- "group-chara --chara-dir=S_chara_dir": {
+ "group-chara --chara-dir=S_charadirs": {
   "argv": [
    "group-chara",
    "--chara-dir",
-   "S_chara_dir"
+   "S_charadirs"
   ],
   "result": {
    "events": [
     {
      "attrs": {
-      "chara_dir_str": "S_chara_dir",
+      "chara_dirs": [
+       "S_charadirs"
+      ],
       "include_subfolders": false,
       "llm_batch_size": 100,
       "llm_website_url": "https://claude.ai/",
@@ -14060,7 +14090,10 @@
    "events": [
     {
      "attrs": {
-      "chara_dir_str": "",
+      "chara_dirs": [
+       "$game:charaFemale",
+       "$game:charaMale"
+      ],
       "include_subfolders": false,
       "llm_batch_size": 100,
       "llm_website_url": "https://claude.ai/",
@@ -14095,7 +14128,11 @@
    "events": [
     {
      "attrs": {
-      "chara_dir_str": "",
+      "chara_dirs": [
+       "$game:charaFemale",
+       "$game:charaMale",
+       "$library:all"
+      ],
       "include_subfolders": true,
       "llm_batch_size": 100,
       "llm_website_url": "https://claude.ai/",
@@ -14130,7 +14167,11 @@
    "events": [
     {
      "attrs": {
-      "chara_dir_str": "",
+      "chara_dirs": [
+       "$game:charaFemale",
+       "$game:charaMale",
+       "$library:all"
+      ],
       "include_subfolders": false,
       "llm_batch_size": 100,
       "llm_website_url": "https://claude.ai/",
@@ -14156,17 +14197,19 @@
   },
   "world": "default"
  },
- "group-chara --input=S_chara_dir": {
+ "group-chara --input=S_charadirs": {
   "argv": [
    "group-chara",
    "--input",
-   "S_chara_dir"
+   "S_charadirs"
   ],
   "result": {
    "events": [
     {
      "attrs": {
-      "chara_dir_str": "S_chara_dir",
+      "chara_dirs": [
+       "S_charadirs"
+      ],
       "include_subfolders": false,
       "llm_batch_size": 100,
       "llm_website_url": "https://claude.ai/",
@@ -14201,7 +14244,11 @@
    "events": [
     {
      "attrs": {
-      "chara_dir_str": "",
+      "chara_dirs": [
+       "$game:charaFemale",
+       "$game:charaMale",
+       "$library:all"
+      ],
       "include_subfolders": false,
       "llm_batch_size": 100,
       "llm_website_url": "https://claude.ai/",
@@ -14267,7 +14314,11 @@
    "events": [
     {
      "attrs": {
-      "chara_dir_str": "",
+      "chara_dirs": [
+       "$game:charaFemale",
+       "$game:charaMale",
+       "$library:all"
+      ],
       "include_subfolders": false,
       "llm_batch_size": 100,
       "llm_website_url": "https://claude.ai/",
@@ -14303,7 +14354,11 @@
    "events": [
     {
      "attrs": {
-      "chara_dir_str": "",
+      "chara_dirs": [
+       "$game:charaFemale",
+       "$game:charaMale",
+       "$library:all"
+      ],
       "include_subfolders": false,
       "llm_batch_size": 100,
       "llm_website_url": "S_llm_website_url",
@@ -14338,7 +14393,11 @@
    "events": [
     {
      "attrs": {
-      "chara_dir_str": "",
+      "chara_dirs": [
+       "$game:charaFemale",
+       "$game:charaMale",
+       "$library:all"
+      ],
       "include_subfolders": false,
       "llm_batch_size": 100,
       "llm_website_url": "https://claude.ai/",
@@ -14373,7 +14432,11 @@
    "events": [
     {
      "attrs": {
-      "chara_dir_str": "",
+      "chara_dirs": [
+       "$game:charaFemale",
+       "$game:charaMale",
+       "$library:all"
+      ],
       "include_subfolders": false,
       "llm_batch_size": 100,
       "llm_website_url": "https://claude.ai/",
@@ -14408,7 +14471,11 @@
    "events": [
     {
      "attrs": {
-      "chara_dir_str": "",
+      "chara_dirs": [
+       "$game:charaFemale",
+       "$game:charaMale",
+       "$library:all"
+      ],
       "include_subfolders": false,
       "llm_batch_size": 100,
       "llm_website_url": "https://claude.ai/",
@@ -14443,7 +14510,11 @@
    "events": [
     {
      "attrs": {
-      "chara_dir_str": "",
+      "chara_dirs": [
+       "$game:charaFemale",
+       "$game:charaMale",
+       "$library:all"
+      ],
       "include_subfolders": false,
       "llm_batch_size": 100,
       "llm_website_url": "https://claude.ai/",
@@ -14478,7 +14549,11 @@
    "events": [
     {
      "attrs": {
-      "chara_dir_str": "",
+      "chara_dirs": [
+       "$game:charaFemale",
+       "$game:charaMale",
+       "$library:all"
+      ],
       "include_subfolders": false,
       "llm_batch_size": 100,
       "llm_website_url": "https://claude.ai/",
@@ -14513,7 +14588,11 @@
    "events": [
     {
      "attrs": {
-      "chara_dir_str": "",
+      "chara_dirs": [
+       "$game:charaFemale",
+       "$game:charaMale",
+       "$library:all"
+      ],
       "include_subfolders": false,
       "llm_batch_size": 100,
       "llm_website_url": "https://claude.ai/",
@@ -14548,7 +14627,11 @@
    "events": [
     {
      "attrs": {
-      "chara_dir_str": "",
+      "chara_dirs": [
+       "$game:charaFemale",
+       "$game:charaMale",
+       "$library:all"
+      ],
       "include_subfolders": false,
       "llm_batch_size": 100,
       "llm_website_url": "https://claude.ai/",
@@ -14584,7 +14667,11 @@
    "events": [
     {
      "attrs": {
-      "chara_dir_str": "",
+      "chara_dirs": [
+       "$game:charaFemale",
+       "$game:charaMale",
+       "$library:all"
+      ],
       "include_subfolders": false,
       "llm_batch_size": 100,
       "llm_website_url": "https://claude.ai/",
@@ -14620,7 +14707,11 @@
    "events": [
     {
      "attrs": {
-      "chara_dir_str": "",
+      "chara_dirs": [
+       "$game:charaFemale",
+       "$game:charaMale",
+       "$library:all"
+      ],
       "include_subfolders": false,
       "llm_batch_size": 100,
       "llm_website_url": "https://claude.ai/",
@@ -14656,7 +14747,11 @@
    "events": [
     {
      "attrs": {
-      "chara_dir_str": "",
+      "chara_dirs": [
+       "$game:charaFemale",
+       "$game:charaMale",
+       "$library:all"
+      ],
       "include_subfolders": false,
       "llm_batch_size": 100,
       "llm_website_url": "https://claude.ai/",
@@ -14692,7 +14787,11 @@
    "events": [
     {
      "attrs": {
-      "chara_dir_str": "",
+      "chara_dirs": [
+       "$game:charaFemale",
+       "$game:charaMale",
+       "$library:all"
+      ],
       "include_subfolders": false,
       "llm_batch_size": 100,
       "llm_website_url": "https://claude.ai/",
@@ -14728,7 +14827,11 @@
    "events": [
     {
      "attrs": {
-      "chara_dir_str": "",
+      "chara_dirs": [
+       "$game:charaFemale",
+       "$game:charaMale",
+       "$library:all"
+      ],
       "include_subfolders": false,
       "llm_batch_size": 100,
       "llm_website_url": "https://claude.ai/",
@@ -14764,7 +14867,11 @@
    "events": [
     {
      "attrs": {
-      "chara_dir_str": "",
+      "chara_dirs": [
+       "$game:charaFemale",
+       "$game:charaMale",
+       "$library:all"
+      ],
       "include_subfolders": false,
       "llm_batch_size": 100,
       "llm_website_url": "https://claude.ai/",
@@ -14799,7 +14906,11 @@
    "events": [
     {
      "attrs": {
-      "chara_dir_str": "",
+      "chara_dirs": [
+       "$game:charaFemale",
+       "$game:charaMale",
+       "$library:all"
+      ],
       "include_subfolders": false,
       "llm_batch_size": 100,
       "llm_website_url": "https://claude.ai/",
@@ -14834,7 +14945,11 @@
    "events": [
     {
      "attrs": {
-      "chara_dir_str": "",
+      "chara_dirs": [
+       "$game:charaFemale",
+       "$game:charaMale",
+       "$library:all"
+      ],
       "include_subfolders": false,
       "llm_batch_size": 100,
       "llm_website_url": "https://claude.ai/",
@@ -14869,7 +14984,11 @@
    "events": [
     {
      "attrs": {
-      "chara_dir_str": "",
+      "chara_dirs": [
+       "$game:charaFemale",
+       "$game:charaMale",
+       "$library:all"
+      ],
       "include_subfolders": false,
       "llm_batch_size": 100,
       "llm_website_url": "https://claude.ai/",
@@ -14895,17 +15014,19 @@
   },
   "world": "default"
  },
- "group-chara -i=S_chara_dir": {
+ "group-chara -i=S_charadirs": {
   "argv": [
    "group-chara",
    "-i",
-   "S_chara_dir"
+   "S_charadirs"
   ],
   "result": {
    "events": [
     {
      "attrs": {
-      "chara_dir_str": "S_chara_dir",
+      "chara_dirs": [
+       "S_charadirs"
+      ],
       "include_subfolders": false,
       "llm_batch_size": 100,
       "llm_website_url": "https://claude.ai/",
@@ -14935,7 +15056,7 @@
   "argv": [
    "group-chara",
    "--chara-dir",
-   "S_chara_dir",
+   "S_charadirs",
    "--game-folders",
    "--include-subfolders",
    "--use-cache",
@@ -14964,7 +15085,7 @@
   "argv": [
    "group-chara",
    "--chara-dir",
-   "S_chara_dir",
+   "S_charadirs",
    "--game-folders",
    "--include-subfolders",
    "--no-use-cache",
@@ -15379,7 +15500,10 @@
     {
      "attrs": {
       "include_subfolders": false,
-      "scene_dir_str": "",
+      "scene_dirs": [
+       "$game:scene",
+       "$library:all"
+      ],
       "subgroup_by_year": true,
       "use_cache": true
      },
@@ -15407,7 +15531,9 @@
     {
      "attrs": {
       "include_subfolders": false,
-      "scene_dir_str": "",
+      "scene_dirs": [
+       "$game:scene"
+      ],
       "subgroup_by_year": true,
       "use_cache": true
      },
@@ -15435,7 +15561,10 @@
     {
      "attrs": {
       "include_subfolders": true,
-      "scene_dir_str": "",
+      "scene_dirs": [
+       "$game:scene",
+       "$library:all"
+      ],
       "subgroup_by_year": true,
       "use_cache": true
      },
@@ -15453,18 +15582,20 @@
   },
   "world": "default"
  },
- "group-scenes --input=S_scene_dir": {
+ "group-scenes --input=S_scenedirs": {
   "argv": [
    "group-scenes",
    "--input",
-   "S_scene_dir"
+   "S_scenedirs"
   ],
   "result": {
    "events": [
     {
      "attrs": {
       "include_subfolders": false,
-      "scene_dir_str": "S_scene_dir",
+      "scene_dirs": [
+       "S_scenedirs"
+      ],
       "subgroup_by_year": true,
       "use_cache": true
      },
@@ -15492,7 +15623,10 @@
     {
      "attrs": {
       "include_subfolders": false,
-      "scene_dir_str": "",
+      "scene_dirs": [
+       "$game:scene",
+       "$library:all"
+      ],
       "subgroup_by_year": false,
       "use_cache": true
      },
@@ -15520,7 +15654,10 @@
     {
      "attrs": {
       "include_subfolders": false,
-      "scene_dir_str": "",
+      "scene_dirs": [
+       "$game:scene",
+       "$library:all"
+      ],
       "subgroup_by_year": true,
       "use_cache": false
      },
@@ -15549,7 +15686,10 @@
     {
      "attrs": {
       "include_subfolders": false,
-      "scene_dir_str": "",
+      "scene_dirs": [
+       "$game:scene",
+       "$library:all"
+      ],
       "subgroup_by_year": true,
       "use_cache": true
      },
@@ -15567,18 +15707,20 @@
   },
   "world": "default"
  },
- "group-scenes --scene-dir=S_scene_dir": {
+ "group-scenes --scene-dir=S_scenedirs": {
   "argv": [
    "group-scenes",
    "--scene-dir",
-   "S_scene_dir"
+   "S_scenedirs"
   ],
   "result": {
    "events": [
     {
      "attrs": {
       "include_subfolders": false,
-      "scene_dir_str": "S_scene_dir",
+      "scene_dirs": [
+       "S_scenedirs"
+      ],
       "subgroup_by_year": true,
       "use_cache": true
      },
@@ -15606,7 +15748,10 @@
     {
      "attrs": {
       "include_subfolders": false,
-      "scene_dir_str": "",
+      "scene_dirs": [
+       "$game:scene",
+       "$library:all"
+      ],
       "subgroup_by_year": true,
       "use_cache": true
      },
@@ -15634,7 +15779,10 @@
     {
      "attrs": {
       "include_subfolders": false,
-      "scene_dir_str": "",
+      "scene_dirs": [
+       "$game:scene",
+       "$library:all"
+      ],
       "subgroup_by_year": true,
       "use_cache": true
      },
@@ -15652,18 +15800,20 @@
   },
   "world": "default"
  },
- "group-scenes -i=S_scene_dir": {
+ "group-scenes -i=S_scenedirs": {
   "argv": [
    "group-scenes",
    "-i",
-   "S_scene_dir"
+   "S_scenedirs"
   ],
   "result": {
    "events": [
     {
      "attrs": {
       "include_subfolders": false,
-      "scene_dir_str": "S_scene_dir",
+      "scene_dirs": [
+       "S_scenedirs"
+      ],
       "subgroup_by_year": true,
       "use_cache": true
      },
@@ -15685,7 +15835,7 @@
   "argv": [
    "group-scenes",
    "--scene-dir",
-   "S_scene_dir",
+   "S_scenedirs",
    "--game-folders",
    "--use-cache",
    "--include-subfolders",
@@ -15696,7 +15846,9 @@
     {
      "attrs": {
       "include_subfolders": true,
-      "scene_dir_str": "S_scene_dir",
+      "scene_dirs": [
+       "S_scenedirs"
+      ],
       "subgroup_by_year": true,
       "use_cache": true
      },
@@ -15718,7 +15870,7 @@
   "argv": [
    "group-scenes",
    "--scene-dir",
-   "S_scene_dir",
+   "S_scenedirs",
    "--game-folders",
    "--no-use-cache",
    "--include-subfolders",
@@ -15729,7 +15881,9 @@
     {
      "attrs": {
       "include_subfolders": true,
-      "scene_dir_str": "S_scene_dir",
+      "scene_dirs": [
+       "S_scenedirs"
+      ],
       "subgroup_by_year": false,
       "use_cache": false
      },
@@ -18104,7 +18258,11 @@
    "events": [
     {
      "attrs": {
-      "chara_dir_str": "",
+      "chara_dirs": [
+       "$game:charaFemale",
+       "$game:charaMale",
+       "$library:all"
+      ],
       "llm_batch_size": 100,
       "llm_website_url": "https://claude.ai/",
       "open_llm_website": true,
@@ -18142,7 +18300,11 @@
    "events": [
     {
      "attrs": {
-      "chara_dir_str": "",
+      "chara_dirs": [
+       "$game:charaFemale",
+       "$game:charaMale",
+       "$library:all"
+      ],
       "llm_batch_size": 100,
       "llm_website_url": "https://claude.ai/",
       "open_llm_website": true,
@@ -18170,17 +18332,19 @@
   },
   "world": "default"
  },
- "rename-chara --chara-dir=S_chara_dir": {
+ "rename-chara --chara-dir=S_charadirs": {
   "argv": [
    "rename-chara",
    "--chara-dir",
-   "S_chara_dir"
+   "S_charadirs"
   ],
   "result": {
    "events": [
     {
      "attrs": {
-      "chara_dir_str": "S_chara_dir",
+      "chara_dirs": [
+       "S_charadirs"
+      ],
       "llm_batch_size": 100,
       "llm_website_url": "https://claude.ai/",
       "open_llm_website": true,
@@ -18217,7 +18381,10 @@
    "events": [
     {
      "attrs": {
-      "chara_dir_str": "",
+      "chara_dirs": [
+       "$game:charaFemale",
+       "$game:charaMale"
+      ],
       "llm_batch_size": 100,
       "llm_website_url": "https://claude.ai/",
       "open_llm_website": true,
@@ -18254,7 +18421,11 @@
    "events": [
     {
      "attrs": {
-      "chara_dir_str": "",
+      "chara_dirs": [
+       "$game:charaFemale",
+       "$game:charaMale",
+       "$library:all"
+      ],
       "llm_batch_size": 100,
       "llm_website_url": "https://claude.ai/",
       "open_llm_website": true,
@@ -18282,17 +18453,19 @@
   },
   "world": "default"
  },
- "rename-chara --input=S_chara_dir": {
+ "rename-chara --input=S_charadirs": {
   "argv": [
    "rename-chara",
    "--input",
-   "S_chara_dir"
+   "S_charadirs"
   ],
   "result": {
    "events": [
     {
      "attrs": {
-      "chara_dir_str": "S_chara_dir",
+      "chara_dirs": [
+       "S_charadirs"
+      ],
       "llm_batch_size": 100,
       "llm_website_url": "https://claude.ai/",
       "open_llm_website": true,
@@ -18329,7 +18502,11 @@
    "events": [
     {
      "attrs": {
-      "chara_dir_str": "",
+      "chara_dirs": [
+       "$game:charaFemale",
+       "$game:charaMale",
+       "$library:all"
+      ],
       "llm_batch_size": 100,
       "llm_website_url": "https://claude.ai/",
       "open_llm_website": true,
@@ -18397,7 +18574,11 @@
    "events": [
     {
      "attrs": {
-      "chara_dir_str": "",
+      "chara_dirs": [
+       "$game:charaFemale",
+       "$game:charaMale",
+       "$library:all"
+      ],
       "llm_batch_size": 100,
       "llm_website_url": "https://claude.ai/",
       "open_llm_website": true,
@@ -18435,7 +18616,11 @@
    "events": [
     {
      "attrs": {
-      "chara_dir_str": "",
+      "chara_dirs": [
+       "$game:charaFemale",
+       "$game:charaMale",
+       "$library:all"
+      ],
       "llm_batch_size": 100,
       "llm_website_url": "S_llm_website_url",
       "open_llm_website": true,
@@ -18472,7 +18657,11 @@
    "events": [
     {
      "attrs": {
-      "chara_dir_str": "",
+      "chara_dirs": [
+       "$game:charaFemale",
+       "$game:charaMale",
+       "$library:all"
+      ],
       "llm_batch_size": 100,
       "llm_website_url": "https://claude.ai/",
       "open_llm_website": true,
@@ -18509,7 +18698,11 @@
    "events": [
     {
      "attrs": {
-      "chara_dir_str": "",
+      "chara_dirs": [
+       "$game:charaFemale",
+       "$game:charaMale",
+       "$library:all"
+      ],
       "llm_batch_size": 100,
       "llm_website_url": "https://claude.ai/",
       "open_llm_website": true,
@@ -18546,7 +18739,11 @@
    "events": [
     {
      "attrs": {
-      "chara_dir_str": "",
+      "chara_dirs": [
+       "$game:charaFemale",
+       "$game:charaMale",
+       "$library:all"
+      ],
       "llm_batch_size": 100,
       "llm_website_url": "https://claude.ai/",
       "open_llm_website": false,
@@ -18583,7 +18780,11 @@
    "events": [
     {
      "attrs": {
-      "chara_dir_str": "",
+      "chara_dirs": [
+       "$game:charaFemale",
+       "$game:charaMale",
+       "$library:all"
+      ],
       "llm_batch_size": 100,
       "llm_website_url": "https://claude.ai/",
       "open_llm_website": true,
@@ -18620,7 +18821,11 @@
    "events": [
     {
      "attrs": {
-      "chara_dir_str": "",
+      "chara_dirs": [
+       "$game:charaFemale",
+       "$game:charaMale",
+       "$library:all"
+      ],
       "llm_batch_size": 100,
       "llm_website_url": "https://claude.ai/",
       "open_llm_website": true,
@@ -18657,7 +18862,11 @@
    "events": [
     {
      "attrs": {
-      "chara_dir_str": "",
+      "chara_dirs": [
+       "$game:charaFemale",
+       "$game:charaMale",
+       "$library:all"
+      ],
       "llm_batch_size": 100,
       "llm_website_url": "https://claude.ai/",
       "open_llm_website": true,
@@ -18694,7 +18903,11 @@
    "events": [
     {
      "attrs": {
-      "chara_dir_str": "",
+      "chara_dirs": [
+       "$game:charaFemale",
+       "$game:charaMale",
+       "$library:all"
+      ],
       "llm_batch_size": 100,
       "llm_website_url": "https://claude.ai/",
       "open_llm_website": true,
@@ -18731,7 +18944,11 @@
    "events": [
     {
      "attrs": {
-      "chara_dir_str": "",
+      "chara_dirs": [
+       "$game:charaFemale",
+       "$game:charaMale",
+       "$library:all"
+      ],
       "llm_batch_size": 100,
       "llm_website_url": "https://claude.ai/",
       "open_llm_website": true,
@@ -18768,7 +18985,11 @@
    "events": [
     {
      "attrs": {
-      "chara_dir_str": "",
+      "chara_dirs": [
+       "$game:charaFemale",
+       "$game:charaMale",
+       "$library:all"
+      ],
       "llm_batch_size": 100,
       "llm_website_url": "https://claude.ai/",
       "open_llm_website": true,
@@ -18805,7 +19026,11 @@
    "events": [
     {
      "attrs": {
-      "chara_dir_str": "",
+      "chara_dirs": [
+       "$game:charaFemale",
+       "$game:charaMale",
+       "$library:all"
+      ],
       "llm_batch_size": 100,
       "llm_website_url": "https://claude.ai/",
       "open_llm_website": true,
@@ -18843,7 +19068,11 @@
    "events": [
     {
      "attrs": {
-      "chara_dir_str": "",
+      "chara_dirs": [
+       "$game:charaFemale",
+       "$game:charaMale",
+       "$library:all"
+      ],
       "llm_batch_size": 100,
       "llm_website_url": "https://claude.ai/",
       "open_llm_website": true,
@@ -18881,7 +19110,11 @@
    "events": [
     {
      "attrs": {
-      "chara_dir_str": "",
+      "chara_dirs": [
+       "$game:charaFemale",
+       "$game:charaMale",
+       "$library:all"
+      ],
       "llm_batch_size": 100,
       "llm_website_url": "https://claude.ai/",
       "open_llm_website": true,
@@ -18919,7 +19152,11 @@
    "events": [
     {
      "attrs": {
-      "chara_dir_str": "",
+      "chara_dirs": [
+       "$game:charaFemale",
+       "$game:charaMale",
+       "$library:all"
+      ],
       "llm_batch_size": 100,
       "llm_website_url": "https://claude.ai/",
       "open_llm_website": true,
@@ -18957,7 +19194,11 @@
    "events": [
     {
      "attrs": {
-      "chara_dir_str": "",
+      "chara_dirs": [
+       "$game:charaFemale",
+       "$game:charaMale",
+       "$library:all"
+      ],
       "llm_batch_size": 100,
       "llm_website_url": "https://claude.ai/",
       "open_llm_website": true,
@@ -18995,7 +19236,11 @@
    "events": [
     {
      "attrs": {
-      "chara_dir_str": "",
+      "chara_dirs": [
+       "$game:charaFemale",
+       "$game:charaMale",
+       "$library:all"
+      ],
       "llm_batch_size": 100,
       "llm_website_url": "https://claude.ai/",
       "open_llm_website": true,
@@ -19033,7 +19278,11 @@
    "events": [
     {
      "attrs": {
-      "chara_dir_str": "",
+      "chara_dirs": [
+       "$game:charaFemale",
+       "$game:charaMale",
+       "$library:all"
+      ],
       "llm_batch_size": 100,
       "llm_website_url": "https://claude.ai/",
       "open_llm_website": true,
@@ -19070,7 +19319,11 @@
    "events": [
     {
      "attrs": {
-      "chara_dir_str": "",
+      "chara_dirs": [
+       "$game:charaFemale",
+       "$game:charaMale",
+       "$library:all"
+      ],
       "llm_batch_size": 100,
       "llm_website_url": "https://claude.ai/",
       "open_llm_website": true,
@@ -19107,7 +19360,11 @@
    "events": [
     {
      "attrs": {
-      "chara_dir_str": "",
+      "chara_dirs": [
+       "$game:charaFemale",
+       "$game:charaMale",
+       "$library:all"
+      ],
       "llm_batch_size": 100,
       "llm_website_url": "https://claude.ai/",
       "open_llm_website": true,
@@ -19144,7 +19401,11 @@
    "events": [
     {
      "attrs": {
-      "chara_dir_str": "",
+      "chara_dirs": [
+       "$game:charaFemale",
+       "$game:charaMale",
+       "$library:all"
+      ],
       "llm_batch_size": 100,
       "llm_website_url": "https://claude.ai/",
       "open_llm_website": true,
@@ -19181,7 +19442,11 @@
    "events": [
     {
      "attrs": {
-      "chara_dir_str": "",
+      "chara_dirs": [
+       "$game:charaFemale",
+       "$game:charaMale",
+       "$library:all"
+      ],
       "llm_batch_size": 100,
       "llm_website_url": "https://claude.ai/",
       "open_llm_website": true,
@@ -19218,7 +19483,11 @@
    "events": [
     {
      "attrs": {
-      "chara_dir_str": "",
+      "chara_dirs": [
+       "$game:charaFemale",
+       "$game:charaMale",
+       "$library:all"
+      ],
       "llm_batch_size": 100,
       "llm_website_url": "https://claude.ai/",
       "open_llm_website": true,
@@ -19255,7 +19524,11 @@
    "events": [
     {
      "attrs": {
-      "chara_dir_str": "",
+      "chara_dirs": [
+       "$game:charaFemale",
+       "$game:charaMale",
+       "$library:all"
+      ],
       "llm_batch_size": 100,
       "llm_website_url": "https://claude.ai/",
       "open_llm_website": true,
@@ -19283,17 +19556,19 @@
   },
   "world": "default"
  },
- "rename-chara -i=S_chara_dir": {
+ "rename-chara -i=S_charadirs": {
   "argv": [
    "rename-chara",
    "-i",
-   "S_chara_dir"
+   "S_charadirs"
   ],
   "result": {
    "events": [
     {
      "attrs": {
-      "chara_dir_str": "S_chara_dir",
+      "chara_dirs": [
+       "S_charadirs"
+      ],
       "llm_batch_size": 100,
       "llm_website_url": "https://claude.ai/",
       "open_llm_website": true,
@@ -19325,7 +19600,7 @@
   "argv": [
    "rename-chara",
    "--chara-dir",
-   "S_chara_dir",
+   "S_charadirs",
    "--game-folders",
    "--skip-already-renamed",
    "--update-metadata",
@@ -19356,7 +19631,7 @@
   "argv": [
    "rename-chara",
    "--chara-dir",
-   "S_chara_dir",
+   "S_charadirs",
    "--game-folders",
    "--no-skip-already-renamed",
    "--no-update-metadata",

@@ -29,7 +29,7 @@ from typing import Optional, Sequence
 
 from kkloader import KoikatuCharaData
 
-from kkafio.tasks.base_task import BaseTask, DEFAULT_LLM_WEBSITE_URL, DEFAULT_LLM_BATCH_SIZE, resolve_chara_dirs
+from kkafio.tasks.base_task import BaseTask, DEFAULT_LLM_WEBSITE_URL, DEFAULT_LLM_BATCH_SIZE, resolve_folder_rows, DEFAULT_CHARA_ROWS
 from kkafio.cards.cache_io import file_fp
 from kkafio.cards.chara.chara_key import chara_info, key_of
 from kkafio.cards.chara.chara_info_cache import CharaInfoCache
@@ -405,7 +405,7 @@ class GroupChara(BaseTask):
     def __init__(self, config, file_manager):
         super().__init__(config, file_manager)
         cfg = self.config.group_chara
-        self.chara_dir_str      : str  = cfg.get("CharaDir", "")
+        self.chara_dirs : list[str] = cfg.get("CharaDirs", DEFAULT_CHARA_ROWS)
         self.include_subfolders : bool = cfg.get("IncludeSubfolders", False)
         self.prompt              : str  = cfg.get("Prompt", "") or PROMPT_TEMPLATE
         self.use_custom_prompt   : bool = cfg.get("UseCustomPrompt", False)
@@ -419,7 +419,7 @@ class GroupChara(BaseTask):
         self.llm_website_url  : str  = cfg.get("LlmWebsiteUrl", "") or DEFAULT_LLM_WEBSITE_URL
 
     def run(self) -> None:
-        folders = resolve_chara_dirs(self.config.game_path, self.chara_dir_str, TAG)
+        folders = resolve_folder_rows(self.config, self.chara_dirs, TAG, chara=True)
 
         self.log_start(TAG, ", ".join(str(f) for f in folders))
         logger.info(TAG, f"Use cache: {self.use_cache}")

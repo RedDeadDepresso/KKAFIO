@@ -22,15 +22,16 @@ EXPECTED = {
     "ReviewSimilarCards": {"CharaDir", "SceneDir", "CoordDir"},
     "GroupCoordinates": {"CharaDir", "CoordDir"},
     "OrganizeLibrary": {"CharaDir", "SceneDir", "CoordDir", "InstalledModsDir", "DownloadedModsDir"},
-    "RenameChara": {"CharaDir"},
-    "GroupScenes": {"SceneDir"},
-    "GroupChara": {"CharaDir"},
+    "RenameChara": {"CharaDirs"},
+    "GroupScenes": {"SceneDirs"},
+    "GroupChara": {"CharaDirs"},
     "ExtractCharaFromScenes": {"CharaDir"},
     "DeleteDuplicateContent": {"ContentDirs"},
 }
 
 # List settings: `--game-folders` resets them to the rows naming the game's folders, not to "".
-LIST_DEFAULTS = {"ContentDirs": ALL_GAME_DIR_TOKENS, "InputPaths": CARD_GAME_DIR_TOKENS}
+LIST_DEFAULTS = {"ContentDirs": ALL_GAME_DIR_TOKENS, "InputPaths": CARD_GAME_DIR_TOKENS,
+                 "SceneDirs": ["$game:scene"], "CharaDirs": ["$game:charaFemale", "$game:charaMale"]}
 
 
 def _overrides(argv):
@@ -111,8 +112,8 @@ def test_content_dirs_keep_the_order_and_game_dirs_become_tokens():
 
 
 def test_an_alias_of_a_folder_option_counts_as_giving_it():
-    assert _overrides(["group-scenes", "--game-folders", "-i", r"D:\scenes"]) == {"SceneDir": r"D:\scenes"}
-    assert _overrides(["group-chara", "--game-folders", "--input", r"D:\c"]) == {"CharaDir": r"D:\c"}
+    assert _overrides(["group-scenes", "--game-folders", "-i", r"D:\scenes"]) == {"SceneDirs": [r"D:\scenes"]}
+    assert _overrides(["group-chara", "--game-folders", "--input", r"D:\c"]) == {"CharaDirs": [r"D:\c"]}
 
 
 def test_a_blank_folder_option_does_not_stand_in_for_the_flag():

@@ -145,7 +145,7 @@ def test_interface_json_has_no_mode_option():
 def _task(folder: Path, **kw):
     cfg = mock.Mock()
     cfg.game_path = {}
-    cfg.group_scenes = {"SceneDir": str(folder), "UseCache": True, "IncludeSubfolders": False,
+    cfg.group_scenes = {"SceneDirs": [str(folder)], "UseCache": True, "IncludeSubfolders": False,
                         "SubgroupByYear": False, **kw}
     return gs.GroupScenes(cfg, None)
 

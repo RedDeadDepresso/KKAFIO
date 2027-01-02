@@ -27,7 +27,7 @@ from pathlib import Path
 
 from kkloader import KoikatuCharaData
 
-from kkafio.tasks.base_task import BaseTask, DEFAULT_LLM_WEBSITE_URL, DEFAULT_LLM_BATCH_SIZE, resolve_chara_dirs
+from kkafio.tasks.base_task import BaseTask, DEFAULT_LLM_WEBSITE_URL, DEFAULT_LLM_BATCH_SIZE, resolve_folder_rows, DEFAULT_CHARA_ROWS
 from kkafio.cards.cache_io import file_fp
 from kkafio.cards.chara.chara_key import chara_info, key_of
 from kkafio.cards.chara.chara_info_cache import CharaInfoCache
@@ -567,7 +567,7 @@ class RenameChara(BaseTask):
     def __init__(self, config, file_manager):
         super().__init__(config, file_manager)
         cfg = self.config.rename_chara
-        self.chara_dir_str        : str  = cfg.get("CharaDir", "")
+        self.chara_dirs : list[str] = cfg.get("CharaDirs", DEFAULT_CHARA_ROWS)
         self.skip_already_renamed : bool = cfg.get("SkipAlreadyRenamed", True)
         self.update_metadata      : bool = cfg.get("UpdateMetadata", False)
         self.rename_files         : bool = cfg.get("RenameFiles", True)
@@ -583,7 +583,7 @@ class RenameChara(BaseTask):
         self.llm_website_url  : str  = cfg.get("LlmWebsiteUrl", "") or DEFAULT_LLM_WEBSITE_URL
 
     def run(self) -> None:
-        folders = resolve_chara_dirs(self.config.game_path, self.chara_dir_str, "RENAME")
+        folders = resolve_folder_rows(self.config, self.chara_dirs, "RENAME", chara=True)
 
         self.log_start("RENAME", ", ".join(str(f) for f in folders))
         logger.info("RENAME", f"Use cache: {self.use_cache}")

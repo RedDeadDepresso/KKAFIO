@@ -13,6 +13,7 @@ import sys
 import webbrowser
 from pathlib import Path
 
+from kkafio.core.game_dirs import expand_library_folders, game_dir_key, resolve_content_dir
 from kkafio.core.errors import InputError
 from kkafio.core.logger import logger
 
@@ -189,6 +190,9 @@ def expand_png_inputs(tag: str, entries) -> list[Path]:
     return cards
 
 
+DEFAULT_CHARA_ROWS = ["$game:charaFemale", "$game:charaMale", "$library:all"]
+
+
 def resolve_chara_dirs(game_path: dict, custom: str, tag: str) -> list[Path]:
     """The chara folder(s) a task works on.
 
@@ -241,3 +245,29 @@ class BaseTask:
         if extra:
             msg += f" ({extra})"
         logger.success(tag, msg)
+
+
+def resolve_folder_rows(config, rows: list[str], tag: str, *, chara: bool = False) -> list[Path]:
+    """The folders named by a folder list: real paths, game folder tokens and "$library:all".
+
+    With `chara`, the game's chara folder is shorthand for female/ and male/, as in
+    `resolve_chara_dirs`. Unavailable game folders and missing library folders are skipped.
+    Raises `InputError` for a listed path that doesn't exist, or if no folder is left.
+    """
+    out: dict[str, Path] = {}
+    # A blank row must not become Path(""), which is the current directory.
+    rows = [row for row in rows if row.strip()]
+    for row in expand_library_folders(rows, getattr(config, "library_folders", [])):
+        folder, label = resolve_content_dir(row, config.game_path)
+        is_game = game_dir_key(row) is not None
+        if is_game and (folder is None or not folder.exists()):
+            logger.info(tag, f"{label}: game folder not available - skipping")
+            continue
+        if not folder.exists():
+            raise InputError(f"Directory does not exist: {folder}", tag=tag)
+        found = resolve_chara_dirs(config.game_path, str(folder), tag) if chara else [folder]
+        for path in found:
+            out.setdefault(os.path.normcase(os.path.realpath(path)), path)
+    if not out:
+        raise InputError("No folders to work on. Add one to the folder list.", tag=tag)
+    return list(out.values())

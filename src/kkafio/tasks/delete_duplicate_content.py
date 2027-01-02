@@ -13,7 +13,7 @@ from kkafio.cards.cache_io import file_fp
 from kkafio.cards.classifier import CardType, get_card_type, is_coordinate
 from kkafio.core.config import Config
 from kkafio.core.errors import InputError
-from kkafio.core.game_dirs import ALL_GAME_DIR_TOKENS, expand_library_folders, resolve_content_dir
+from kkafio.core.game_dirs import ALL_GAME_DIR_TOKENS, ALL_LIBRARY_FOLDERS_TOKEN, expand_library_folders, resolve_content_dir
 from kkafio.core.file_manager import FileManager
 from kkafio.core.logger import logger
 
@@ -188,7 +188,7 @@ class DeleteDuplicateContent:
         # One row per folder to scan. A row is a real path or a game folder
         # token ("$game:charaFemale") that is resolved against the current game
         # path here, so the setting survives a change of game path.
-        dirs = cfg.get("ContentDirs", ALL_GAME_DIR_TOKENS)
+        dirs = cfg.get("ContentDirs", [*ALL_GAME_DIR_TOKENS, ALL_LIBRARY_FOLDERS_TOKEN])
         if isinstance(dirs, str):
             dirs = [dirs]
         self.content_dirs: list[str] = expand_library_folders(

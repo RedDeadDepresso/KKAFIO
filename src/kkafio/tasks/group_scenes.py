@@ -19,11 +19,11 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 
 from kkafio.cards.cache_io import file_fp
-from kkafio.core.errors import InputError, TaskFailedError
+from kkafio.core.errors import TaskFailedError
 from kkafio.core.folder_names import safe_folder_name
 from kkafio.core.logger import logger
 from kkafio.indices.scene import load_scene_index
-from kkafio.tasks.base_task import BaseTask
+from kkafio.tasks.base_task import BaseTask, resolve_folder_rows
 from kkafio.tasks.delete_duplicate_content import (
     PNG_CACHE_FILE, _classify, _get_png_payload, _load_duplic_cache,
     _save_duplic_cache, _xxh,
@@ -88,34 +88,23 @@ class GroupScenes(BaseTask):
     def __init__(self, config, file_manager):
         super().__init__(config, file_manager)
         cfg = self.config.group_scenes
-        self.scene_dir_str      : str  = cfg.get("SceneDir", "")
+        self.scene_dirs         : list[str] = cfg.get("SceneDirs", ["$game:scene", "$library:all"])
         self.use_cache          : bool = cfg.get("UseCache", True)
         self.include_subfolders : bool = cfg.get("IncludeSubfolders", False)
         self.subgroup_by_year   : bool = cfg.get("SubgroupByYear", True)
 
-    def _scene_dir(self) -> Path:
-        if self.scene_dir_str.strip():
-            folder = Path(self.scene_dir_str)
-        else:
-            folder = self.config.game_path.get("scene")
-            if folder is None:
-                raise InputError("Scene folder not set and not resolvable from game path "
-                                 "(is Studio installed?).", tag=TAG)
-            folder = Path(folder)
-        if not folder.exists():
-            raise InputError(f"Scene directory does not exist: {folder}", tag=TAG)
-        return folder
-
     def run(self) -> None:
-        folder = self._scene_dir()
+        folders = resolve_folder_rows(self.config, self.scene_dirs, TAG)
 
-        self.log_start(TAG, str(folder))
+        self.log_start(TAG, ", ".join(str(f) for f in folders))
         logger.info(TAG, f"Use cache         : {self.use_cache}")
         logger.info(TAG, f"Include subfolders: {self.include_subfolders}")
         logger.info(TAG, f"Subgroup by year  : {self.subgroup_by_year}")
-        logger.line()
 
-        self._run_automatic(folder)
+        for folder in folders:
+            logger.line()
+            logger.info(TAG, f"Grouping          : {folder}")
+            self._run_automatic(folder)
 
     def _scan(self, folder: Path, include_subfolders: bool):
         return scan_scenes(folder, include_subfolders, self.use_cache)

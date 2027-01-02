@@ -580,7 +580,7 @@
     {
      "attrs": {
       "include_subfolders": false,
-      "scene_dir_str": "<ROOT>/work",
+      "scene_dirs": "<ROOT>/work",
       "subgroup_by_year": true,
       "use_cache": true
      },
@@ -592,7 +592,7 @@
     },
     {
      "attrs": {
-      "chara_dir_str": "<ROOT>/work",
+      "chara_dirs": "<ROOT>/work",
       "include_subfolders": false,
       "llm_batch_size": 100,
       "llm_website_url": "https://claude.ai/",
@@ -670,7 +670,7 @@
     },
     {
      "attrs": {
-      "chara_dir_str": "<ROOT>/work",
+      "chara_dirs": "<ROOT>/work",
       "llm_batch_size": 100,
       "llm_website_url": "https://claude.ai/",
       "open_llm_website": true,
@@ -943,7 +943,7 @@
     },
     {
      "attrs": {
-      "chara_dir_str": "<ROOT>/work",
+      "chara_dirs": "<ROOT>/work",
       "llm_batch_size": 100,
       "llm_website_url": "https://claude.ai/",
       "open_llm_website": true,
@@ -1023,7 +1023,7 @@
     },
     {
      "attrs": {
-      "chara_dir_str": "<ROOT>/work",
+      "chara_dirs": "<ROOT>/work",
       "include_subfolders": false,
       "llm_batch_size": 100,
       "llm_website_url": "https://claude.ai/",
@@ -1044,7 +1044,7 @@
     {
      "attrs": {
       "include_subfolders": false,
-      "scene_dir_str": "<ROOT>/work",
+      "scene_dirs": "<ROOT>/work",
       "subgroup_by_year": true,
       "use_cache": true
      },

@@ -431,11 +431,11 @@ def configured_tasks() -> list[dict]:
         t("InstallContent", InstallInputPaths=opt_path_list("/cfg/in"), InstallContentTypes=opt_checkbox("Mods"),
           ExtractArchive=sw(False)),
         t("UninstallContent", UninstallInputPaths=opt_path_list("/cfg/in"), InstallContentTypes=opt_checkbox("Chara")),
-        t("GroupScenes", SceneDir=f("/cfg/scene"), UseCache=sw(False), GroupScenesIncludeSubfolders=sw(True)),
-        t("GroupChara", CharaDir=f("/cfg/chara"), GroupCharaIncludeSubfolders=sw(True)),
+        t("GroupScenes", SceneDirs={"type": "folder_list", "paths": ["/cfg/scene"]}, UseCache=sw(False), GroupScenesIncludeSubfolders=sw(True)),
+        t("GroupChara", CharaDirs={"type": "folder_list", "paths": ["/cfg/chara"]}, GroupCharaIncludeSubfolders=sw(True)),
         t("GroupCoordinates", UseCache=sw(False), GroupCoordinatesIncludeSubfolders=sw(True), CharaDir=f("/cfg/chara"), CoordDir=f("/cfg/coords")),
         t("UngroupCards", InputPath=f("/cfg/in"), UngroupCardTypes=opt_checkbox("Chara"), DeleteEmptyFolders=sw(False)),
-        t("RenameChara", CharaDir=f("/cfg/chara"), SkipAlreadyRenamed=sw(False), UpdateMetadata=sw(True),
+        t("RenameChara", CharaDirs={"type": "folder_list", "paths": ["/cfg/chara"]}, SkipAlreadyRenamed=sw(False), UpdateMetadata=sw(True),
           RenameFiles=sw(False)),
         t("ArchiveCards", ArchiveOutputPath=f("/cfg/archive"), CompressInputPaths=opt_path_list("cfg1.png", "cfg2.png"),
           CombinedArchive=sw(False), ArchiveFormat=opt_select("zip"), IncludeModpack=sw(True),
@@ -481,7 +481,7 @@ def pipeline_cases(root: Path) -> dict[str, tuple[list[dict], dict]]:
                    "ExportMods": "ExportOutputPath", "FilterConvertKKS": "InputPaths",
                    "CompressCardTextures": "CompressInputPaths",
                    "InstallContent": "InstallInputPaths", "UninstallContent": "UninstallInputPaths",
-                   "GroupScenes": "SceneDir", "GroupChara": "CharaDir", "UngroupCards": "InputPath", "RenameChara": "CharaDir"}
+                   "GroupScenes": "SceneDirs", "GroupChara": "CharaDirs", "UngroupCards": "InputPath", "RenameChara": "CharaDirs"}
     def _task(name, enabled=True, **opts):                                                  # noqa: E306
         if name in path_option and path_option[name] not in opts:
             opts[path_option[name]] = opt_path_list(work) if name in ("FilterConvertKKS", "CompressCardTextures", "InstallContent", "UninstallContent") else opt_folder(work)

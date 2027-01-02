@@ -112,7 +112,7 @@ def test_normalize_index_tolerates_odd_values():
 def _task(folder: Path, **kw):
     cfg = mock.Mock()
     cfg.game_path = {}
-    cfg.group_scenes = {"SceneDir": str(folder), "UseCache": True, "IncludeSubfolders": False,
+    cfg.group_scenes = {"SceneDirs": [str(folder)], "UseCache": True, "IncludeSubfolders": False,
                         "SubgroupByYear": False, **kw}
     return gs.GroupScenes(cfg, None)
 
@@ -274,7 +274,7 @@ def test_subgroup_by_year_is_on_by_default_and_rerun_is_a_noop(tmp_path):
     cf.write(tmp_path / "s1.png", a)
     cfg = mock.Mock()
     cfg.game_path = {}
-    cfg.group_scenes = {"SceneDir": str(tmp_path)}                    # no SubgroupByYear key
+    cfg.group_scenes = {"SceneDirs": [str(tmp_path)]}                    # no SubgroupByYear key
     index = {_digest(a): _e("Alice", 2025)}
     with mock.patch.object(gs, "load_scene_index", return_value=index):
         gs.GroupScenes(cfg, None).run()

@@ -116,6 +116,8 @@ class Value(Option):
             value = self.transform(value)
         if self.coerce is not None:
             value = self.coerce(value)
+            if self.ignore_blank and value == []:
+                return {}
         return {self.key: value}
 
 
@@ -170,7 +172,7 @@ class Custom(Option):
 _FOLDER_LABELS = {
     "CharaDir": "chara", "SceneDir": "scene", "CoordDir": "coordinate",
     "ModsDir": "mods", "InstalledModsDir": "mods", "DownloadedModsDir": "mods",
-    "OverlaysDir": "overlays", "ContentDirs": "content", "InputPaths": "card",
+    "OverlaysDir": "overlays", "ContentDirs": "content", "CharaDirs": "chara", "SceneDirs": "scene", "InputPaths": "card",
 }
 
 
